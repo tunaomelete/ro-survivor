@@ -2145,7 +2145,7 @@ async function buildObjects(w,rec){
    const X=x*SC,GY=(LIM-z)*SC,Hh=(g0-y)*SC,Y=GY-Hh*OBJ_K;
    if(X<inst.x0)inst.x0=X;if(X>inst.x1)inst.x1=X;if(Y<inst.y0)inst.y0=Y;if(Y>inst.y1)inst.y1=Y;if(Hh>inst.hmax)inst.hmax=Hh;if(Hh<3*SC&&GY>base)base=GY;if(GY>inst.sy)inst.sy=GY}
   if(base>-1e9)inst.sy=base;
-  inst.flat=inst.hmax<4*SC;
+  inst.flat=inst.hmax<12*SC||(inst.x1-inst.x0>600&&inst.hmax<20*SC);
   inst.x0=Math.floor(inst.x0)-2;inst.y0=Math.floor(inst.y0)-2;inst.x1=Math.ceil(inst.x1)+2;inst.y1=Math.ceil(inst.y1)+2;
   if((inst.x1-inst.x0)*(inst.y1-inst.y0)>4096*4096)continue; // 太大的不畫
   w.objs.push(inst);
