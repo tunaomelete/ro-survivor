@@ -161,7 +161,7 @@ button{font:inherit;cursor:pointer}
   <button id="goBtn" style="display:none;pointer-events:auto;margin-left:auto;background:var(--gold);color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">出發探險</button>
   <button id="charBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">角色</button>
   <button id="soundBtn" title="音樂／音效開關" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">🔊</button>
-  <button id="pvpBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">⚔ PvP</button>
+  <button id="tradeBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">🤝 交易</button><button id="pvpBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">⚔ PvP</button>
   <button id="pauseBtn">裝備・卡片</button>
 </div>
 <div id="joy"><i></i></div>
@@ -4095,6 +4095,58 @@ $('spdBtn').onclick=()=>{meta.speed=meta.speed===2?1:2;saveMeta();toast('遊戲�
 $('miniPlus').onclick=()=>{meta.miniZoom=Math.min(3,(meta.miniZoom||1)+.5);meta.mini=true;saveMeta()};
 $('miniMinus').onclick=()=>{meta.miniZoom=Math.max(.5,(meta.miniZoom||1)-.5);saveMeta()};
 $('pvpBtn').onclick=()=>$('pvp').classList.add('on');
+async function renderTrade(){
+ paused=true;$('shopTitle').textContent='🤝 玩家交易';
+ $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'。選在線玩家，把背包裝備開價賣給他；對方接受後你收到點數。';
+ let offers={};
+ try{offers=await(await fetch(FB+'/trades/'+encodeURIComponent(fbId())+'.json')).json()||{}}catch(e){}
+ const now=Date.now();
+ const online=Object.entries(fbOthers).filter(([id,o])=>id!==fbId()&&o&&now-o.t<8000);
+ let h='<h3>收到的交易邀請</h3>';
+ const offs=Object.entries(offers);
+ h+=offs.length?offs.map(([tid,o])=>'<div class="row"><span>'+o.fromName+' 賣你 <b>'+gearDisplayName(o.item)+'・'+QUALITY[o.item.q]+'</b>，'+o.price.toLocaleString()+' 點</span><button class="btn" data-tacc="'+tid+'">接受</button><button class="btn alt" data-trej="'+tid+'">拒絕</button></div>').join(''):'<div class="note">目前沒有</div>';
+ h+='<h3>在線玩家</h3>'+(online.length?online.map(([id,o])=>'<div class="row"><span>'+o.name+'（'+(TOWNS.find(t=>t.id===o.town)||{}).name+'）</span></div>').join(''):'<div class="note">沒有其他玩家在線</div>');
+ h+='<h3>賣背包裝備</h3>';
+ h+=meta.bag.length?meta.bag.map((it,i)=>'<div class="row"><span>'+gearDisplayName(it)+'・'+QUALITY[it.q]+'</span>'+
+  '<select data-tsel="'+i+'">'+online.map(([id,o])=>'<option value="'+id+'">'+o.name+'</option>').join('')+'</select>'+
+  '<input data-tprice="'+i+'" type="number" value="'+gearPrice(it)+'" style="width:90px;padding:6px;border-radius:8px">'+
+  '<button class="btn" data-tsend="'+i+'" '+(online.length?'':'disabled')+'>送出邀請</button></div>').join('')
+  :'<div class="note">背包是空的</div>';
+ $('shopList').innerHTML=h;$('shop').classList.add('on');
+ $('shopList').querySelectorAll('[data-tsend]').forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.tsend,to=$('shopList').querySelector('[data-tsel="'+i+'"]').value;
+  const price=Math.max(1,+$('shopList').querySelector('[data-tprice="'+i+'"]').value||1);
+  const item=meta.bag[i];if(!item||!to)return;
+  const tid=Date.now()+'';
+  await fetch(FB+'/trades/'+encodeURIComponent(to)+'/'+tid+'.json',{method:'PUT',
+   body:JSON.stringify({from:fbId(),fromName:meta.charName||'玩家',item,price})});
+  meta.bag.splice(i,1);saveMeta();toast('交易邀請已送出，裝備先扣著');renderTrade()});
+ $('shopList').querySelectorAll('[data-tacc]').forEach(b=>b.onclick=async()=>{
+  const o=offers[b.dataset.tacc];if(!o)return;
+  if(meta.zeny<o.price){toast('點數不夠');return}
+  if(meta.bag.length>=BAG_MAX){toast('背包滿了');return}
+  meta.zeny-=o.price;meta.bag.push(normGear(o.item));saveMeta();
+  await fetch(FB+'/trades/'+encodeURIComponent(fbId())+'/'+b.dataset.tacc+'.json',{method:'DELETE'});
+  await fetch(FB+'/tradeDone/'+encodeURIComponent(o.from)+'.json',{method:'POST',
+   body:JSON.stringify({amount:o.price,fromName:meta.charName||'玩家'})});
+  toast('交易完成！');renderTrade()});
+ $('shopList').querySelectorAll('[data-trej]').forEach(b=>b.onclick=async()=>{
+  const o=offers[b.dataset.trej];
+  await fetch(FB+'/trades/'+encodeURIComponent(fbId())+'/'+b.dataset.trej+'.json',{method:'DELETE'});
+  if(o)await fetch(FB+'/tradeBack/'+encodeURIComponent(o.from)+'.json',{method:'POST',
+   body:JSON.stringify({item:o.item})});
+  toast('已拒絕');renderTrade()});
+ // 領取賣出收入與被拒退回
+ try{const done=await(await fetch(FB+'/tradeDone/'+encodeURIComponent(fbId())+'.json')).json();
+  if(done){let sum=0;for(const k in done)sum+=done[k].amount||0;
+   if(sum){meta.zeny+=sum;saveMeta();toast('💰 交易收入 +'+sum.toLocaleString()+' 點')}
+   await fetch(FB+'/tradeDone/'+encodeURIComponent(fbId())+'.json',{method:'DELETE'})}}catch(e){}
+ try{const back=await(await fetch(FB+'/tradeBack/'+encodeURIComponent(fbId())+'.json')).json();
+  if(back){for(const k in back)if(meta.bag.length<BAG_MAX)meta.bag.push(normGear(back[k].item));
+   saveMeta();toast('交易被拒，裝備退回背包');
+   await fetch(FB+'/tradeBack/'+encodeURIComponent(fbId())+'.json',{method:'DELETE'})}}catch(e){}
+}
+$('tradeBtn').onclick=renderTrade;
 $('pvpClose').onclick=()=>$('pvp').classList.remove('on');
 $('pvpHost').onclick=async()=>{pvpSetup();dc=pc.createDataChannel('pvp');pvpChannel();
  await pc.setLocalDescription(await pc.createOffer());pvpMsg('把下面代碼傳給朋友，等他回傳回覆代碼後貼回來按「完成連線」。')};
