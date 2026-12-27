@@ -1773,15 +1773,16 @@ async function goMap(cls,mapId){toast('載入地圖…');await loadWorld(mapId);
 async function goHub(cls){await loadWorld(townDef().id);newHub(cls)}
 
 // ---------- 生怪 ----------
-function spawnMob(def,boss){
+function spawnMob(def,boss,forceElite){
  const L=LAPS[G.lap],sc=(1+G.t/150)*L.hp*G.map.mul.hp*(G.dun?G.dun.diff.hp:1);
  let x,y;const c=spawnCell();
  if(c){x=c.x;y=c.y}else{const a=Math.random()*Math.PI*2,d=Math.max(W,H)*.6+60;x=G.p.x+Math.cos(a)*d;y=G.p.y+Math.sin(a)*d}
- const elite=!boss&&G.t>60&&Math.random()<.02*diffOf().event+curseVal('elite'); // 精英怪：2%，血量 8 倍、必掉卡＋寶箱
+ const elite=forceElite||(!boss&&G.t>60&&Math.random()<.02*diffOf().event+curseVal('elite')); // 精英怪：2%，血量 8 倍、必掉卡＋寶箱
  const hp=def.hp*sc*(elite?8:1)*diffOf().hp*(boss?1+curseVal('boss'):1+curseVal('skin'));
  G.mobs.push({def,boss:!!boss,elite,x,y,hp,max:hp,hit:0,stun:0,kb:{x:0,y:0},dir:0,at:Math.random()*2,atk:0,atkLen:0,hurt:0,hurtLen:0});
- if(elite)toast('⭐ 精英'+def.name+' 出現了！');
+ if(elite&&!forceElite)toast('⭐ 精英'+def.name+' 出現了！');
  if(boss){sfx('boss');toast(def.name+(G.lap?'・'+GRADES[G.lap]:'')+' 出現了！')}
+ return G.mobs[G.mobs.length-1];
 }
 function spawnTick(dt){
  G.spawnT-=dt;
@@ -2593,6 +2594,16 @@ function update(dt){
  if(meta.challenge!=='noheal')p.hp=Math.min(s.maxHp,p.hp+s.regen*dt);
  p.inv-=dt;
  spawnTick(dt);
+ // 王叫小怪：每 12 秒召喚一波小怪，每 36 秒叫一隻小王（精英）
+ {const boss=G.mobs.find(m=>m.boss&&!m.dead);
+  if(boss){G.summonT=(G.summonT||8)-dt;
+   if(G.summonT<=0){G.summonT=12;G.summonN=(G.summonN||0)+1;
+    const ids=G.map.mobs,n=4+G.lap*2;
+    for(let i=0;i<n;i++){const m=spawnMob(MOBDEF[ids[Math.random()*ids.length|0]]);
+     if(m){m.x=boss.x+(Math.random()-.5)*260;m.y=boss.y+(Math.random()-.5)*260}}
+    if(G.summonN%3===0){const m=spawnMob(MOBDEF[ids[ids.length-1]],false,true);
+     if(m){m.x=boss.x+120;m.y=boss.y;toast('👑 '+boss.def.name+' 叫了小王！')}}
+    else toast('👑 '+boss.def.name+' 召喚小怪！')}}}
  G.atkT-=dt*s.as;if(G.atkT<=0){G.atkT=G.cls.atk.cd;attack()}
  skillTick(dt);
  // 怪物
