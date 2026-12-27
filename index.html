@@ -136,7 +136,8 @@ button{font:inherit;cursor:pointer}
 .thumb canvas{width:56px;height:64px;display:block;margin:0 auto}
 .thumb.sel{outline:3px solid var(--gold);background:#ffe9a8}
 .thumb.locked{filter:grayscale(.9);opacity:.6}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;font-weight:700;display:none;pointer-events:none;text-align:center}
+#menu,#shop{z-index:45} /* 蓋過左下聊天框（z 40），不然選單底部按鈕被擋住 */
+#toast{z-index:60;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;font-weight:700;display:none;pointer-events:none;text-align:center}
 </style>
 <canvas id="cv"></canvas>
 <div id="dpsPanel" style="position:fixed;left:10px;top:96px;z-index:4;background:#101828cc;color:#dbe7ff;border-radius:10px;padding:8px 10px;font-size:12px;min-width:150px;pointer-events:none;display:none"></div>
@@ -162,7 +163,7 @@ button{font:inherit;cursor:pointer}
   <button id="charBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">角色</button>
   <button id="soundBtn" title="音樂／音效開關" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">🔊</button>
   <button id="tradeBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">🤝 交易</button><button id="pvpBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">⚔ PvP</button>
-  <button id="pauseBtn" style="display:none">裝備・卡片</button>
+  <button id="pauseBtn" title="裝備・背包・材料・卡片（快捷鍵 Tab／Esc，主城才能開）">🎒 背包</button>
 </div>
 <div id="joy"><i></i></div>
 <div id="toast"></div>
@@ -258,6 +259,7 @@ button{font:inherit;cursor:pointer}
   <div data-mtab="equip"><div class="slots" id="slotList"></div></div>
   <div data-mtab="bag">
     <h3 style="margin:6px 0">裝備背包</h3><div class="cards" id="bagList"></div>
+    <h3 style="margin:6px 0">材料</h3><div id="matBox"></div>
     <h3 style="margin:6px 0">道具</h3><div class="cards" id="itemBox"></div>
   </div>
   <div data-mtab="card">
@@ -1011,12 +1013,14 @@ const MOBDEF=Object.fromEntries([...MOBS,...BOSSES].map(m=>[m.id,m]));
 // mobs 依序在這局的前 5 分鐘陸續出現；bosses：[怪物, 出現秒數]，最後一隻是這張圖的 MVP。
 // mul：地圖倍率（HP、傷害、經驗），是自訂的。
 const HUB={id:'prontera',name:'普隆德拉',spawn:[156,150],npc:[150,160]}; // 座標是 RO 的格子（y 往北）
+const SKILL_SLOT_MAX=10; // 局內技能槽上限
+const MAP_FILE={morroc:'morocc'}; // 遊戲裡的地圖 id → RO 客戶端的檔名（不一樣的才列）
 const TOWNS=[
  {id:'prontera',name:'普隆德拉',spawn:[156,150]},
  {id:'payon',name:'斐揚',spawn:[180,100]},
  {id:'alberta',name:'艾爾貝塔',spawn:[117,60]},
  {id:'geffen',name:'吉芬',spawn:[120,100]},
- {id:'morroc',name:'夢羅克',spawn:[156,93]},
+ {id:'morroc',name:'夢羅克',spawn:[156,93]}, // RO 的檔名是 morocc（見 MAP_FILE）
  {id:'izlude',name:'伊斯魯得島',spawn:[128,114]},
  {id:'aldebaran',name:'艾爾帕蘭',spawn:[140,120]},
  {id:'comodo',name:'克魔島',spawn:[200,160]},
@@ -2472,16 +2476,19 @@ function renderRank(){
   +'<div class="note" style="margin-top:8px">全服排行榜需要伺服器，這裡先顯示你的角色。</div>';
 }
 function renderRebirth(){
- const ch=G.ch;
+ const ch=G.ch,reb=ch.reb||0;
  $('shopTitle').textContent='轉生師';
- $('shopInfo').textContent='已轉生 '+(meta.rebirth||0)+'／15 次';
- $('shopList').innerHTML=`<p style="line-height:1.7">轉生之後 Base Lv 回到 1、素質重新分配，素質點 +25。
-  職業、Job Lv、技能、裝備、背包都保留。</p>
+ $('shopInfo').textContent=JOB[ch.job].name+' 已轉生 '+reb+'／15 次';
+ $('shopList').innerHTML=`<p style="line-height:1.7">轉生之後 Base Lv 回到 1，<b>素質全部重置成 1</b>，素質點重新發放：
+  Lv1 的 48 點＋每轉生一次 +25（這次轉完共 +${(reb+1)*25}）。升級拿到的素質點照常。
+  職業、Job Lv、技能、裝備、背包都保留。轉生次數每個角色分開算。</p>
   <p>${JOB[ch.job].name}：Base Lv ${ch.blv}${ch.blv>=70?'，可以轉生':'，還差 '+(70-ch.blv)+' 級'}</p>
-  <div class="row" style="justify-content:center"><button class="btn" id="rebirthBtn" ${ch.blv>=70&&(meta.rebirth||0)<15?'':'disabled'}>轉生</button></div>`;
- const b=$('rebirthBtn');if(b)b.onclick=()=>{ch.blv=1;ch.bxp=0;ch.sp=(ch.sp||0)+25;
-  meta.rebirth=(meta.rebirth||0)+1;saveMeta();calcStats();sfx('god');
-  toast('轉生成功！第 '+meta.rebirth+' 轉');renderRebirth()};
+  <div class="row" style="justify-content:center"><button class="btn" id="rebirthBtn" ${ch.blv>=70&&reb<15?'':'disabled'}>轉生</button></div>`;
+ const b=$('rebirthBtn');if(b)b.onclick=()=>{if(ch.blv<70||(ch.reb||0)>=15)return;
+  // 轉生：素質歸 1、點數照公式重算（不再保留舊點數＋舊素質再疊 25，避免重複刷）
+  ch.reb=(ch.reb||0)+1;ch.blv=1;ch.bxp=0;for(const k of STATS)ch.st[k]=1;ch.sp=statTotal(1)+ch.reb*25;
+  meta.rebirth=Math.max(meta.rebirth||0,ch.reb);saveMeta();calcStats();sfx('god');
+  toast('轉生成功！第 '+ch.reb+' 轉，素質點 '+ch.sp);renderRebirth()};
 }
 let lottoPick=[];
 function lottoState(){
@@ -2750,10 +2757,6 @@ function npcAct(){
  else if(n.act==='wiki')openWiki()
  else if(n.act==='daily'){paused=true;menuTab='stat';renderMenu();$('menu').classList.add('on')}
  else if(n.act==='gacha'){paused=true;renderGacha();$('gachaResult').textContent='';$('gacha').classList.add('on')}
- else if(n.act==='rebirth'){const ch=G.ch;
-  if(ch.blv>=70){ch.blv=1;ch.bxp=0;ch.sp=(ch.sp||0)+25;meta.rebirth=(meta.rebirth||0)+1;saveMeta();
-   toast('轉生成功！第 '+meta.rebirth+' 轉，素質點 +25');sfx('god');calcStats()}
-  else toast('Base Lv 70 才能轉生（目前 Lv '+ch.blv+'）')}
  else if(n.act.startsWith('tab:')){paused=true;menuTab=n.act.slice(4);renderMenu();$('menu').classList.add('on')}
  else{paused=true;renderMenu();$('menu').classList.add('on')}
 }
@@ -2974,12 +2977,13 @@ function upgradeOptions(){
  const pick=[];const ev=evoCandidate();
  // 本職業主動技能：解鎖或專屬強化（依技能型態給不同項目）
  const jobIds=[];{let cur=G.ch.job;while(cur){jobIds.push(cur);cur=JOB[cur].from}}
- const slotCap=3+Math.floor((G.lv||1)/15);
+ // 局內技能槽：一開始 6 格，每 8 級 +1，最多 10 格（技能樹學過的主動技能也佔槽）
+ const slotCap=Math.min(SKILL_SLOT_MAX,6+Math.floor((G.lv||1)/8));
  const runCount=Object.keys(G.runSk||{}).length+Object.keys(G.ch.sk).filter(id=>SK[id]&&SK[id].t==='a'&&G.ch.sk[id]>0&&!G.runSk[id]).length;
  const actives=Object.values(SK).filter(x=>x.t==='a'&&jobIds.includes(x.job)&&!(G.banished&&G.banished[x.id])&&((G.ch.sk[x.id]>0)||G.runSk[x.id]||runCount<slotCap));
  const skOpt=()=>{if(!actives.length)return null;const S=actives[Math.random()*actives.length|0],a=S.a;
   const has=(G.ch.sk[S.id]>0)||G.runSk[S.id];
-  if(!has)return{k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）'};
+  if(!has)return{k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）｜技能槽 '+runCount+'／'+slotCap};
   const attrs=[['dmg','傷害 +20%'],['cd','冷卻 -12%'],['double','雙倍施放 +15%']];
   if(a.n!==undefined||['bolt','fan','drop','strike'].includes(a.pat))attrs.push(['n','目標／次數 +1']);
   if(a.r!==undefined)attrs.push(['area','範圍 +20%']);
@@ -2990,6 +2994,9 @@ function upgradeOptions(){
  if(G.lockedOpt)pick.push(G.lockedOpt);
  if(ev&&pick.length<3)pick.push({k:'evo',evo:ev,n:'⚡ 技能進化：'+ev.name,d:SK[ev.a].name+' ＋ '+SK[ev.b].name+' 合成，傷害 ×2.5、冷卻加快、次數 +2（這局有效）'});
  let guard=0;
+ // 還有空槽時，保證至少一個「解鎖新技能」選項，讓每次升級都有新東西可以選
+ if(runCount<slotCap&&pick.length<3){const fresh=actives.filter(x=>!(G.ch.sk[x.id]>0)&&!G.runSk[x.id]&&!pick.some(o=>o.sid===x.id));
+  if(fresh.length){const S=fresh[Math.random()*fresh.length|0];pick.push({k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）｜技能槽 '+runCount+'／'+slotCap})}}
  while(pick.length<3&&guard++<30){const o=skOpt();
   if(o&&!pick.some(x=>x.sid===o.sid&&x.attr===o.attr))pick.push(o)}
  while(pick.length<3&&pool.length){pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
@@ -3645,11 +3652,12 @@ function hud(){
     <div>總傷害 ${Math.round(G.dmgTotal).toLocaleString()}</div>
     <div style="margin-top:4px;color:#9fb6dd">技能佔比</div>${rows||'<div>—</div>'}`;
    const ids=[...new Set([...Object.keys(G.ch.sk),...Object.keys(G.runSk||{})])]
-    .filter(id=>SK[id]&&SK[id].t==='a'&&Math.max(G.ch.sk[id]||0,G.runSk[id]?1:0)>0).slice(0,8);
+    .filter(id=>SK[id]&&SK[id].t==='a'&&Math.max(G.ch.sk[id]||0,G.runSk[id]?1:0)>0).slice(0,SKILL_SLOT_MAX);
    $('skillBar').innerHTML=ids.map(id=>`<span style="position:relative;background:#101828cc;border:2px solid #3b4a6b;border-radius:10px;padding:3px">${skIcon(SK[id])}<b style="position:absolute;right:2px;bottom:0;color:#fff;text-shadow:0 1px 2px #000;font-size:11px">${Math.max(G.ch.sk[id]||0,1)}</b></span>`).join('');
   }}
  {const c=$('coord');if(c&&G)c.textContent=(G.hub?townDef().name:G.map.name)+' ('+Math.round(G.p.x/CELL)+', '+Math.round(G.p.y/CELL)+')';
-  const sb=$('spdBtn');if(sb)sb.textContent=(meta.speed||1)+'x';const mb=$('magnetBtn');if(mb)mb.textContent='🧲 磁鐵 ×'+((G&&G.magnetN)??3)}
+  const sb=$('spdBtn');if(sb)sb.textContent=(meta.speed||1)+'x';const mb=$('magnetBtn');if(mb)mb.textContent='🧲 磁鐵 ×'+((G&&G.magnetN)??3);
+  const pb=$('pauseBtn');if(pb){const t='🎒 背包 '+meta.bag.length+'/'+BAG_MAX;if(pb.textContent!==t)pb.textContent=t;pb.style.opacity=G&&!G.hub?.5:1}}
  if(!G)return; // 登入畫面還沒開局：每 1.5 秒的 hud() 不要報錯
  const s=G.st;
  const ch=G.ch,jt=ch?`${G.cls.name} B${ch.blv}/J${ch.jlv}`:G.cls.name;
@@ -3844,11 +3852,22 @@ function doReforge(sl,i){
  g.aff[i]=n;toast('洗鍊：'+old+' → '+affText(n,g.lap));
  saveMeta();renderMenu();
 }
+let bagSlot=null; // 背包只看某個部位（從裝備頁點進來時）
 function renderBag(){
  const ore=meta.mats[REFORGE_ORE]||0;
- let h=`<div class="row" style="margin:0 0 6px;align-items:center"><span class="note">${REFORGE_ORE} ${ore} 個｜背包 ${meta.bag.length}/${BAG_MAX}</span><button class="btn alt" data-buyore="1" ${meta.medal>=REFORGE_ORE_MEDAL?'':'disabled'}>兌換${REFORGE_ORE}（遠征勳章 ${REFORGE_ORE_MEDAL}）</button></div>`;
- h+=meta.bag.length?meta.bag.map((g,i)=>({g,i})).reverse().map(({g,i})=>{const cur=meta.gear[g.sl];return `<div class="card"><span><span class="nm">${g.sl}・${gearName(g)}${g.lap?'（'+LAPS[g.lap].name+'）':''}</span><br><span class="ef">${gearLines(g)}</span><br><span class="ef">身上：${QUALITY[cur.q]}｜${gearLines(cur)}</span></span><span class="row" style="margin:0"><button class="btn alt" data-wear="${i}">換上</button><button class="btn alt" data-sell="${i}">賣出 ${gearPrice(g).toLocaleString()} 點</button><button class="btn alt" data-toss="${i}">丟掉</button></span></div>`}).join(''):'<p class="note">還沒有裝備。打倒 MVP 會掉一件隨機部位的裝備（稀有以上），週目越高越容易出傳說。換裝只換品質和詞條，精煉、升星、孔和卡片都留在欄位上。</p>';
+ if(bagSlot&&!meta.bag.some(g=>g.sl===bagSlot))bagSlot=null;
+ let h=`<div class="row" style="margin:0 0 6px;align-items:center"><span class="note">${REFORGE_ORE} ${ore} 個｜背包 <b>${meta.bag.length}/${BAG_MAX}</b> 件</span><button class="btn alt" data-buyore="1" ${meta.medal>=REFORGE_ORE_MEDAL?'':'disabled'}>兌換${REFORGE_ORE}（遠征勳章 ${REFORGE_ORE_MEDAL}）</button></div>`;
+ if(meta.bag.length)h+=`<div class="row" style="margin:0 0 6px;flex-wrap:wrap">`+[[null,'全部',meta.bag.length],...SLOTS.map(sl=>[sl,sl,meta.bag.filter(g=>g.sl===sl).length]).filter(x=>x[2])]
+  .map(([sl,nm,n])=>`<button class="btn${bagSlot===sl?'':' alt'}" style="padding:4px 10px;min-height:32px" data-bagsl="${sl||''}">${nm} ${n}</button>`).join('')+'</div>';
+ const list=meta.bag.map((g,i)=>({g,i})).filter(({g})=>!bagSlot||g.sl===bagSlot);
+ h+=list.length?list.reverse().map(({g,i})=>{const cur=meta.gear[g.sl];return `<div class="card"><span><span class="nm">${g.sl}・${gearName(g)}${g.lap?'（'+LAPS[g.lap].name+'）':''}</span><br><span class="ef">${gearLines(g)}</span><br><span class="ef">身上：${QUALITY[cur.q]}｜${gearLines(cur)}</span></span><span class="row" style="margin:0"><button class="btn alt" data-wear="${i}">換上</button><button class="btn alt" data-sell="${i}">賣出 ${gearPrice(g).toLocaleString()} 點</button><button class="btn alt" data-toss="${i}">丟掉</button></span></div>`}).join(''):'<p class="note">還沒有裝備。打倒 MVP 會掉一件隨機部位的裝備（稀有以上），週目越高越容易出傳說。換裝只換品質和詞條，精煉、升星、孔和卡片都留在欄位上。</p>';
  $('bagList').innerHTML=h;
+ $('bagList').querySelectorAll('[data-bagsl]').forEach(b=>b.onclick=()=>{bagSlot=b.dataset.bagsl||null;renderBag()});
+ // 材料：所有礦石／素材一次列出（之前只在狀態頁列了幾種）
+ {const mats=Object.entries(meta.mats||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+  $('matBox').innerHTML=`<div class="row" style="margin:0 0 6px;flex-wrap:wrap;gap:6px">`
+   +[['卡普拉點數',meta.zeny||0],['遠征勳章',meta.medal||0],...mats].map(([k,n])=>`<span class="tag" style="background:#fff8e6;color:#3b2611;border:2px solid var(--br);padding:4px 10px;font-size:14px">${k} <b>×${(+n).toLocaleString()}</b></span>`).join('')
+   +`</div>${mats.length?'':'<p class="note" style="margin:0">還沒有材料。打怪會掉礦石，也可以找主城礦石商人兌換。</p>'}<p class="note" style="margin:4px 0 0">精煉、升星、打孔找鐵匠恩克連；礦石兌換找礦石商人。</p>`}
  $('bagList').querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.wear,1)[0];if(!it)return;const old=meta.gear[it.sl];meta.gear[it.sl]=it;if(old&&old.q>0)meta.bag.push(old);toast(it.sl+' 換上 '+QUALITY[it.q]);saveMeta();renderMenu()});
  $('bagList').querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.sell,1)[0];if(!it)return;const pr=gearPrice(it);meta.zeny+=pr;toast('賣出 '+(gearDisplayName(it)+'・'+QUALITY[it.q])+'，+'+pr.toLocaleString()+' 點');sfx('card');saveMeta();renderMenu()});
  $('bagList').querySelectorAll('[data-toss]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.toss,1)[0];if(it)toast('丟掉 '+QUALITY[it.q]+'・'+it.sl);saveMeta();renderMenu()});
@@ -3945,7 +3964,7 @@ function renderMenu(){
  calcStats();const s=G.st,{sets}=cardFx();
  const pct=v=>Math.round(v*100)+'%';
  $('statList').innerHTML=[['最大 HP',s.maxHp],['傷害',pct(s.dmg)],['攻速',pct(s.as)],['範圍',pct(s.area)],['暴擊',pct(s.crit)],['暴擊傷害',pct(s.critDmg)],['移速',s.spd.toFixed(2)],['護甲',num(s.armor)],['傷害減免',pct(s.dr)],['閃避',pct(s.flee)],['暈眩機率',pct(s.stun)],['套裝',sets.join('、')||'無'],['卡普拉點數',meta.zeny.toLocaleString()],['濃縮礦石',meta.mats['濃縮礦石']||0],['高濃縮礦石',meta.mats['高濃縮礦石']||0],['遠征勳章',meta.medal],[REFORGE_ORE,meta.mats[REFORGE_ORE]||0]].map(([a,b])=>`<div>${a}：<b>${b}</b></div>`).join('');
- $('slotList').innerHTML=SLOTS.map(sl=>`<div class="slot"><h4>${sl} ${gearName(meta.gear[sl])}${REFINABLE(sl)?' +'+(meta.refine[sl]||0):''}${SLOT_BASE[sl]?' ★'+(meta.star[sl]||0):''}</h4>${gearBox(sl)}${meta.equip[sl].map((c,i)=>`<div class="hole">${c?`<span>${CARDS[c.id].name}・${GRADES[c.g]}</span><button data-un="${sl}|${i}">卸下</button>`:'<span class="note">空孔</span>'}</div>`).join('')}<p class="note" style="margin:4px 0 0">精煉／升星／打孔找主城鐵匠恩克連</p></div>`).join('')+`<div class="slot" style="grid-column:1/-1"><h4>套裝</h4><div class="note">${setsHelp()}</div></div>`;
+ $('slotList').innerHTML=SLOTS.map(sl=>`<div class="slot"><h4>${sl} ${gearName(meta.gear[sl])}${REFINABLE(sl)?' +'+(meta.refine[sl]||0):''}${SLOT_BASE[sl]?' ★'+(meta.star[sl]||0):''}</h4>${gearBox(sl)}${(n=>n?`<button class="btn" style="width:100%;margin:0 0 6px;padding:4px;min-height:32px" data-gobag="${sl}">🎒 背包有 ${n} 件${sl}可換 →</button>`:'')(meta.bag.filter(g=>g.sl===sl).length)}${meta.equip[sl].map((c,i)=>`<div class="hole">${c?`<span>${CARDS[c.id].name}・${GRADES[c.g]}</span><button data-un="${sl}|${i}">卸下</button>`:'<span class="note">空孔</span>'}</div>`).join('')}<p class="note" style="margin:4px 0 0">精煉／升星／打孔找主城鐵匠恩克連</p></div>`).join('')+`<div class="slot" style="grid-column:1/-1"><h4>套裝</h4><div class="note">${setsHelp()}</div></div>`;
  // 收藏：依 id+階 分組
  const grp={};meta.cards.forEach((c,i)=>{const k=c.id+'|'+c.g;(grp[k]=grp[k]||[]).push(i)});
  const ord=Object.keys(CARDS),keys=Object.keys(grp).sort((a,b)=>{const[ia,ga]=a.split('|'),[ib,gb]=b.split('|');return ord.indexOf(ia)-ord.indexOf(ib)||gb-ga});
@@ -3955,6 +3974,7 @@ function renderMenu(){
  $('slotList').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>doStar(b.dataset.st));
  $('slotList').querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const[sl,i]=b.dataset.rg.split('|');doReforge(sl,+i)});
  renderDaily();renderRecycle();renderItems();renderPets();renderBag();renderMerc();
+ $('slotList').querySelectorAll('[data-gobag]').forEach(b=>b.onclick=()=>{bagSlot=b.dataset.gobag;menuTab='bag';renderMenu()});
  $('slotList').querySelectorAll('[data-pu]').forEach(b=>b.onclick=()=>doPunch(b.dataset.pu));
  $('slotList').querySelectorAll('[id^="bless-"]').forEach(c=>c.onchange=renderMenu);
  $('slotList').querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{const[sl,i]=b.dataset.un.split('|');meta.cards.push(meta.equip[sl][i]);meta.equip[sl][i]=null;saveMeta();renderMenu()});
@@ -4010,7 +4030,7 @@ function renderChar(){
  $('chBody').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const[k,n]=b.dataset.add.split('|');for(let i=0;i<+n;i++){const c=statCost(ch.st[k]);if(ch.sp<c||ch.st[k]>=STAT_MAX(t))break;ch.sp-=c;ch.st[k]++}re()});
  $('chBody').querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>{const S=SK[b.dataset.learn],lv=ch.sk[S.id]||0;if(ch.kp<1||lv>=S.max||S.req.some(([r,l])=>(ch.sk[r]||0)<l))return;ch.sk[S.id]=lv+1;ch.kp--;re()});
  $('chBody').querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{if(!G.hub)return;
-  if(b.dataset.reset==='stat'){for(const k of STATS)ch.st[k]=1;ch.sp=statTotal(ch.blv);toast('素質已重置')}
+  if(b.dataset.reset==='stat'){for(const k of STATS)ch.st[k]=1;ch.sp=statTotal(ch.blv)+(ch.reb||0)*25;toast('素質已重置')}
   else{for(const v of Object.values(ch.sk))ch.kp+=v;ch.sk={};G.skT={};toast('技能已重置')}re()});
  $('chBody').querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{const id=b.dataset.adv;if(!G.hub||!canAdvance(ch)||JOB[id].from!==ch.job)return;
   ch.job=id;ch.jlv=1;ch.jxp=0;G.cls=jobCls(G.cls);calcStats();G.p.hp=G.st.maxHp;toast('轉職成為 '+JOB[id].name+'！'+(ANIM['player_'+id]?'':'（這個職業的圖要重新選一次 GRF 才會有）'));chTab='skill';re()});
@@ -4018,7 +4038,7 @@ function renderChar(){
 $('charBtn').onclick=()=>openChar();
 $('chClose').onclick=closeChar;
 $('chTabs').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{chTab=b.dataset.tab;renderChar()});
-$('pauseBtn').onclick=toggleMenu;
+$('pauseBtn').onclick=()=>{if(G&&!G.hub){toast('背包只能在主城打開（副本內不能換裝）');return}menuTab='bag';toggleMenu()};
 $('resume').onclick=closeMenu;
 // 主城裡「換職業」回開始畫面；探險中是結束這局
 $('quit').onclick=()=>{$('menu').classList.remove('on');if(G&&G.hub){running=false;G=null;hubUi();renderClassList();$('start').classList.add('on')}else gameOver(false)};
@@ -4343,7 +4363,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-towns2'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-28-morocc'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -4785,19 +4805,19 @@ async function loadGrfs(fileList,onlyMissing){
  // 地圖：.gnd、.gat 和地面貼圖
  const mapGot=[],mapMiss=[];
  for(const id of [...TOWNS.map(t=>t.id),...MAPS.map(m=>m.id)]){
-  const label=(TOWNS.find(t=>t.id===id)||MAPDEF[id]).name;
+  const label=(TOWNS.find(t=>t.id===id)||MAPDEF[id]).name,fn=MAP_FILE[id]||id;
   if(onlyMissing&&MAP_HAVE.has(id)){mapGot.push(label);continue}
   try{
    msg('讀取地圖 '+label+'…');
-   const gnd=await getExact('data\\'+id+'.gnd'),gat=await getExact('data\\'+id+'.gat'),N=gnd&&parseGnd(gnd);
+   const gnd=await getExact('data\\'+fn+'.gnd'),gat=await getExact('data\\'+fn+'.gat'),N=gnd&&parseGnd(gnd);
    if(!N||!gat||!parseGat(gat)){mapMiss.push(label);continue}
    const tex={};for(const n of N.tex){if(n in tex)continue;tex[n]=await getExact('data\\texture\\'+n)}
    // 房子、樹：.rsw 列出的模型（data\model\）和模型用到的貼圖
-   const rsw=await getExact('data\\'+id+'.rsw'),models={};
+   const rsw=await getExact('data\\'+fn+'.rsw'),models={};
    if(rsw)for(const o of parseRsw(rsw)||[]){if(o.file in models)continue;const mb=await getExact('data\\model\\'+o.file);models[o.file]=mb;const m=mb&&parseRsm(mb);
     if(m)for(const t of m.texs)if(!(t in tex))tex[t]=await getExact('data\\texture\\'+t)}
    // 小地圖（RO 客戶端左上角那張）
-   const mini=await getExact('data\\texture\\유저인터페이스\\map\\'+id+'.bmp');
+   const mini=await getExact('data\\texture\\유저인터페이스\\map\\'+fn+'.bmp');
    await MAPDB.put(id,{gnd,gat,tex,rsw,models,mini});MAP_HAVE.add(id);delete WORLD[id];mapGot.push(label);
   }catch(e){mapMiss.push(label)}
  }
