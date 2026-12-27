@@ -240,6 +240,8 @@ button{font:inherit;cursor:pointer}
   <div class="slots" id="slotList"></div>
   <h3 style="margin:6px 0">每日任務</h3>
   <div class="cards" id="dailyBox"></div>
+  <h3 style="margin:6px 0">卡片回收員</h3>
+  <div class="cards" id="recycleBox"></div>
   <h3 style="margin:6px 0">道具</h3>
   <div class="cards" id="itemBox"></div>
   <h3 style="margin:6px 0">裝備背包</h3>
@@ -1504,6 +1506,14 @@ function gearScore(){
  return Math.round(n);
 }
 const mapReq=(m,lap)=>Math.round((m.req||0)*(1+lap*.5));
+const DUNGEONS=[
+ {id:'orc_mem',name:'獸人的記憶',map:'gef_fild14',req:40,boss:'獸人英雄'},
+ {id:'octo',name:'章魚洞穴',map:'iz_dun00',req:70,boss:'邪惡章魚'},
+ {id:'toy',name:'恐怖玩具工廠',map:'prt_maze03',req:100,boss:'賽琳・基米'},
+ {id:'nidhogg',name:'尼德霍格之巢',map:'gl_church',req:140,boss:'尼德霍格之影'},
+ {id:'dragon',name:'龍駭森靈之巢',map:'moc_pryd04',req:180,boss:'龍駭森靈皇后'},
+];
+const DUN_DIFF=[{name:'普通',hp:1.6,dmg:1.3,reward:1},{name:'噩夢',hp:2.5,dmg:1.75,reward:2},{name:'地獄',hp:4,dmg:2.4,reward:3.5}];
 const CHALLENGES={none:{name:'無挑戰',desc:'正常',zeny:1},fast:{name:'疾風',desc:'怪物移速 +35%',zeny:1.3},horde:{name:'怪潮',desc:'怪物數量 +60%',zeny:1.4},noheal:{name:'絕食',desc:'不能回復 HP',zeny:1.5}};
 const ACHS=[['k1000','擊殺 1,000 隻怪',()=>meta.totalKills>=1000],['k10000','擊殺 10,000 隻怪',()=>meta.totalKills>=10000],['k50000','擊殺 50,000 隻怪',()=>meta.totalKills>=50000],['win1','第一次通關',()=>Object.values(meta.records).some(r=>r.win)],['win12','通關 12 張地圖',()=>new Set(Object.keys(meta.records).filter(k=>meta.records[k].win).map(k=>k.split('|')[0])).size>=12],['card50','收集 50 種卡片',()=>Object.keys(meta.seen||{}).length>=50],['pet1','孵化第一隻寵物',()=>Object.keys(meta.pet.owned).length>=1],['elite1','擊敗第一隻精英怪',()=>meta.eliteKills>=1]];
 const DAILY_POOL=[['kill','擊殺怪物',500,3000],['elite','擊敗精英怪',2,5000],['chest','開啟寶箱',2,4000],['card','獲得卡片',3,4000],['win','通關地圖',1,8000],['boss','擊敗頭目',3,6000]];
@@ -1515,6 +1525,23 @@ function dailyQuests(){
  return meta.daily.qs;
 }
 function dailyProg(id,n=1){for(const q of dailyQuests())if(q.id===id&&!q.claimed&&q.prog<q.target){q.prog=Math.min(q.target,q.prog+n);if(q.prog>=q.target)toast('📋 每日任務完成：'+q.name+'（在選單領獎）')}saveMeta()}
+function renderRecycle(){
+ const box=$('recycleBox');if(!box)return;
+ const cnt={};for(const c of meta.cards)cnt[c.id+'|'+c.g]=(cnt[c.id+'|'+c.g]||0)+1;
+ let dupPts=0,dupN=0;
+ for(const[k,n]of Object.entries(cnt))if(n>1){const[id,g]=k.split('|'),tier=CARDS[id].tier;
+  dupPts+=(n-1)*(tier==='mvp'?10:tier==='mini'?2:1)*(+g+1);dupN+=n-1}
+ box.innerHTML=`<div class="card"><span><span class="nm">回收點數 ${meta.recycle||0}</span><br>
+ <span class="ef">重複卡 ${dupN} 張可回收 ${dupPts} 點（一般 1／小王 2／MVP 10，改卡倍增，每種保留 1 張）</span></span>
+ <span class="row" style="margin:0"><button class="btn alt" id="recycleBtn" ${dupN?'':'disabled'}>全部回收</button>
+ <button class="btn alt" id="drawCardBtn" ${(meta.recycle||0)>=100?'':'disabled'}>抽卡（100 點）</button></span></div>`;
+ const rb=$('recycleBtn');if(rb)rb.onclick=()=>{const seen={};meta.cards=meta.cards.filter(c=>{
+   const k=c.id+'|'+c.g;if(seen[k])return false;seen[k]=1;return true});
+  meta.recycle=(meta.recycle||0)+dupPts;toast('回收完成，+'+dupPts+' 點');sfx('card');saveMeta();renderMenu()};
+ const db=$('drawCardBtn');if(db)db.onclick=()=>{if((meta.recycle||0)<100)return;meta.recycle-=100;
+  const ids=Object.keys(CARDS),id=ids[Math.random()*ids.length|0],g=Math.floor(Math.random()*3);
+  meta.cards.push({id,g});meta.seen[id]=1;toast('抽到 '+CARDS[id].name+(g?'・'+GRADES[g]:''));sfx('god');saveMeta();renderMenu()};
+}
 function renderDaily(){
  $('dailyBox').innerHTML=dailyQuests().map((q,i)=>`<div class="card"><span><span class="nm">${q.name} ${q.prog}／${q.target}</span><br><span class="ef">獎勵 ${q.reward.toLocaleString()} 點</span></span>
   <button class="btn alt" data-daily="${i}" ${q.prog>=q.target&&!q.claimed?'':'disabled'}>${q.claimed?'已領取':'領獎'}</button></div>`).join('');
@@ -1649,6 +1676,8 @@ function makeG(cls,map,lap,hub){
 function newRun(cls,mapId){
  const map=MAPDEF[mapId]||MAPDEF[meta.mapSel]||MAPS[0];meta.mapSel=map.id;
  G=makeG(cls,map,meta.maps[map.id].lap,false);
+ if(meta.dungeonSel){const d=DUNGEONS.find(x=>x.id===meta.dungeonSel.id),df=DUN_DIFF[meta.dungeonSel.diff||0];
+  if(d&&d.map===map.id){G.dun={...d,diff:df};toast('遠征副本：'+d.name+'（'+df.name+'）王 '+d.boss)}meta.dungeonSel=null;saveMeta()}
  setWorld(WORLD[map.id]||null);placePlayer(null);
  calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
  running=true;paused=false;last=performance.now();
@@ -1671,7 +1700,7 @@ async function goHub(cls){await loadWorld(HUB.id);newHub(cls)}
 
 // ---------- 生怪 ----------
 function spawnMob(def,boss){
- const L=LAPS[G.lap],sc=(1+G.t/150)*L.hp*G.map.mul.hp;
+ const L=LAPS[G.lap],sc=(1+G.t/150)*L.hp*G.map.mul.hp*(G.dun?G.dun.diff.hp:1);
  let x,y;const c=spawnCell();
  if(c){x=c.x;y=c.y}else{const a=Math.random()*Math.PI*2,d=Math.max(W,H)*.6+60;x=G.p.x+Math.cos(a)*d;y=G.p.y+Math.sin(a)*d}
  const elite=!boss&&G.t>60&&Math.random()<.02; // 精英怪：2%，血量 8 倍、必掉卡＋寶箱
@@ -2073,6 +2102,13 @@ function renderMaps(){
   <div class="row" style="margin:6px 0 0">${LAPS.map((l,i)=>`<button class="btn${i===P.lap?'':' alt'}" style="padding:6px 10px;min-height:36px" data-ml="${m.id}|${i}" ${i>P.open?'disabled':''} aria-pressed="${i===P.lap}">${l.name}${i>P.open?' 🔒':''}</button>`).join('')}<button class="btn" style="margin-left:auto" data-go="${m.id}" ${ok?'':'disabled'}>出發</button></div></div>`}).join('');
  const eb=$('endlessBtn');if(eb)eb.onclick=()=>{meta.endless=!meta.endless;saveMeta();renderMaps()};
  const cs=$('chalSel');if(cs)cs.onchange=()=>{meta.challenge=cs.value;saveMeta();toast('挑戰模式：'+CHALLENGES[cs.value].name)};
+ $('mapList').innerHTML+='<h3 style="margin:14px 0 6px">遠征副本</h3>'+DUNGEONS.map(d=>{
+  const ok=gs>=d.req;return `<div class="slot"><h4>${d.name} <span class="note">王 ${d.boss}・裝備分數 ${d.req}</span></h4>
+  <div class="note">普通：怪 HP ×1.6／噩夢 ×2.5／地獄 ×4，獎勵隨難度提高（勳章、點數、高品質裝備）</div>
+  <div class="row" style="margin:6px 0 0">${DUN_DIFF.map((df,i)=>`<button class="btn${i?' alt':''}" data-dun="${d.id}|${i}" ${ok?'':'disabled'}>${df.name}</button>`).join('')}</div></div>`}).join('');
+ $('mapList').querySelectorAll('[data-dun]').forEach(b=>b.onclick=()=>{const[id,i]=b.dataset.dun.split('|');
+  const d=DUNGEONS.find(x=>x.id===id);meta.dungeonSel={id,diff:+i};meta.mapSel=d.map;saveMeta();
+  $('maps').classList.remove('on');goMap(G.cls,d.map)});
  $('mapList').querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const[id,i]=b.dataset.ml.split('|');meta.maps[id].lap=+i;meta.mapSel=id;saveMeta();renderMaps()});
  $('mapList').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{meta.mapSel=b.dataset.go;saveMeta();$('maps').classList.remove('on');goMap(G.cls,b.dataset.go)});
 }
@@ -2375,7 +2411,7 @@ function update(dt){
   if(m.atk<=0&&m.hurt<=0&&d<m.def.r+18&&m.stun<=0){const A=ANIM[m.def.id];if(A){m.atkLen=Math.min(1.2,animDur(A,2,m.dir));m.atk=m.atkLen}}
   moveBy(m,sx/sd*mv+m.kb.x,sy/sd*mv+m.kb.y);m.kb.x*=.8;m.kb.y*=.8;m.hit-=dt;m.ox=m.x;m.oy=m.y;
   if(d<m.def.r+14&&p.inv<=0&&Math.random()<s.flee){p.inv=.45;G.nums.push({x:p.x,y:p.y-20,v:'Miss',c:0,t:.6,me:1})}
-  else if(d<m.def.r+14&&p.inv<=0){const dmg=Math.max(1,m.def.dmg*LAPS[G.lap].dmg*G.map.mul.dmg*(1+G.t/300)-s.armor)*(1-s.dr);p.hp-=dmg;p.inv=.45;p.hurt=.3;G.nums.push({x:p.x,y:p.y-20,v:Math.round(dmg),c:0,t:.6,me:1})}
+  else if(d<m.def.r+14&&p.inv<=0){const dmg=Math.max(1,m.def.dmg*LAPS[G.lap].dmg*G.map.mul.dmg*(G.dun?G.dun.diff.dmg:1)*(1+G.t/300)-s.armor)*(1-s.dr);p.hp-=dmg;p.inv=.45;p.hurt=.3;G.nums.push({x:p.x,y:p.y-20,v:Math.round(dmg),c:0,t:.6,me:1})}
  }
  // 簡單推開
  for(let i=0;i<G.mobs.length;i+=1){const a=G.mobs[i];for(let j=i+1;j<Math.min(G.mobs.length,i+12);j++){const b=G.mobs[j],dx=b.x-a.x,dy=b.y-a.y,rr=a.def.r+b.def.r,d2=dx*dx+dy*dy;if(d2<rr*rr&&d2>0){const d=Math.sqrt(d2),o=(rr-d)/2;a.x-=dx/d*o;a.y-=dy/d*o;b.x+=dx/d*o;b.y+=dy/d*o}}}
@@ -2864,6 +2900,10 @@ function openChest(){
  $('chestOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick[+b.dataset.i].f();dailyProg('chest');saveMeta();checkAch();$('chest').classList.remove('on');paused=false;toast('獲得：'+pick[+b.dataset.i].n)});
 }
 function gameOver(win){
+ if(win&&G.dun){const r=G.dun.diff.reward,md=Math.round(20*r),zn=Math.round(5000*r);
+  meta.medal+=md;meta.zeny+=zn;const it=rollGear(Math.min(5,G.lap+1));
+  if(meta.bag.length<BAG_MAX)meta.bag.push(it);
+  setTimeout(()=>toast('遠征副本通關！勳章 +'+md+'、點數 +'+zn.toLocaleString()+'、裝備 '+(it.name||QUALITY[it.q])),600)}
  running=false;sfx(win?'lvup':'dead');
  if(G&&G.map){const k=G.map.id+'|'+G.lap,r=meta.records[k]||{kills:0,time:0,win:0};
   if(win)dailyProg('win');r.kills=Math.max(r.kills,G.kills);r.time=Math.max(r.time,Math.floor(G.t));if(win)r.win=1;meta.records[k]=r;saveMeta();checkAch()}
@@ -3041,7 +3081,7 @@ function renderMenu(){
  $('slotList').querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>doRefine(b.dataset.rf));
  $('slotList').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>doStar(b.dataset.st));
  $('slotList').querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const[sl,i]=b.dataset.rg.split('|');doReforge(sl,+i)});
- renderDaily();renderItems();renderPets();renderBag();renderMerc();
+ renderDaily();renderRecycle();renderItems();renderPets();renderBag();renderMerc();
  $('slotList').querySelectorAll('[data-pu]').forEach(b=>b.onclick=()=>doPunch(b.dataset.pu));
  $('slotList').querySelectorAll('[id^="bless-"]').forEach(c=>c.onchange=renderMenu);
  $('slotList').querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{const[sl,i]=b.dataset.un.split('|');meta.cards.push(meta.equip[sl][i]);meta.equip[sl][i]=null;saveMeta();renderMenu()});
