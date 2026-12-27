@@ -144,7 +144,7 @@ button{font:inherit;cursor:pointer}
  <div id="bossName" style="color:#ffd23f;font-weight:800;text-shadow:0 1px 3px #000;font-size:14px"></div>
  <div style="height:14px;background:#000a;border:2px solid #000;border-radius:8px;overflow:hidden"><div id="bossHp" style="height:100%;background:linear-gradient(90deg,#ff7a3f,#ffb03f);width:100%"></div></div></div>
 <div id="skillBar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:4;display:none;gap:6px;pointer-events:none"></div>
-<div id="hud">
+<div id="hud" style="display:none">
   <span class="tag" id="lv">Lv 1</span>
   <div class="bar" id="hp"><i></i></div>
   <div class="bar" id="xp"><i></i></div>
@@ -3393,6 +3393,8 @@ function drawMini(){
 }
 let hudTick=0;
 function hud(){
+ const onMenu=$('login').classList.contains('on')||$('start').classList.contains('on');
+ $('hud').style.display=onMenu?'none':'';
  if(G&&running){const show=!G.hub;
   $('dpsPanel').style.display=show?'':'none';$('skillBar').style.display=show?'flex':'none';
   const boss=G.mobs.find(m=>m.boss&&!m.dead);
@@ -3850,7 +3852,7 @@ async function loadRoBgm(){try{const r=await MAPDB.get('bgm');if(r&&Object.keys(
 function soundUi(){$('soundBtn').textContent=meta.sound?'🔊':'🔇'}
 $('soundBtn').onclick=()=>{meta.sound=!meta.sound;saveMeta();soundUi();if(meta.sound)bgmStart();else{clearTimeout(bgmTimer);bgmTimer=null;if(roAudio)roAudio.pause()}};
 addEventListener('pointerdown',()=>{if(meta.sound){bgmStart();roBgmCheck()}},{once:false});
-setInterval(()=>{if(meta.sound)roBgmCheck()},1500);
+setInterval(()=>{if(meta.sound)roBgmCheck();hud()},1500);
 document.addEventListener('click',e=>{if(e.target.closest('button')&&meta.sound)sfx('click')});
 soundUi();
 
