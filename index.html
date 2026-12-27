@@ -4325,6 +4325,9 @@ async function loadGrfs(fileList,onlyMissing){
     for(const c of cands){headPal=await getExact(c);if(headPal)break}
     if(!headPal){const hit=findFile(grfs,n=>n.includes('palette\\머리\\')&&n.endsWith('_'+meta.look.hairColor+'.pal'));
      if(hit)headPal=await grfGet(hit[0],hit[1])}
+    if(!window.__palDbg){window.__palDbg=1;const samples=[];
+     for(const g of grfs)for(const[n]of g.files)if(n.includes('palette')&&samples.length<8)samples.push(n);
+     setTimeout(()=>toast('髮色色票'+(headPal?'已套用':'沒找到')+'：'+(samples.join(' / ')||'GRF 裡沒有 palette 檔')),800)}
    }
    const wk=J.wkr||J.kr,wp=base+wk+'\\'+wk+'_'+sx+'_'+J.weapon;
    const weapon=J.weapon?await pair(wp):null,trail=weapon?await pair(wp+'_검광'):null;
