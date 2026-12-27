@@ -436,143 +436,143 @@ sk('thief',[
  ['double_attack','二刀連擊',10,'p',{as:.02,crit:.004}],
  ['improve_dodge','回避率增加',10,'p',{flee:.012,spd:.01}],
  ['steal','偷竊',10,'p',{zeny:.03}],
- ['envenom','塗毒',10,'a',{pat:'smite',cd:[2.4,-.06],dmg:[22,7],c:'#8fe07a'}],
- ['sand_attack','沙礫攻擊',5,'a',{pat:'nova',cd:5,dmg:[14,5],r:[70,6],stun:[.1,.05],c:'#d8b070'},[['envenom',1]]],
+ ['envenom','塗毒',10,'a',{pat:'smite',cd:.8,psn:[.4,3],dmg:[8.65,2.75],c:'#8fe07a'}],
+ ['sand_attack','沙礫攻擊',5,'a',{pat:'nova',cone:.9,cd:2.4,r:[100,0],blind:[2,.3],d:'朝前方扇形撒砂',dmg:[8.39,2.1],c:'#d8b070'},[['envenom',1]]],
  // 參考 HANS 版盜賊一轉技能樹的玩法（刀扇、投石、毒彈、鐵蒺藜），數值是這個遊戲自己的
- ['throw_stone','投擲石頭',10,'a',{pat:'smite',cd:[2.6,-.05],dmg:[16,6],stun:[.25,.03],c:'#b8a888'}],
+ ['throw_stone','投擲石頭',10,'a',{pat:'smite',cd:2.5,sd:[.5,.08],d:'朝最近的怪扔石頭，結實的一擊',dmg:[18.6,6.2],c:'#b8a888'}],
  ['fan_of_knives','刀扇',10,'a',{pat:'knives',cd:5,dmg:[25.6,6.4],r:[126,14],waves:2,c:'#dfe6f0'},[['double_attack',3]]],
- ['poison_bomb','毒彈',10,'a',{pat:'zone',cd:[11,-.3],dmg:[5,2],r:[60,5],dur:6,c:'#7fd060'},[['envenom',3]]],
- ['caltrops','鐵蒺藜',10,'a',{pat:'trap',cd:[9,-.2],dmg:[12,5],r:[46,3],stun:[.1,.02],c:'#a0a0a8'},[['sand_attack',1]]],
+ ['poison_bomb','毒彈',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:11.5,r:[70,5.6],psn:[.3,6],d:'朝怪群扔毒藥瓶，碎裂時炸到範圍內的怪並讓牠們嚴重中毒',dmg:[166.12,41.53],c:'#7fd060'},[['envenom',3]]],
+ ['caltrops','鐵蒺藜',10,'a',{pat:'trap',line:1,n:[2,.4],max:12,life:20,cd:9,r:40,slow:[.4,2],d:'在你和怪之間撒一排鐵蒺藜，踩到的怪受傷並緩速',dmg:[17,3],c:'#a0a0a8'},[['sand_attack',1]]],
 ]);
 sk('assassin',[
  ['katar_mastery','拳刃修練',10,'p',{dmg:.025}],
- ['sonic_blow','音速投擲',10,'a',{pat:'fan',cd:[2.6,-.05],dmg:[24,8],n:[4,1],pierce:2,c:'#e0c8ff'},[['katar_mastery',1]]],
- ['venom_dust','毒霧',10,'a',{pat:'zone',cd:[5,-.1],dmg:[6,2.5],r:[70,6],dur:3,c:'#9be07a'}],
- ['grimtooth','無影之牙',10,'a',{pat:'line',cd:[2.2,-.05],dmg:[30,9],r:[180,10],w:40,c:'#c09aff'},[['sonic_blow',5]]],
+ ['sonic_blow','音速投擲',10,'a',{pat:'smite',cd:7,hits:8,gap:.06,d:'瞬間對最近的怪砍出八刀',dmg:[10.1,2.53],c:'#e0c8ff'},[['katar_mastery',1]]],
+ ['venom_dust','毒霧',10,'a',{pat:'zone',tg:'cluster',cd:12,dur:6,r:[70,5.6],psn:[.2,2],d:'在怪群灑下毒粉，毒霧裡的怪會中毒',dmg:[10.17,1.8],c:'#9be07a'}],
+ ['grimtooth','無影之牙',10,'a',{pat:'line',cd:2.4,r:[180,14],w:40,d:'暗影之刃從前方地面直線竄出，傷害整排怪',dmg:[40.05,10.01],c:'#c09aff'},[['sonic_blow',5]]],
 ]);
 sk('rogue',[
  ['snatcher','強奪',10,'p',{zeny:.04,magnet:.03}],
- ['back_stab','背刺',10,'a',{pat:'smite',cd:[2.5,-.06],dmg:[45,12],c:'#d06aff'}],
- ['raid','突襲',5,'a',{pat:'nova',cd:[5,-.2],dmg:[30,10],r:[90,8],stun:[.1,.06],c:'#c890ff'},[['back_stab',3]]],
- ['r_double_strafe','二連矢',10,'a',{pat:'bolt',cd:[1.8,-.03],dmg:[20,6],n:2,pierce:1,sp:11,arrow:1,c:'#fff3b0'}],
+ ['back_stab','背刺',10,'a',{pat:'blink',tg:'near',range:320,cd:6,inv:.3,d:'瞬間出現在最近的怪背後狠狠刺下一刀',dmg:[128.95,32.24],c:'#d06aff'}],
+ ['raid','突襲',5,'a',{pat:'nova',cd:9,r:[90,7.2],blind:1.5,vuln:[.1,4],d:'斬擊周圍的怪',dmg:[69,17.25],c:'#c890ff'},[['back_stab',3]]],
+ ['r_double_strafe','二連矢',10,'a',{pat:'bolt',cd:.9,n:2,pierce:1,sp:11,arrow:1,dmg:[6.08,1.52],c:'#fff3b0'}],
 ]);
 sk('guillotine',[
- ['cross_impact','十字斬擊',10,'a',{pat:'smite',cd:[3,-.1],dmg:[120,30],c:'#ff6ad5'}],
- ['rolling_cutter','迴旋刀刃',10,'a',{pat:'nova',cd:[1.6,-.04],dmg:[40,10],r:[100,6],c:'#e0b0ff'}],
- ['dark_claw','黑暗瞬間',10,'a',{pat:'line',cd:3,dmg:[90,22],r:[200,10],w:44,c:'#9a5aff'},[['rolling_cutter',3]]],
+ ['cross_impact','十字斬擊',10,'a',{pat:'smite',tg:'strong',cd:9,hits:7,gap:.07,d:'對視野內最強的怪瞬間砍出七道十字斬',dmg:[61.18,15.3],c:'#ff6ad5'}],
+ ['rolling_cutter','迴旋刀刃',10,'a',{pat:'nova',cd:4,r:[100,8],stack:'rc',d:'揮舞拳刃迴旋一圈；每圈累積 1 層迴旋計數（最多 5 層），下一次十字撕裂斬每層 +12% 傷害',dmg:[117.95,29.49],c:'#e0b0ff'}],
+ ['dark_claw','黑暗瞬間',10,'a',{pat:'smite',tg:'strong',n:2,hits:3,gap:.1,cd:5.2,vuln:[.2,6],d:'對視野內最強的 2 隻怪撕出三道暗黑之爪',dmg:[59.53,14.88],c:'#9a5aff'},[['rolling_cutter',3]]],
  ['poison_mastery','毒素研究',10,'p',{crit:.01,critDmg:.03}],
 ]);
 sk('shadow_chaser',[
- ['triangle_shot','三角射擊',10,'a',{pat:'bolt',cd:[1.6,-.03],dmg:[45,12],n:3,pierce:2,sp:11,arrow:1,c:'#ffe0a0'}],
- ['fatal_menace','致命威脅',10,'a',{pat:'nova',cd:[3.5,-.1],dmg:[70,18],r:[130,8],c:'#b07aff'}],
- ['feint_bomb','虛擊炸彈',10,'a',{pat:'strike',cd:4,dmg:[60,15],n:[2,.3],r:80,c:'#ff9a5a'},[['fatal_menace',3]]],
+ ['triangle_shot','三角射擊',10,'a',{pat:'bolt',cd:5,n:3,pierce:2,sp:11,arrow:1,dmg:[83.5,20.88],c:'#ffe0a0'}],
+ ['fatal_menace','致命威脅',10,'a',{pat:'nova',cd:9,r:[130,10.4],away:1,inv:.4,d:'砍中身邊所有怪，然後消失、出現在離怪群遠一點的地方',dmg:[214.31,53.58],c:'#b07aff'}],
+ ['feint_bomb','虛擊炸彈',10,'a',{pat:'nova',here:1,delay:1.2,cd:12,r:[120,9.6],inv:1.2,d:'在原地留下分身、自己隱身；分身之後爆炸，炸到周圍所有怪',dmg:[207,51.75],c:'#ff9a5a'},[['fatal_menace',3]]],
  ['masquerade','偽裝',10,'p',{flee:.008,dmg:.02}],
 ]);
 sk('mage',[
- ['fire_bolt','火箭術',10,'a',{pat:'drop',cd:[2,-.03],dmg:[18,6],n:[1,.3],c:'#ff7a2e'}],
- ['cold_bolt','冰箭術',10,'a',{pat:'drop',cd:[2,-.03],dmg:[16,5],n:[1,.3],stun:.15,c:'#8fd8ff'}],
- ['lightning_bolt','雷擊術',10,'a',{pat:'drop',cd:[1.8,-.03],dmg:[20,8],n:[1,.3],c:'#9fd3ff'}],
+ ['fire_bolt','火箭術',10,'a',{pat:'drop',cd:1.3,n:[0,1],d:'火球從天而降，砸向最近的怪；每級多一發',dmg:[17.3,0.91],c:'#ff7a2e'}],
+ ['cold_bolt','冰箭術',10,'a',{pat:'drop',cd:1.6,n:[0,1],slow:[.3,2],d:'冰箭從天而降；每級多一發',dmg:[18.63,0.98],c:'#8fd8ff'}],
+ ['lightning_bolt','雷擊術',10,'a',{pat:'strike',tg:'rand',cd:2.2,n:[0,1],r:30,d:'雷電隨機落在怪身上；每級多一發',dmg:[38.02,2],c:'#9fd3ff'}],
  ['fire_ball','火球術',10,'a',{pat:'bolt',cd:[2.6,-.05],dmg:[22,7],boom:[50,3],sp:6,c:'#ff9a3c'},[['fire_bolt',4]]],
  ['sp_recovery','增加魔力恢復',10,'p',{cdr:.02}],
 ]);
 sk('wizard',[
- ['meteor_storm','隕石術',10,'a',{pat:'strike',cd:[4,-.1],dmg:[40,12],n:[2,.35],r:[65,3],stun:.1,c:'#ff8a3a'}],
- ['storm_gust','暴風雪',10,'a',{pat:'zone',cd:[6,-.15],dmg:[10,3.5],r:[120,6],dur:3,stun:.05,c:'#bfe8ff'}],
- ['lord_of_vermilion','怒雷強擊',10,'a',{pat:'zone',cd:[7,-.15],dmg:[12,4],r:[160,6],dur:2.5,c:'#c8b0ff'},[['storm_gust',3]]],
- ['frost_nova','冰凍術',10,'a',{pat:'nova',cd:[5,-.1],dmg:[25,8],r:[110,6],stun:[.2,.03],c:'#bfe8ff'}],
+ ['meteor_storm','隕石術',10,'a',{pat:'strike',tg:'cluster',spread:110,n:[2,1],gap:.15,cd:14,r:[70,0],stun:.2,d:'隕石落在怪群，每顆都是範圍爆炸，可能暈眩',dmg:[91.23,16.1],c:'#ff8a3a'}],
+ ['storm_gust','暴風雪',10,'a',{pat:'zone',tg:'cluster',cd:16,dur:[2.5,.5],r:[130,0],stun:.06,kb:2,d:'在怪群上方掀起暴風雪，多段冰屬性攻擊，可能冰凍',dmg:[36.09,6.37],c:'#bfe8ff'}],
+ ['lord_of_vermilion','怒雷強擊',10,'a',{pat:'zone',tg:'cluster',cd:18,dur:[2.5,.5],r:[170,0],blind:1,d:'在廣大區域降下連綿的雷電，可能讓怪陷入黑暗',dmg:[34.25,6.04],c:'#c8b0ff'},[['storm_gust',3]]],
+ ['frost_nova','冰凍術',10,'a',{pat:'nova',cd:12,r:[110,8.8],sd:2,bossImm:1,d:'在身邊爆發冰霜並冰凍附近的怪',dmg:[74.35,18.59],c:'#bfe8ff'}],
 ]);
 sk('sage',[
  ['auto_spell','自動念咒',10,'p',{skDmg:.02,proj:.1}],
- ['earth_spike','地裂術',10,'a',{pat:'strike',cd:[2.2,-.05],dmg:[30,9],n:[1,.4],r:50,c:'#c8a060'}],
- ['heavens_drive','天崩地裂',10,'a',{pat:'zone',cd:[3.5,-.08],dmg:[16,5],r:[90,5],dur:1.2,c:'#c8a060'},[['earth_spike',3]]],
+ ['earth_spike','地裂術',10,'a',{pat:'drop',cd:6,n:[0,1],d:'岩刺從最近的怪腳下竄出；每級多一根',dmg:[118.9,6.26],c:'#c8a060'}],
+ ['heavens_drive','天崩地裂',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:30,n:[4,1],gap:.15,cd:11,r:[90,0],kb:6,d:'大地在怪群腳下連續爆出岩刺並擊退',dmg:[63.38,11.19],c:'#c8a060'},[['earth_spike',3]]],
  ['volcano','火山爆發',10,'p',{dmg:.02}],
 ]);
 sk('warlock',[
- ['crimson_rock','緋紅隕石',10,'a',{pat:'strike',cd:[4,-.1],dmg:[110,25],n:[1,.2],r:[90,4],stun:.3,c:'#ff5a2a'}],
- ['jack_frost','冰霜之觸',10,'a',{pat:'nova',cd:[4,-.1],dmg:[70,18],r:[140,8],stun:.15,c:'#9fe0ff'}],
+ ['crimson_rock','緋紅隕石',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:9,r:[110,8.8],kb:8,stun:.3,d:'燃燒的巨岩砸向最大的一群怪並擊退',dmg:[286.62,71.65],c:'#ff5a2a'}],
+ ['jack_frost','冰霜之觸',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:20,n:3,gap:.2,cd:9,r:[100,8],vsStun:2,d:'在最大的一群怪身上落下三次冰霜打擊',dmg:[62.28,15.57],c:'#9fe0ff'}],
  ['chain_lightning','連鎖閃電',10,'a',{pat:'strike',cd:[2.5,-.05],dmg:[60,14],n:[3,.5],r:45,c:'#c8d8ff'}],
- ['comet','彗星術',5,'a',{pat:'strike',cd:[12,-.8],dmg:[260,60],n:1,r:[200,15],c:'#ff9a5a'},[['crimson_rock',5]]],
+ ['comet','彗星術',5,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:30,r:[220,17.6],kb:14,d:'巨大的彗星砸向最大的一群怪，圈內全部炸飛',dmg:[788.57,197.14],c:'#ff9a5a'},[['crimson_rock',5]]],
 ]);
 sk('sorcerer',[
- ['psychic_wave','精神波動',10,'a',{pat:'aura',cd:[5,-.12],dmg:[22,6],r:[130,6],dur:2,c:'#e0a0ff'}],
- ['varetyr_spear','風之槍',10,'a',{pat:'line',cd:[2.6,-.06],dmg:[90,22],r:[260,10],w:50,stun:.1,c:'#b0ffb0'}],
- ['diamond_dust','鑽石星塵',10,'a',{pat:'zone',cd:[5,-.12],dmg:[20,6],r:[110,6],dur:2.5,stun:.08,c:'#d8f4ff'}],
+ ['psychic_wave','精神波動',10,'a',{pat:'strike',tg:'cluster',fix:1,n:[7,1],gap:.5,cd:12,r:[150,0],d:'念力波在最大的一群怪身上連續脈衝',dmg:[67.3,11.88],c:'#e0a0ff'}],
+ ['varetyr_spear','風之槍',10,'a',{pat:'strike',tg:'cluster',spread:70,n:[2,1],gap:.15,cd:8,r:[70,0],stun:.25,d:'雷矛落在最大的一群怪附近，可能暈眩',dmg:[172.41,30.43],c:'#b0ffb0'}],
+ ['diamond_dust','鑽石星塵',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:25,n:[4,1],gap:.18,cd:10,r:[90,0],stun:.12,d:'在最大的一群怪身上落下冰晶打擊，可能冰凍',dmg:[104.16,18.38],c:'#d8f4ff'}],
  ['striking','強力打擊',10,'p',{dmg:.025,skDmg:.02}],
 ]);
 sk('archer',[
  ['owls_eye','貓頭鷹之眼',10,'p',{dex:1}],
  ['vultures_eye','禿鷹之眼',10,'p',{area:.02,crit:.003}],
  ['concentration','集中術',10,'p',{agi:1,dex:.5},[['vultures_eye',1]]],
- ['double_strafe','二連矢',10,'a',{pat:'bolt',cd:[1.6,-.03],dmg:[20,6],n:2,pierce:1,sp:11,arrow:1,c:'#fff3b0'}],
- ['arrow_shower','箭雨',10,'a',{pat:'zone',cd:[3.2,-.05],dmg:[6,2.2],r:[70,6],dur:2.5,c:'#fff3b0'},[['double_strafe',5]]],
+ ['double_strafe','二連矢',10,'a',{pat:'bolt',cd:.9,n:2,pierce:1,sp:11,arrow:1,dmg:[6.86,1.71],c:'#fff3b0'}],
+ ['arrow_shower','箭雨',10,'a',{pat:'nova',cone:.7,r:[160,0],hits:2,gap:.2,cd:3.2,kb:5,d:'朝怪群射出扇形箭矢，擊中前方所有怪並推開',dmg:[38.32,9.58],c:'#fff3b0'},[['double_strafe',5]]],
 ]);
 sk('hunter',[
- ['blitz_beat','獵鷹攻擊',5,'a',{pat:'strike',cd:[2.2,-.1],dmg:[35,14],n:[1,.6],r:50,c:'#ffe0a0'}],
+ ['blitz_beat','獵鷹攻擊',5,'a',{pat:'smite',tg:'rand',hits:3,gap:.12,cd:2.7,r:50,d:'獵鷹對一隻隨機的怪俯衝三次，波及周圍',dmg:[19.32,4.83],c:'#ffe0a0'}],
  ['land_mine','地雷陷阱',5,'a',{pat:'trap',cd:[3,-.1],dmg:[60,18],r:60,stun:.3,c:'#ff9a5a'}],
  ['freezing_trap','冰凍陷阱',5,'a',{pat:'trap',cd:[4,-.2],dmg:[30,8],r:80,stun:1,c:'#9fe0ff'}],
  ['steel_crow','獵鷹精通',10,'p',{skDmg:.03},[['blitz_beat',1]]],
 ]);
 sk('bard',[
  ['musical_strike','音樂打擊',10,'a',{pat:'bolt',cd:[1.4,-.03],dmg:[35,10],n:1,pierce:3,sp:12,arrow:1,c:'#ffd0f0'}],
- ['dissonance','不協和音',10,'a',{pat:'aura',cd:[4,-.05],dmg:[5,2],r:[110,6],dur:3,c:'#ffd0f0'}],
+ ['dissonance','不協和音',10,'a',{pat:'nova',hits:4,gap:.3,cd:9,r:[110,8.8],d:'演奏出四波不協和音傷害附近的怪',dmg:[44.02,11.01],c:'#ffd0f0'}],
  ['poem_bragi','布萊奇之詩',10,'p',{cdr:.025}],
  ['assassin_sunset','夕陽刺客',10,'p',{as:.025}],
 ]);
 sk('ranger',[
- ['arrow_storm','箭之風暴',10,'a',{pat:'zone',cd:[4,-.1],dmg:[18,5],r:[130,6],dur:2,c:'#fff3b0'}],
- ['aimed_bolt','瞄準射擊',10,'a',{pat:'smite',cd:[2.5,-.05],dmg:[120,30],c:'#fff3b0'}],
- ['warg_strike','野狼撲擊',5,'a',{pat:'strike',cd:[3,-.1],dmg:[90,25],n:[1,.5],r:60,c:'#d8d8d8'}],
+ ['arrow_storm','箭之風暴',10,'a',{pat:'strike',tg:'cluster',fix:1,n:3,gap:.25,cd:8,r:[140,0],d:'朝最大的一群怪射出三波箭雨',dmg:[115.75,28.94],c:'#fff3b0'}],
+ ['aimed_bolt','瞄準射擊',10,'a',{pat:'bolt',cd:6,pierce:3,sp:13,arrow:1,vsStun:2,d:'射出一支重箭，貫穿 3 隻怪',dmg:[337.96,84.49],c:'#fff3b0'}],
+ ['warg_strike','野狼撲擊',5,'a',{pat:'smite',tg:'strong',hits:2,gap:.15,r:60,stun:.3,cd:9,d:'座狼撲向視野內最強的怪連咬兩口，旁邊的怪也會被波及',dmg:[164.17,41.04],c:'#d8d8d8'}],
  ['fear_breeze','恐懼之風',5,'p',{proj:.2,dmg:.02},[['arrow_storm',3]]],
 ]);
 sk('minstrel',[
- ['severe_rainstorm','豪雨',10,'a',{pat:'zone',cd:[5,-.1],dmg:[14,4],r:[130,6],dur:3,c:'#d0e8ff'}],
- ['reverberation','迴響',10,'a',{pat:'strike',cd:[3,-.08],dmg:[60,15],n:[2,.3],r:60,c:'#ffb0e0'}],
- ['metallic_sound','金屬之音',10,'a',{pat:'nova',cd:[3.5,-.08],dmg:[60,16],r:[120,6],c:'#d0d0ff'}],
+ ['severe_rainstorm','豪雨',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:40,n:10,gap:.12,cd:9,r:[60,0],d:'朝最大的一群怪降下箭的暴雨',dmg:[60.83,15.21],c:'#d0e8ff'}],
+ ['reverberation','迴響',10,'a',{pat:'strike',tg:'cluster',fix:1,n:2,gap:.4,cd:10,r:[110,0],stun:.25,d:'在最大一群怪中間放下樂器，連爆兩次聲波',dmg:[118.15,29.54],c:'#ffb0e0'}],
+ ['metallic_sound','金屬之音',10,'a',{pat:'smite',tg:'strong',hits:2,gap:.15,cd:6,vsStun:1.5,d:'對視野內最強的怪連打兩段金屬聲波',dmg:[61.33,15.33],c:'#d0d0ff'}],
  ['rhythm','和聲學',10,'p',{as:.02,cdr:.015}],
 ]);
 sk('swordsman',[
  ['sword_mastery','單手劍修練',10,'p',{dmg:.02}],
  ['hp_recovery','快速回復',10,'p',{regen:.4}],
- ['bash','狂擊',10,'a',{pat:'smite',cd:[1.6,-.03],dmg:[30,9],stun:.05,c:'#ffd27a'}],
- ['magnum_break','怒爆',10,'a',{pat:'nova',cd:[4,-.1],dmg:[20,8],r:[120,6],kb:14,c:'#ff9a3c'},[['bash',5]]],
+ ['bash','狂擊',10,'a',{pat:'smite',cd:.9,stun:.05,dmg:[20.57,5.14],c:'#ffd27a'}],
+ ['magnum_break','怒爆',10,'a',{pat:'nova',cd:4,r:[110,13],kb:14,d:'在周圍引發火焰爆炸並擊退',dmg:[26.42,6.61],c:'#ff9a3c'},[['bash',5]]],
  ['endure','霸體',10,'p',{dr:.008,armor:.5}],
 ]);
 sk('knight',[
  ['th_mastery','雙手劍修練',10,'p',{dmg:.02}],
  ['th_quicken','雙手劍加速',10,'p',{as:.025},[['th_mastery',1]]],
- ['pierce','長矛刺擊',10,'a',{pat:'line',cd:[1.8,-.03],dmg:[35,9],r:[170,6],w:36,c:'#ffe0b0'}],
- ['bowling_bash','怪物互擊',10,'a',{pat:'nova',cd:[3.5,-.08],dmg:[45,12],r:[130,6],kb:20,c:'#ffb070'},[['th_mastery',5]]],
- ['brandish_spear','長矛迴旋',10,'a',{pat:'line',cd:[2.8,-.05],dmg:[50,12],r:[140,6],w:90,c:'#ffd090'},[['pierce',3]]],
+ ['pierce','長矛刺擊',10,'a',{pat:'smite',hits:3,gap:.1,cd:4.5,d:'朝最近的怪連續突刺三次',dmg:[34.31,8.58],c:'#ffe0b0'}],
+ ['bowling_bash','怪物互擊',10,'a',{pat:'smite',hits:2,gap:.15,cd:6,kb:16,splash:[.6,90],d:'連擊最近的怪兩次並擊飛，旁邊的怪也會被撞到',dmg:[46,11.5],c:'#ffb070'},[['th_mastery',5]]],
+ ['brandish_spear','長矛迴旋',10,'a',{pat:'nova',cone:1,cd:8,r:[150,12],kb:8,d:'揮舞武器橫掃前方扇形並擊退',dmg:[165.93,41.48],c:'#ffd090'},[['pierce',3]]],
 ]);
 sk('crusader',[
  ['faith','信仰',10,'p',{hpPct:.02,dr:.004}],
  ['auto_guard','自動防禦',10,'p',{flee:.012}],
- ['grand_cross','聖十字審判',10,'a',{pat:'nova',cd:[4,-.1],dmg:[45,12],r:[140,6],c:'#fff0a0'},[['faith',3]]],
- ['shield_charge','盾牌衝撞',5,'a',{pat:'smite',cd:2.5,dmg:[45,15],stun:[.2,.1],c:'#e0e0ff'}],
- ['shield_boomerang','迴力盾',5,'a',{pat:'bolt',cd:2,dmg:[35,12],n:1,pierce:4,sp:9,c:'#d0d8ff'}],
+ ['grand_cross','聖十字審判',10,'a',{pat:'nova',cd:12,r:[150,12],d:'在身邊展開巨大的光之十字',dmg:[161.35,40.34],c:'#fff0a0'},[['faith',3]]],
+ ['shield_charge','盾牌衝撞',5,'a',{pat:'dash',cd:9,range:260,w:60,stun:.4,kb:8,d:'持盾衝向最近的怪，撞飛路線上的所有怪',dmg:[198.72,49.68],c:'#e0e0ff'}],
+ ['shield_boomerang','迴力盾',5,'a',{pat:'bolt',ret:1,pierce:99,cd:6,sp:9,d:'擲出盾牌，擊中路徑上的一切後飛回來',dmg:[64.86,16.21],c:'#d0d8ff'}],
 ]);
 sk('rune_knight',[
- ['dragon_breath','龍之呼吸',10,'a',{pat:'line',cd:[3.5,-.08],dmg:[90,22],r:[220,8],w:110,c:'#ff7a3a'}],
- ['hundred_spear','百矛刺擊',10,'a',{pat:'smite',cd:[2.4,-.05],dmg:[160,35],c:'#ffd090'}],
- ['ignition_break','點火爆破',5,'a',{pat:'nova',cd:[5,-.2],dmg:[140,30],r:[160,10],c:'#ff9a3c'},[['dragon_breath',3]]],
+ ['dragon_breath','龍之呼吸',10,'a',{pat:'nova',cone:.6,tg:'cluster',r:[240,0],cd:9,fullHp:.3,d:'龍朝最大的一群怪噴出扇形火焰',dmg:[271.16,67.79],c:'#ff7a3a'}],
+ ['hundred_spear','百矛刺擊',10,'a',{pat:'smite',tg:'strong',hits:5,gap:.08,cd:7,splash:[.5,70],d:'對視野內最強的怪閃電般連刺 5 槍',dmg:[106.88,26.72],c:'#ffd090'}],
+ ['ignition_break','點火爆破',5,'a',{pat:'nova',cd:10,r:[170,13.6],kb:12,d:'把符文砸進地面，以你為中心大範圍火焰爆炸',dmg:[325.83,81.46],c:'#ff9a3c'},[['dragon_breath',3]]],
  ['rune_mastery','符文精通',10,'p',{dmg:.025,hpPct:.01}],
 ]);
 sk('royal_guard',[
  ['banishing_point','驅逐之槍',10,'a',{pat:'line',cd:[2,-.04],dmg:[110,25],r:[220,8],w:40,c:'#ffe0b0'}],
- ['cannon_spear','加農砲之槍',5,'a',{pat:'line',cd:[4,-.2],dmg:[160,40],r:[300,15],w:70,c:'#fff0c0'},[['banishing_point',3]]],
- ['earth_drive','大地驅動',5,'a',{pat:'nova',cd:5,dmg:[120,30],r:[150,10],stun:.25,c:'#d8b070'}],
+ ['cannon_spear','加農砲之槍',5,'a',{pat:'line',cd:6,r:[320,0],w:60,d:'擲出巨大的光之槍貫穿整排怪',dmg:[290.53,72.63],c:'#fff0c0'},[['banishing_point',3]]],
+ ['earth_drive','大地驅動',5,'a',{pat:'nova',hits:3,gap:.3,cd:10,r:[140,11],kb:6,d:'把盾牌砸進地面，震地三次',dmg:[92,23],c:'#d8b070'}],
  ['prestige','威嚴',5,'p',{dr:.02,armor:1}],
 ]);
 sk('acolyte',[
- ['heal','治癒術',10,'a',{pat:'heal',cd:[8,-.25],heal:[.04,.012],c:'#9effa0'}],
+ ['heal','治癒術',10,'a',{pat:'heal',cd:5.5,heal:[.04,.012],thr:.9,r:[110,8.8],dmg:[14,4],d:'釋放光波傷害周圍的怪，同時治癒自己（HP 低於 90% 時）',c:'#9effa0'}],
  ['blessing','天使之賜福',10,'p',{str:1,int:1,dex:1}],
  ['increase_agi','加速術',10,'p',{agi:1,spd:.01},[['heal',3]]],
  ['angelus','天使之護',10,'p',{armor:.6,dr:.004}],
- ['ruwach','聖光照耀',5,'a',{pat:'nova',cd:[3,-.1],dmg:[22,8],r:[90,8],c:'#fff6a0'}],
+ ['ruwach','聖光照耀',5,'a',{pat:'orbit',cd:10,dur:10,n:[1,.4],R:70,r:[60,0],respawn:1.5,d:'光球環繞在你身邊，碰到怪就炸開，不久後再出現',dmg:[12.75,4.25],c:'#fff6a0'}],
 ]);
 sk('priest',[
  ['magnus','十字驅魔',10,'a',{pat:'zone',cd:[6,-.15],dmg:[12,4],r:[110,5],dur:3,c:'#fff0a0'}],
- ['sanctuary','聖域',10,'a',{pat:'aura',cd:[7,-.15],dmg:[6,2],r:[100,5],dur:4,heal:[.002,.0008],c:'#b0ffb0'}],
+ ['sanctuary','聖域',10,'a',{pat:'aura',cd:20,dur:8,r:[100,8],heal:.00375,d:'建立持續 8 秒的聖域，裡面的你每秒回復 1.5% 最大 HP，怪持續受傷',dmg:[11.42,2.01],c:'#b0ffb0'}],
  ['kyrie','主之加護',10,'p',{dr:.01}],
  ['impositio','神威祈福',5,'p',{dmg:.04},[['kyrie',3]]],
  ['gloria','聖母之祈福',5,'p',{luk:3}],
@@ -580,24 +580,24 @@ sk('priest',[
 sk('monk',[
  ['iron_fist','鐵拳',10,'p',{dmg:.025}],
  ['triple_attack','三段掌',10,'p',{as:.02,crit:.005}],
- ['finger_offensive','指彈',5,'a',{pat:'bolt',cd:[1.8,-.05],dmg:[30,10],n:[1,1],sp:10,c:'#ffe09a'}],
- ['asura','阿修羅霸凰拳',5,'a',{pat:'smite',cd:[10,-.6],dmg:[200,70],c:'#ff6a3a'},[['finger_offensive',3]]],
+ ['finger_offensive','指彈',5,'a',{pat:'bolt',hits:3,gap:.1,cd:2.8,sp:10,d:'對最近的怪連續射出三顆氣彈',dmg:[19.63,4.91],c:'#ffe09a'}],
+ ['asura','阿修羅霸凰拳',5,'a',{pat:'smite',tg:'strong',range:600,cd:4.9,d:'全身的氣集中在一拳，猛擊畫面上最強的怪',dmg:[129.49,32.37],c:'#ff6a3a'},[['finger_offensive',3]]],
 ]);
 sk('arch_bishop',[
- ['judex','審判',10,'a',{pat:'strike',cd:[2.2,-.05],dmg:[60,15],n:[2,.3],r:60,c:'#fff0a0'}],
- ['adoramus','讚頌',10,'a',{pat:'strike',cd:[3.5,-.08],dmg:[110,25],n:[1,.2],r:90,stun:.15,c:'#ffffd0'},[['judex',3]]],
+ ['judex','審判',10,'a',{pat:'smite',tg:'strong',hits:3,gap:.15,cd:6,splash:[.5,70],d:'對視野內最強的怪連降三道審判之光',dmg:[64.19,16.05],c:'#fff0a0'}],
+ ['adoramus','讚頌',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:50,n:4,gap:.15,cd:9,r:[110,0],blind:1.5,slow:[.3,3],d:'朝最大的一群怪降下四道聖光',dmg:[108.95,27.24],c:'#ffffd0'},[['judex',3]]],
  ['coluceo','大治癒',5,'a',{pat:'heal',cd:[10,-.6],heal:[.1,.03],c:'#9effa0'}],
  ['oratio','神諭',10,'p',{skDmg:.03}],
 ]);
 sk('sura',[
- ['sky_net','天羅地網',5,'a',{pat:'smite',cd:[2,-.08],dmg:[120,30],n:2,c:'#ffd27a'}],
- ['rampage','狂暴爆破',5,'a',{pat:'nova',cd:[4,-.2],dmg:[110,30],r:[150,8],c:'#ff9a3c'}],
- ['tiger_cannon','虎砲',10,'a',{pat:'smite',cd:[6,-.2],dmg:[260,50],r:60,c:'#ff6a3a'},[['sky_net',3]]],
+ ['sky_net','天羅地網',5,'a',{pat:'nova',hits:3,gap:.2,cd:9,r:[100,8],d:'在身邊連打三波拳',dmg:[215.62,53.91],c:'#ffd27a'}],
+ ['rampage','狂暴爆破',5,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:10,r:[160,12.8],kb:12,d:'把所有氣彈丟向最大的一群怪，爆炸並炸飛',dmg:[338.95,84.74],c:'#ff9a3c'}],
+ ['tiger_cannon','虎砲',10,'a',{pat:'smite',tg:'strong',range:300,cd:10,hpCost:.04,lowHp:.5,d:'對身邊最強的怪打出毀滅性的一擊',dmg:[491.72,122.93],c:'#ff6a3a'},[['sky_net',3]]],
  ['lightning_walk','閃電步',5,'p',{flee:.02,spd:.02}],
 ]);
 sk('merchant',[
- ['mammonite','金錢攻擊',10,'a',{pat:'smite',cd:[1.8,-.03],dmg:[35,10],c:'#ffd23f'}],
- ['cart_revolution','手推車旋風',10,'a',{pat:'nova',cd:[3.5,-.08],dmg:[25,8],r:[110,6],kb:12,c:'#ffcf7a'},[['mammonite',3]]],
+ ['mammonite','金錢攻擊',10,'a',{pat:'smite',cd:4.5,d:'對附近的怪造成極強力的金幣攻擊',dmg:[111.83,19.74],c:'#ffd23f'}],
+ ['cart_revolution','手推車旋風',10,'a',{pat:'nova',cd:11,r:[120,9.6],kb:14,d:'推著手推車撞向周圍的怪並撞飛',dmg:[97.65,24.41],c:'#ffcf7a'},[['mammonite',3]]],
  ['overcharge','高價賣出',10,'p',{zeny:.03}],
  ['crazy_uproar','大聲吆喝',5,'p',{str:2}],
  ['enlarge_weight','負重增加',10,'p',{hpPct:.015,magnet:.03}],
@@ -609,29 +609,29 @@ sk('blacksmith',[
  ['weapon_perfection','無視體型攻擊',10,'p',{boss:.03},[['adrenaline',2]]],
 ]);
 sk('alchemist',[
- ['acid_terror','強酸攻擊',10,'a',{pat:'smite',cd:[2,-.04],dmg:[45,12],c:'#a0ff70'}],
- ['demonstration','火焰瓶投擲',10,'a',{pat:'zone',cd:[3.5,-.08],dmg:[8,3],r:[70,4],dur:3,c:'#ff9a3c'}],
+ ['acid_terror','強酸攻擊',10,'a',{pat:'smite',cd:2.55,vuln:[.15,5],d:'對最近的怪擲出強酸瓶，腐蝕護甲',dmg:[68.23,17.06],c:'#a0ff70'}],
+ ['demonstration','火焰瓶投擲',10,'a',{pat:'zone',tg:'cluster',cd:12,dur:6,r:[80,6.4],d:'對一群怪擲出燃燒瓶，地面燃燒',dmg:[18.86,3.33],c:'#ff9a3c'}],
  ['bio_cannibalize','召喚植物',5,'a',{pat:'turret',cd:[10,-.5],dmg:[14,5],dur:15,rate:1,c:'#7ad05a'},[['acid_terror',3]]],
  ['pharmacy','藥物知識',10,'p',{regen:.5,hpPct:.01}],
 ]);
 sk('mechanic',[
- ['axe_tornado','斧頭旋風',5,'a',{pat:'nova',cd:[2.5,-.1],dmg:[100,25],r:[120,8],c:'#ffcf7a'}],
- ['arm_cannon','臂砲',5,'a',{pat:'bolt',cd:[3.5,-.15],dmg:[140,35],boom:[70,5],sp:9,c:'#ffb060'}],
- ['flame_launcher','火焰噴射器',5,'a',{pat:'line',cd:[3,-.1],dmg:[100,25],r:[200,10],w:80,c:'#ff7a3a'},[['arm_cannon',2]]],
+ ['axe_tornado','斧頭旋風',5,'a',{pat:'nova',hits:3,gap:.2,cd:8,r:[110,8.8],kb:6,d:'揮舞武器旋轉三圈，每圈傷害並擊退周圍的怪',dmg:[127.78,31.94],c:'#ffcf7a'}],
+ ['arm_cannon','臂砲',5,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:7,r:[130,0],d:'魔導機甲朝最大的一群怪發射臂砲',dmg:[336.42,84.1],c:'#ffb060'}],
+ ['flame_launcher','火焰噴射器',5,'a',{pat:'line',hits:3,gap:.15,cd:8,r:[220,17.6],w:70,d:'朝最近的怪噴出直線火焰，連噴 3 段',dmg:[105.75,26.44],c:'#ff7a3a'},[['arm_cannon',2]]],
  ['madogear','魔導機甲修練',10,'p',{hpPct:.02,armor:.8}],
 ]);
 sk('genetic',[
- ['cart_tornado','手推車龍捲風',10,'a',{pat:'nova',cd:[2.5,-.05],dmg:[90,20],r:[130,6],kb:10,c:'#ffcf7a'}],
- ['cart_cannon','手推車大砲',10,'a',{pat:'bolt',cd:[2.5,-.05],dmg:[100,22],n:1,pierce:5,sp:11,c:'#ffcf7a'}],
- ['spore','孢子爆炸',10,'a',{pat:'strike',cd:[3,-.08],dmg:[90,20],n:[1,.3],r:80,c:'#a0e070'}],
- ['hells_plant','地獄植物',5,'a',{pat:'turret',cd:[12,-.8],dmg:[40,12],dur:20,rate:.7,c:'#5aa040'},[['spore',3]]],
+ ['cart_tornado','手推車龍捲風',10,'a',{pat:'nova',hits:3,gap:.2,cd:7,r:[120,9.6],kb:6,d:'推車繞著你轉 3 圈',dmg:[96.38,24.1],c:'#ffcf7a'}],
+ ['cart_cannon','手推車大砲',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:8,r:[120,0],d:'推車朝最大的一群怪發射砲彈',dmg:[366.5,91.62],c:'#ffcf7a'}],
+ ['spore','孢子爆炸',10,'a',{pat:'smite',tg:'strong',delay:1,cd:9,r:90,d:'在視野內最強的怪身上種下孢子，1 秒後爆開',dmg:[311.92,77.98],c:'#a0e070'}],
+ ['hells_plant','地獄植物',5,'a',{pat:'turret',cd:18,dur:12,rate:.8,d:'在身邊種一株食人花，咬靠近的怪',dmg:[5.45,0.96],c:'#5aa040'},[['spore',3]]],
 ]);
 const skv=(x,lv)=>Array.isArray(x)?x[0]+x[1]*lv:x;   // 技能數值：[基礎, 每級] 或固定值
 const jobPath=id=>{const p=[];for(let j=JOB[id];j;j=JOB[j.from])p.unshift(j.id);return p}; // 一轉 → 目前職業
 const jobSkills=id=>Object.values(SK).filter(s=>s.job===id);
 sk('taekwon',[
  ['tk_run','飛踢',10,'a',{pat:'smite',cd:[1.6,-.05],dmg:[70,16],r:70,kb:8,c:'#ff9ec4'}],
- ['tk_heel','迴旋踢',10,'a',{pat:'nova',cd:[2.2,-.06],dmg:[80,18],r:[110,5],kb:6,c:'#ff9ec4'}],
+ ['tk_heel','迴旋踢',10,'a',{pat:'nova',cd:2.2,r:[110,11],kb:6,d:'旋轉踢擊周圍的怪並擊退',dmg:[92.69,23.17],c:'#ff9ec4'}],
  ['tk_counter','反擊姿勢',10,'p',{flee:.008,as:.01}],
  ['tk_tornado','旋風腿',10,'a',{pat:'fan',cd:[2.6,-.07],dmg:[65,15],n:[6,.4],sp:9,c:'#ffc4da'}],
  ['tk_warm','暖身',10,'p',{spd:.012,dmg:.015}],
@@ -652,7 +652,7 @@ sk('ninja',[
 sk('kagerou',[
  ['kg_swirl','旋風手裏劍',10,'a',{pat:'fan',cd:[2.8,-.07],dmg:[120,26],n:[10,.5],sp:11,pierce:2,c:'#c8c8e0'}],
  ['kg_illusion','幻影分身',10,'p',{flee:.012,as:.012}],
- ['kg_explode','爆裂苦無',10,'a',{pat:'bolt',cd:[2.6,-.06],dmg:[170,36],n:1,boom:100,sp:12,c:'#ff9a3c'}],
+ ['kg_explode','爆裂苦無',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,delay:.6,cd:8,r:[120,0],kb:12,d:'把爆裂苦無插進最大的一群怪中間，片刻後爆炸',dmg:[596.91,149.23],c:'#ff9a3c'}],
  ['kg_dark','十六夜',10,'p',{dmg:.025,critDmg:.03}],
 ]);
 sk('gunslinger',[
@@ -689,14 +689,14 @@ sk('thief',[['thief_x2','解毒',10,'p',{hpPct:.03,regen:.5},[['thief_x1',3]]]])
 sk('assassin',[['assassin_x1','塗毒',10,'p',{dmg:.025},[['katar_mastery',3]]]]);
 sk('assassin',[['assassin_x2','致命塗毒',10,'a',{pat:'nova',cd:[4,-.1],dmg:[45,11],r:[140,6],c:'#a8ff7a'},[['assassin_x1',3]]]]);
 sk('rogue',[['rogue_x1','偷錢',10,'p',{zeny:.04},[['snatcher',3]]]]);
-sk('rogue',[['rogue_x2','潛擊',10,'a',{pat:'smite',cd:[2.4,-.06],dmg:[72,17],c:'#b07aff'},[['rogue_x1',3]]]]);
+sk('rogue',[['rogue_x2','潛擊',10,'a',{pat:'nova',cd:9,r:[90,7.2],blind:1.5,vuln:[.1,4],d:'從暗處斬擊周圍的怪',dmg:[314.92,78.73],c:'#b07aff'},[['rogue_x1',3]]]]);
 sk('guillotine',[['guillotine_x1','毒性反彈',10,'p',{dr:.015,armor:1},[['cross_impact',3]]]]);
 sk('guillotine',[['guillotine_x2','劇毒武器',10,'p',{crit:.02},[['guillotine_x1',3]]]]);
 sk('shadow_chaser',[['shadow_chaser_x1','自動魅影念咒',10,'p',{cdr:.025},[['triangle_shot',3]]]]);
 sk('shadow_chaser',[['shadow_chaser_x2','人體彩繪',10,'a',{pat:'nova',cd:[4,-.1],dmg:[105,24],r:[140,6],c:'#b07aff'},[['shadow_chaser_x1',3]]]]);
 sk('mage',[['mage_x1','石化術',10,'a',{pat:'nova',cd:[4,-.1],dmg:[20,6],r:[140,6],c:'#c8a060'},[['fire_bolt',3]]]]);
 sk('mage',[['mage_x2','火牆',10,'a',{pat:'zone',wall:1,cd:[5,-.12],dmg:[8,3],r:[80,4],dur:4,c:'#ff8a3a'},[['mage_x1',3]]]]);
-sk('wizard',[['wizard_x1','火柱攻擊',10,'a',{pat:'strike',cd:[3.2,-.08],dmg:[49,12],n:[2,.3],r:90,c:'#ff8a3a'},[['meteor_storm',3]]]]);
+sk('wizard',[['wizard_x1','火柱攻擊',10,'a',{pat:'strike',tg:'cluster',fix:1,n:4,gap:.2,cd:9,r:[70,5.6],d:'火柱從怪群腳下竄出連續灼燒',dmg:[40.47,10.12],c:'#ff8a3a'},[['meteor_storm',3]]]]);
 sk('wizard',[['wizard_x2','冰刃之牆',10,'a',{pat:'line',cd:[2.8,-.07],dmg:[54,13],r:300,w:70,c:'#9fe0ff'},[['wizard_x1',3]]]]);
 sk('sage',[['sage_x1','水球術',10,'a',{pat:'bolt',cd:[2.2,-.05],dmg:[45,11],n:[2,.3],pierce:2,sp:11,c:'#9fe0ff'},[['auto_spell',3]]]]);
 sk('sage',[['sage_x2','魔法屏障',10,'p',{dr:.015,armor:1},[['sage_x1',3]]]]);
@@ -705,7 +705,7 @@ sk('warlock',[['warlock_x2','靈魂擴張',10,'a',{pat:'smite',cd:[2.4,-.06],dmg
 sk('sorcerer',[['sorcerer_x1','雲殺',10,'a',{pat:'zone',cd:[5,-.12],dmg:[26,6],r:[130,6],dur:3,c:'#b0ffb0'},[['psychic_wave',3]]]]);
 sk('sorcerer',[['sorcerer_x2','電擊之槍',10,'a',{pat:'line',cd:[2.8,-.07],dmg:[126,28],r:300,w:70,c:'#c8d8ff'},[['sorcerer_x1',3]]]]);
 sk('archer',[['archer_x1','箭矢製造',10,'p',{proj:.15},[['owls_eye',3]]]]);
-sk('archer',[['archer_x2','衝鋒箭',10,'a',{pat:'line',cd:[2.8,-.07],dmg:[24,7],r:300,w:70,c:'#d8ffb0'},[['archer_x1',3]]]]);
+sk('archer',[['archer_x2','衝鋒箭',10,'a',{pat:'line',cd:3,r:[300,0],w:50,kb:14,d:'巨大的箭矢貫穿所有怪並推開',dmg:[29.38,9.79],c:'#d8ffb0'},[['archer_x1',3]]]]);
 sk('hunter',[['hunter_x1','閃電陷阱',10,'a',{pat:'trap',cd:[4,-.1],dmg:[58,14],r:110,c:'#c8d8ff'},[['blitz_beat',3]]]]);
 sk('hunter',[['hunter_x2','偵查',10,'p',{area:.03},[['hunter_x1',3]]]]);
 sk('bard',[['bard_x1','寒冰笑話',10,'a',{pat:'nova',cd:[4,-.1],dmg:[45,11],r:[140,6],c:'#9fe0ff'},[['musical_strike',3]]]]);
@@ -716,15 +716,15 @@ sk('minstrel',[['minstrel_x1','搖擺舞',10,'a',{pat:'aura',cd:[6,-.15],dmg:[21
 sk('minstrel',[['minstrel_x2','狂亂之歌',10,'p',{as:.03},[['minstrel_x1',3]]]]);
 sk('swordsman',[['swordsman_x1','挑釁',10,'p',{dr:.015,armor:1},[['sword_mastery',3]]]]);
 sk('swordsman',[['swordsman_x2','狂暴',10,'p',{as:.03},[['swordsman_x1',3]]]]);
-sk('knight',[['knight_x1','騎乘攻擊',10,'a',{pat:'nova',cd:[4,-.1],dmg:[45,11],r:[140,6],c:'#ffd090'},[['th_mastery',3]]]]);
+sk('knight',[['knight_x1','騎乘攻擊',10,'a',{pat:'nova',cone:1,cd:8,r:[150,12],kb:8,d:'騎在大嘴鳥上橫掃前方扇形並擊退',dmg:[105.68,26.42],c:'#ffd090'},[['th_mastery',3]]]]);
 sk('knight',[['knight_x2','反擊',10,'p',{crit:.02},[['knight_x1',3]]]]);
 sk('crusader',[['crusader_x1','光之盾',10,'p',{dr:.015,armor:1},[['faith',3]]]]);
 sk('crusader',[['crusader_x2','犧牲',10,'a',{pat:'smite',cd:[2.4,-.06],dmg:[72,17],c:'#ffe880'},[['crusader_x1',3]]]]);
 sk('rune_knight',[['rune_knight_x1','音速衝擊波',10,'a',{pat:'line',cd:[2.8,-.07],dmg:[126,28],r:300,w:70,c:'#b0ffb0'},[['dragon_breath',3]]]]);
 sk('rune_knight',[['rune_knight_x2','死亡反彈',10,'p',{dr:.015,armor:1},[['rune_knight_x1',3]]]]);
 sk('royal_guard',[['royal_guard_x1','盾咒',10,'p',{dr:.015,armor:1},[['banishing_point',3]]]]);
-sk('royal_guard',[['royal_guard_x2','創世之光',10,'a',{pat:'strike',cd:[3.2,-.08],dmg:[115,26],n:[2,.3],r:90,c:'#ffe880'},[['royal_guard_x1',3]]]]);
-sk('acolyte',[['acolyte_x1','光獵',10,'a',{pat:'bolt',cd:[2.2,-.05],dmg:[20,6],n:[2,.3],pierce:2,sp:11,c:'#ffe880'},[['heal',3]]]]);
+sk('royal_guard',[['royal_guard_x2','創世之光',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:40,n:[4,1],gap:.15,cd:12,r:[80,0],crowd:.015,d:'聖光朝最大的一群怪落下；身邊每有一隻怪傷害 +1.5%（最多 +15%）',dmg:[132.53,23.39],c:'#ffe880'},[['royal_guard_x1',3]]]]);
+sk('acolyte',[['acolyte_x1','光獵',10,'a',{pat:'orbit',cd:10,dur:10,n:[1,.4],R:80,r:[50,0],respawn:1.2,d:'光球環繞在你身邊，碰到怪就炸開，不久後再出現',dmg:[13.04,4.35],c:'#ffe880'},[['heal',3]]]]);
 sk('acolyte',[['acolyte_x2','淨化',10,'p',{hpPct:.03,regen:.5},[['acolyte_x1',3]]]]);
 sk('priest',[['priest_x1','天使之擊',10,'a',{pat:'strike',cd:[3.2,-.08],dmg:[49,12],n:[2,.3],r:90,c:'#ffe880'},[['magnus',3]]]]);
 sk('priest',[['priest_x2','沉默之術',10,'a',{pat:'nova',cd:[4,-.1],dmg:[45,11],r:[140,6],c:'#b07aff'},[['priest_x1',3]]]]);
@@ -733,7 +733,7 @@ sk('monk',[['monk_x2','金剛不壞',10,'p',{dr:.015,armor:1},[['monk_x1',3]]]])
 sk('arch_bishop',[['arch_bishop_x1','聖光之矛',10,'a',{pat:'line',cd:[2.8,-.07],dmg:[126,28],r:300,w:70,c:'#ffe880'},[['judex',3]]]]);
 sk('arch_bishop',[['arch_bishop_x2','淨化之光',10,'a',{pat:'aura',cd:[6,-.15],dmg:[21,4],r:[150,6],dur:3,c:'#ffe880'},[['arch_bishop_x1',3]]]]);
 sk('sura',[['sura_x1','羅剎破凰擊',10,'a',{pat:'smite',cd:[2.4,-.06],dmg:[168,38],c:'#ff8a3a'},[['sky_net',3]]]]);
-sk('sura',[['sura_x2','獅子吼',10,'a',{pat:'nova',cd:[4,-.1],dmg:[105,24],r:[140,6],c:'#ffd090'},[['sura_x1',3]]]]);
+sk('sura',[['sura_x2','獅子吼',10,'a',{pat:'nova',cd:15,r:[130,0],sd:1.4,kb:10,d:'一聲獅子吼，身邊的怪被嚇到動不了並被震退',dmg:[456.46,114.12],c:'#ffd090'},[['sura_x1',3]]]]);
 sk('merchant',[['merchant_x1','手推車加速',10,'p',{spd:.03},[['mammonite',3]]]]);
 sk('merchant',[['merchant_x2','鑑定',10,'p',{zeny:.04},[['merchant_x1',3]]]]);
 sk('blacksmith',[['blacksmith_x1','凶砍',10,'a',{pat:'smite',cd:[2.4,-.06],dmg:[72,17],c:'#ffd090'},[['adrenaline',3]]]]);
@@ -753,10 +753,10 @@ sk('ninja',[['ninja_x2','土遁・土龍',10,'a',{pat:'line',cd:[2.8,-.07],dmg:[
 sk('kagerou',[['kagerou_x1','幻影步',10,'p',{flee:.015},[['kg_swirl',3]]]]);
 sk('kagerou',[['kagerou_x2','爆裂手裏劍',10,'a',{pat:'fan',cd:[3,-.08],dmg:[36,8],n:[8,.5],sp:12,pierce:2,c:'#ffd090'},[['kagerou_x1',3]]]]);
 sk('gunslinger',[['gunslinger_x1','散彈射擊',10,'a',{pat:'fan',cd:[3,-.08],dmg:[16,4],n:[8,.5],sp:12,pierce:2,c:'#ff8a3a'},[['gs_rapid',3]]]]);
-sk('gunslinger',[['gunslinger_x2','瞄準射擊',10,'a',{pat:'smite',cd:[2.4,-.06],dmg:[32,9],c:'#ffd090'},[['gunslinger_x1',3]]]]);
+sk('gunslinger',[['gunslinger_x2','瞄準射擊',10,'a',{pat:'bolt',cd:6,pierce:3,sp:14,vsStun:2,d:'射出一發重彈，貫穿 3 隻怪',dmg:[96.72,24.18],c:'#ffd090'},[['gunslinger_x1',3]]]]);
 sk('rebellion',[['rebellion_x1','淨化之彈',10,'a',{pat:'bolt',cd:[2.2,-.05],dmg:[45,11],n:[2,.3],pierce:2,sp:11,c:'#ffe880'},[['rb_fire_rain',3]]]]);
 sk('rebellion',[['rebellion_x2','瘋狂射擊強化',10,'p',{as:.03},[['rebellion_x1',3]]]]);
-sk('dragon_knight',[['dragon_knight_x1','龍之咆哮',10,'a',{pat:'nova',cd:[4,-.1],dmg:[210,44],r:[140,6],c:'#ff8a3a'},[['dk_breath',3]]]]);
+sk('dragon_knight',[['dragon_knight_x1','龍之咆哮',10,'a',{pat:'nova',cd:16,r:[130,0],sd:1,weak:[.2,5],kb:10,d:'龍發出咆哮，周圍的怪嚇得僵住並被震開',dmg:[958.69,239.67],c:'#ff8a3a'},[['dk_breath',3]]]]);
 sk('dragon_knight',[['dragon_knight_x2','魔力劍',10,'p',{dmg:.025},[['dragon_knight_x1',3]]]]);
 sk('imperial_guard',[['imperial_guard_x1','瞬間斬擊',10,'a',{pat:'line',cd:[2.8,-.07],dmg:[252,52],r:300,w:70,c:'#ffe880'},[['ig_cannon',3]]]]);
 sk('imperial_guard',[['imperial_guard_x2','帝國十字斬',10,'a',{pat:'nova',cd:[4,-.1],dmg:[210,44],r:[140,6],c:'#ffe880'},[['imperial_guard_x1',3]]]]);
@@ -898,72 +898,72 @@ const SKFX={
 // ---------- 補齊技能樹（參考 HANS 粉絲維基 data/skills.json 公開整理的各職業技能清單與玩法） ----------
 // 名稱照維基，效果用這個遊戲現有的施放方式自己換算（數值自訂，不是原版公式）；HANS 的限時增益在這裡改成被動加成。
 sk('swordsman',[
- ['sword_dance','劍刃之舞',10,'a',{pat:'nova',cd:[9,-.2],dmg:[20,6],r:[90,8],c:'#e8e8f8'},[['bash',3]]],
- ['shield_bash','盾擊',10,'a',{pat:'line',cd:[6,-.15],dmg:[26,8],r:[200,10],w:40,c:'#fff3b0'}],
- ['demoralizing_shout','恐嚇吶喊',10,'a',{pat:'nova',cd:[6,-.1],dmg:[8,3],r:[110,8],stun:[.15,.02],c:'#ffb070'}],
+ ['sword_dance','劍刃之舞',10,'a',{pat:'nova',hits:3,gap:.2,grow:.5,cd:9,r:[80,6.4],d:'劍舞分三波斬擊，一波比一波遠',dmg:[8.15,2.04],c:'#e8e8f8'},[['bash',3]]],
+ ['shield_bash','盾擊',10,'a',{pat:'line',cd:10,r:[220,0],w:50,d:'朝最近的怪擲出光之盾，路徑上全部擊中',dmg:[50.13,16.71],c:'#fff3b0'}],
+ ['demoralizing_shout','恐嚇吶喊',10,'a',{pat:'nova',cd:6,r:[120,0],weak:[[.18,.02],6],d:'吶喊對周圍的怪造成少量傷害',dmg:[10.29,2.57],c:'#ffb070'}],
 ]);
 sk('knight',[
- ['charge_attack','衝鋒攻擊',10,'a',{pat:'smite',cd:[8,-.2],dmg:[40,12],stun:[.4,.03],c:'#d0d8ff'}],
- ['spear_boomerang','投擲長矛攻擊',10,'a',{pat:'bolt',cd:[6,-.15],dmg:[30,9],pierce:6,sp:9,c:'#c8d0e8'}],
+ ['charge_attack','衝鋒攻擊',10,'a',{pat:'dash',tg:'strong',range:360,cd:9,sd:1,distX:1,d:'衝向附近最強的怪並暈眩；衝越遠傷害越高（最多 2 倍）',dmg:[55.2,13.8],c:'#d0d8ff'}],
+ ['spear_boomerang','投擲長矛攻擊',10,'a',{pat:'bolt',ret:1,pierce:99,cd:7,sp:9,d:'擲出長矛，貫穿所有怪後飛回來',dmg:[21.47,5.37],c:'#c8d0e8'}],
 ]);
 sk('crusader',[
  ['spear_quicken','長矛加速術',10,'p',{as:.025,crit:.004}],
- ['holy_cross','聖十字攻擊',10,'a',{pat:'smite',cd:[2.2,-.04],dmg:[30,9],c:'#fff6c0'}],
+ ['holy_cross','聖十字攻擊',10,'a',{pat:'smite',hits:2,gap:.1,cd:2.2,d:'對最近的怪揮出兩道聖光十字斬',dmg:[18.27,4.57],c:'#fff6c0'}],
 ]);
 sk('mage',[
- ['soul_strike','聖靈召喚',10,'a',{pat:'bolt',cd:[1.8,-.03],dmg:[10,3],n:[2,.5],home:1,c:'#d8c8ff'}],
- ['napalm','心靈爆破',10,'a',{pat:'smite',cd:[1.4,-.02],dmg:[16,5],r:[40,3],c:'#c8b8ff'}],
- ['fire_wall','火焰之壁',10,'a',{pat:'zone',wall:1,cd:[5,-.1],dmg:[6,2],r:[60,4],dur:5,c:'#ff8040'},[['fire_bolt',3]]],
- ['sight','火狩',10,'a',{pat:'aura',cd:[10,-.2],dmg:[5,2],r:[60,3],dur:6,c:'#ff9a50'}],
- ['thunderstorm','雷爆術',10,'a',{pat:'strike',cd:[5,-.12],dmg:[14,5],n:[3,.4],r:[50,3],c:'#fff080'},[['lightning_bolt',3]]],
+ ['soul_strike','聖靈召喚',10,'a',{pat:'bolt',cd:1.7,n:[1,.6],home:1,d:'靈魂以弧線飛向怪；每級多一個靈魂',dmg:[6.46,0.72],c:'#d8c8ff'}],
+ ['napalm','心靈爆破',10,'a',{pat:'smite',cd:1.2,r:[45,4.5],d:'對最近的怪與其周圍造成念屬性打擊',dmg:[16.8,4.2],c:'#c8b8ff'}],
+ ['fire_wall','火焰之壁',10,'a',{pat:'zone',wall:1,cd:5,dur:[4,.3],r:[60,6],d:'在你與怪之間升起一道火牆',dmg:[9.97,1.76],c:'#ff8040'},[['fire_bolt',3]]],
+ ['sight','火狩',10,'a',{pat:'orbit',cd:10,dur:10,n:[1,.5],R:55,r:[35,0],respawn:.6,d:'火焰環繞在身邊',dmg:[10.47,1.85],c:'#ff9a50'}],
+ ['thunderstorm','雷爆術',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:50,n:4,gap:.12,cd:5,r:[50,5],d:'在怪群上空召來雷暴',dmg:[8.95,2.24],c:'#fff080'},[['lightning_bolt',3]]],
 ]);
 sk('wizard',[
- ['jupitel_thunder','雷鳴術',10,'a',{pat:'bolt',cd:[5,-.12],dmg:[40,12],pierce:2,sp:10,c:'#a8c8ff'}],
+ ['jupitel_thunder','雷鳴術',10,'a',{pat:'bolt',cd:6,pierce:2,sp:10,kbS:4,d:'朝最近的怪射出雷球並擊飛，可穿透一隻',dmg:[58.82,14.7],c:'#a8c8ff'}],
 ]);
 sk('sage',[
- ['deluge','水元素領域',10,'a',{pat:'aura',cd:[18,-.3],dmg:[3,1],r:[90,6],dur:8,heal:[.006,.001],c:'#60b8ff'}],
- ['abracadabra','隨機技能',10,'a',{pat:'strike',cd:[12,-.25],dmg:[30,10],n:[3,.3],r:[70,4],c:'#ffb8f0'}],
+ ['deluge','水元素領域',10,'a',{pat:'aura',noFollow:1,cd:20,dur:8,r:[100,8],tick:.5,healIn:.01,slow:[.4,1],d:'讓腳下淹水，你待在裡面每秒回復 2% HP，踩進來的怪被緩速',dmg:[8.84,1.56],c:'#60b8ff'}],
+ ['abracadabra','隨機技能',10,'a',{pat:'abra',cd:14,d:'隨機施放：隕石雨、冰霜爆發、落雷、治癒、重力（吸怪並暈眩）或好運（6 秒傷害 +30%）',dmg:[14.62,3.65],c:'#ffb8f0'}],
 ]);
 sk('archer',[
- ['arrow_rain','驟雨箭',10,'a',{pat:'strike',cd:[3.2,-.06],dmg:[9,3],n:[4,.4],r:[36,2],c:'#e8d8a0'}],
- ['retreat','撤退',10,'a',{pat:'line',cd:[3,-.05],dmg:[14,5],r:[200,8],w:24,c:'#d8c890'}],
- ['arcane_shot','祕法射擊',10,'a',{pat:'smite',cd:[2.6,-.05],dmg:[12,4],r:[70,4],c:'#b8a0ff'}],
- ['fire_arrow','火焰箭',10,'a',{pat:'bolt',cd:[2.8,-.05],dmg:[12,4],boom:[40,3],arrow:1,c:'#ff8a40'}],
+ ['arrow_rain','驟雨箭',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:60,n:[3,2],delay:.4,gap:.05,cd:3.2,r:[36,0],d:'朝天空射出一輪箭矢，片刻後落在怪群',dmg:[5.98,1.05],c:'#e8d8a0'}],
+ ['retreat','撤退',10,'a',{pat:'blink',to:'back',dist:150,len:340,w:30,cd:3,inv:1.5,dmg:[17.78,4.44],c:'#d8c890'}],
+ ['arcane_shot','祕法射擊',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:2.6,r:[110,0],pull:1,d:'朝最大怪群的中心射出奧術射擊',dmg:[15.01,3.75],c:'#b8a0ff'}],
+ ['fire_arrow','火焰箭',10,'a',{pat:'bolt',cd:2.8,boom:[60,3.6],arrow:1,sp:10,psn:[.2,2],d:'朝最近的怪射出火焰箭，像火球一樣炸開並燃燒',dmg:[14.99,3.75],c:'#ff8a40'}],
 ]);
 sk('hunter',[
  ['detecting','獵鷹尋敵',10,'p',{boss:.02,crit:.003}],
- ['claymore_trap','爆散陷阱',10,'a',{pat:'trap',cd:[8,-.2],dmg:[30,10],r:[70,4],c:'#ffb050'}],
- ['sandman','睡魔陷阱',10,'a',{pat:'strike',cd:[12,-.25],dmg:[6,2],n:1,r:[80,5],stun:[.5,.03],c:'#e8d8a0'}],
- ['beast_strafing','動物猛擊',10,'a',{pat:'bolt',cd:[4.5,-.1],dmg:[30,9],n:2,arrow:1,c:'#e0c890'}],
- ['phantasmic_arrow','幻影箭',10,'a',{pat:'line',cd:[8,-.2],dmg:[45,14],r:[300,10],w:50,c:'#c0b0ff'}],
+ ['claymore_trap','爆散陷阱',10,'a',{pat:'trap',near:1,n:2,max:4,life:12,cd:10,r:[80,6.4],d:'在怪附近設置 2 個陷阱，被踩到就爆炸',dmg:[47.18,11.79],c:'#ffb050'}],
+ ['sandman','睡魔陷阱',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:14,r:[100,8],sd:2.5,d:'朝一群怪撒出魔法砂讓牠們睡著',dmg:[8.77,2.19],c:'#e8d8a0'}],
+ ['beast_strafing','動物猛擊',10,'a',{pat:'bolt',tg:'strong',hits:2,gap:.12,cd:5,arrow:1,sp:13,bossX:1.5,d:'對附近最強的怪射出兩支重箭',dmg:[20.39,5.1],c:'#e0c890'}],
+ ['phantasmic_arrow','幻影箭',10,'a',{pat:'line',cd:9,r:[320,0],w:56,kb:14,d:'巨大的幻影之箭貫穿所有怪並擊飛',dmg:[62.63,15.66],c:'#c0b0ff'}],
 ]);
 sk('bard',[
- ['arrow_vulcan','奧義箭亂舞',10,'a',{pat:'bolt',cd:[2.4,-.05],dmg:[10,3],n:[5,.3],arrow:1,c:'#f0d890'}],
- ['lullaby','搖籃曲',10,'a',{pat:'nova',cd:[14,-.3],dmg:[4,1],r:[100,6],stun:[.6,.03],c:'#c8b8ff'}],
+ ['arrow_vulcan','奧義箭亂舞',10,'a',{pat:'bolt',hits:5,gap:.06,cd:2.4,arrow:1,sp:14,d:'朝最近的怪極速射出五支箭',dmg:[2.44,0.61],c:'#f0d890'}],
+ ['lullaby','搖籃曲',10,'a',{pat:'nova',cd:16,r:[120,0],sd:2.5,d:'催眠身旁的怪',dmg:[5.37,1.34],c:'#c8b8ff'}],
  ['lokis_veil','洛奇的悲鳴',10,'p',{dr:.008}],
  ['drum_battlefield','戰鼓震天',10,'p',{dmg:.012,armor:.1}],
  ['siegfried','不死神齊格弗里德',10,'p',{dr:.01}],
 ]);
 sk('acolyte',[
- ['holy_light','神聖之光',10,'a',{pat:'drop',cd:[2.6,-.05],dmg:[28,9],c:'#fff6c0'}],
- ['decrease_agi','緩速術',10,'a',{pat:'nova',cd:[5,-.1],dmg:[8,3],r:[100,6],stun:[.1,.02],c:'#c0e0ff'}],
- ['signum_crucis','天使之光',10,'a',{pat:'aura',cd:[14,-.3],dmg:[5,2],r:[90,5],dur:6,c:'#fff0a0'}],
- ['aqua_benedicta','天使之淚',10,'a',{pat:'zone',cd:[13,-.3],dmg:[5,2],r:[60,4],dur:6,c:'#80c8ff'}],
- ['holy_smite','聖擊',10,'a',{pat:'smite',cd:[5,-.1],dmg:[60,18],stun:[.4,.03],c:'#fff3b0'}],
+ ['holy_light','神聖之光',10,'a',{pat:'drop',tg:'boss',cd:2.5,splash:[.6,80],d:'在頭目身上降下聖光之柱（沒有頭目就落在最大的怪群）',dmg:[33.37,8.34],c:'#fff6c0'}],
+ ['decrease_agi','緩速術',10,'a',{pat:'nova',cd:5,r:[110,0],slow:[.4,3],d:'放出波動，緩速周圍的怪',dmg:[10.33,2.58],c:'#c0e0ff'}],
+ ['signum_crucis','天使之光',10,'a',{pat:'aura',cd:15,dur:[6,.3],r:[100,0],tick:1,vuln:[.15,2],d:'在身邊形成聖圈，每秒傷害圈內的怪',dmg:[29.97,5.29],c:'#fff0a0'}],
+ ['aqua_benedicta','天使之淚',10,'a',{pat:'zone',cd:14,dur:[6,.3],r:[70,0],tick:1,healIn:.01,d:'在最近的怪腳下灑聖水，水窪每秒傷害踩入的怪；你站在裡面會回血',dmg:[30.17,5.32],c:'#80c8ff'}],
+ ['holy_smite','聖擊',10,'a',{pat:'smite',cd:5,sd:.5,d:'對最近的怪揮出受祝福的重錘',dmg:[73.22,18.31],c:'#fff3b0'}],
 ]);
 sk('priest',[
  ['safety_wall','暗之障壁',10,'p',{dr:.01,armor:.1}],
- ['benedictio','聖之祈福',10,'a',{pat:'nova',cd:[8,-.15],dmg:[36,11],r:[100,6],c:'#fff6c0'}],
+ ['benedictio','聖之祈福',10,'a',{pat:'nova',cd:8,r:[110,8.8],vuln:[.15,5],d:'祝福你周圍的地面',dmg:[44.07,11.02],c:'#fff6c0'}],
  ['magnificat','聖母之頌歌',10,'p',{cdr:.012}],
 ]);
 sk('monk',[
- ['call_spirits','蓄氣',10,'a',{pat:'aura',cd:[14,-.3],dmg:[10,3],r:[60,3],dur:8,c:'#9fe0ff'}],
- ['chain_combo','連環全身掌',10,'a',{pat:'smite',cd:[1.8,-.03],dmg:[16,5],c:'#ffd8a0'}],
- ['combo_finish','猛龍誇強',10,'a',{pat:'smite',cd:[8,-.2],dmg:[50,15],r:[80,4],c:'#ffb070'},[['chain_combo',3]]],
+ ['call_spirits','蓄氣',10,'a',{pat:'orbit',cd:14,dur:8,n:[2,1],R:60,r:[30,0],respawn:.6,d:'召喚氣彈繞著你旋轉，擊中碰到的怪',dmg:[15.98,2.82],c:'#9fe0ff'}],
+ ['chain_combo','連環全身掌',10,'a',{pat:'smite',hits:4,gap:.06,cd:1.8,d:'朝最近的怪迅速連打四下',dmg:[4.91,1.23],c:'#ffd8a0'}],
+ ['combo_finish','猛龍誇強',10,'a',{pat:'smite',cd:9,r:[90,7.2],d:'對最近的怪打出終結一擊，爆裂並傷害周圍所有怪',dmg:[69,17.25],c:'#ffb070'},[['chain_combo',3]]],
  ['fury','爆氣',10,'p',{crit:.006,as:.01}],
 ]);
 sk('thief',[
- ['shadowstep','影步',10,'a',{pat:'blink',cd:[14,-.3],dmg:[30,9],range:420,sdur:[1.2,.08],buff:2,c:'#9080c0'}],
+ ['shadowstep','影步',10,'a',{pat:'blink',tg:'strong',cd:[14,-.3],dmg:[30,9],range:420,sd:[1.2,.08],buff:{flee:.15,spd:.5},bdur:2,inv:.5,d:'瞬移到附近最強的怪背後並暈眩',c:'#9080c0'}],
 ]);
 sk('assassin',[
  ['enchant_poison','附毒',10,'p',{dmg:.015}],
@@ -976,116 +976,116 @@ sk('rogue',[
  ['graffiti','塗鴉',10,'a',{pat:'zone',cd:[13,-.3],dmg:[6,2],r:[70,5],dur:7,c:'#ff80c0'}],
 ]);
 sk('merchant',[
- ['zeny_rain','撒錢術',10,'a',{pat:'strike',cd:[9,-.2],dmg:[14,5],n:3,r:[50,3],stun:[.3,.03],c:'#ffd84a'}],
- ['cart_rush','手推車突進',10,'a',{pat:'line',cd:[8,-.2],dmg:[30,9],r:[200,10],w:50,c:'#d8b070'}],
- ['vending','露天商店',10,'a',{pat:'zone',cd:[16,-.3],dmg:[18,6],r:[90,5],dur:2,c:'#ffd84a'}],
+ ['zeny_rain','撒錢術',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:30,n:3,gap:.25,cd:9,r:[90,0],sd:1.2,bossImm:1,vuln:[.2,10],d:'落下 3 波金幣',dmg:[5.96,1.49],c:'#ffd84a'}],
+ ['cart_rush','手推車突進',10,'a',{pat:'dash',cd:9,range:240,w:60,kb:8,d:'推著手推車衝鋒，輾過撞到的怪',dmg:[41.4,10.35],c:'#d8b070'}],
+ ['vending','露天商店',10,'a',{pat:'lure',cd:18,dur:2,r:[130,10.4],d:'架起販賣機，吸引附近的怪 2 秒後炸成金幣雨',dmg:[202.52,50.63],c:'#ffd84a'}],
 ]);
 sk('blacksmith',[
- ['axe_tornado','戰斧颶風',10,'a',{pat:'aura',cd:[8,-.15],dmg:[10,3],r:[80,5],dur:1.5,c:'#e0e0e0'}],
- ['axe_boomerang','迴旋斧',10,'a',{pat:'bolt',cd:[6,-.15],dmg:[26,8],pierce:5,c:'#d0d0d0'}],
- ['rush_quake','衝擊撼動',10,'a',{pat:'nova',cd:[11,-.25],dmg:[45,13],r:[110,6],stun:[.25,.03],c:'#c8a070'}],
+ ['axe_tornado_b','戰斧颶風',10,'a',{pat:'nova',hits:3,gap:.2,cd:8,r:[110,8.8],kb:6,d:'揮舞武器旋轉三圈，每圈傷害並擊退周圍的怪',dmg:[24.38,6.09],c:'#e0e0e0'}],
+ ['axe_boomerang','迴旋斧',10,'a',{pat:'bolt',ret:1,pierce:99,cd:7,sp:9,d:'擲出旋轉的斧頭，貫穿所有怪後飛回來',dmg:[18.71,4.68],c:'#d0d0d0'}],
+ ['rush_quake','衝擊撼動',10,'a',{pat:'nova',cd:12,r:[130,10.4],stun:.35,d:'使盡全力重擊地面',dmg:[59.56,14.89],c:'#c8a070'}],
  ['greed','蕭貪',10,'p',{magnet:.05,zeny:.02}],
- ['ore_discovery','尋找礦石',10,'a',{pat:'strike',cd:[10,-.2],dmg:[16,5],n:[6,.3],r:[34,2],c:'#a89070'}],
+ ['ore_discovery','尋找礦石',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:60,n:[5,1],gap:.1,cd:11,r:[45,0],kb:6,d:'礦石雨落在一群怪身上並擊退',dmg:[7.68,1.36],c:'#a89070'}],
 ]);
 sk('alchemist',[
- ['call_homunculus','生命體召喚',10,'a',{pat:'turret',cd:[24,-.4],dmg:[14,5],dur:18,rate:1,c:'#e0b0ff'}],
- ['potion_pitcher','藥水投擲',10,'a',{pat:'heal',cd:[10,-.2],heal:[.06,.012],c:'#ff8080'}],
+ ['call_homunculus','生命體召喚',10,'a',{pat:'turret',follow:1,cd:26,dur:18,rate:1,d:'召喚生命體跟著你，每秒撲向最近的怪',dmg:[1.14,0.2],c:'#e0b0ff'}],
+ ['potion_pitcher','藥水投擲',10,'a',{pat:'heal',cd:10,heal:[.15,.03],thr:.8,c:'#ff8080'}],
  ['chemical_protection','化學保護',10,'p',{dr:.01,armor:.1}],
 ]);
 sk('taekwon',[
- ['heel_drop','砸踢',10,'a',{pat:'smite',cd:[2.6,-.05],dmg:[40,12],stun:[.3,.03],c:'#ffd0a0'}],
- ['roundhouse','轉身踢',10,'a',{pat:'nova',cd:[1.8,-.03],dmg:[14,4],r:[70,4],c:'#ffe0b0'}],
+ ['heel_drop','砸踢',10,'a',{pat:'smite',cd:2.6,sd:[1.05,.15],d:'用腳跟踢擊附近的怪',dmg:[48.78,12.19],c:'#ffd0a0'}],
+ ['roundhouse','轉身踢',10,'a',{pat:'nova',cd:1.8,r:[70,7],kb:8,d:'迴旋踢擊，踢飛周圍的怪',dmg:[16.84,4.21],c:'#ffe0b0'}],
  ['counter_kick','還擊踢',10,'p',{armor:.2,dr:.005}],
  ['sprint','跑步',10,'p',{spd:.015}],
 ]);
 sk('star_gladiator',[
- ['warmth_sun','太陽的溫暖',10,'a',{pat:'aura',cd:[15,-.3],dmg:[8,3],r:[80,5],dur:8,c:'#ffb040'}],
- ['solar_burst','太陽爆炸',10,'a',{pat:'line',cd:[8,-.2],dmg:[32,10],r:[150,8],w:90,c:'#ff9030'}],
- ['full_moon_kick','滿月腳',10,'a',{pat:'nova',cd:[8,-.2],dmg:[34,10],r:[100,6],c:'#e0e8ff'}],
- ['new_moon_kick','朔月腳',10,'a',{pat:'smite',cd:[8,-.2],dmg:[40,12],r:[60,3],c:'#b0b8e0'}],
- ['falling_star','流星殞落',10,'a',{pat:'strike',cd:[8,-.2],dmg:[26,8],n:[4,.3],r:[50,3],c:'#fff080'}],
+ ['warmth_sun','太陽的溫暖',10,'a',{pat:'aura',cd:16,dur:8,r:[80,6.4],kb:3,d:'太陽的熱度環繞你，灼燒並擊退靠近的怪',dmg:[11.7,2.07],c:'#ffb040'}],
+ ['solar_burst','太陽爆炸',10,'a',{pat:'nova',cone:.7,cd:9,r:[160,12.8],d:'在前方噴出扇形的太陽烈焰',dmg:[44.58,11.15],c:'#ff9030'}],
+ ['full_moon_kick','滿月腳',10,'a',{pat:'nova',cd:9,r:[110,8.8],kb:10,d:'如滿月般的迴旋踢，擊退周圍所有怪',dmg:[46.71,11.68],c:'#e0e8ff'}],
+ ['new_moon_kick','朔月腳',10,'a',{pat:'blink',tg:'strong',to:'on',range:420,cd:8,splash:[.5,90],inv:.5,d:'躍向附近最強的怪重踢落地',dmg:[49.07,12.27],c:'#b0b8e0'}],
+ ['falling_star','流星殞落',10,'a',{pat:'strike',tg:'rand',n:[3,1],gap:.12,cd:8,r:[60,0],d:'星星落在隨機的怪身上並爆炸',dmg:[34.09,6.02],c:'#fff080'}],
  ['union','太陽和月亮和星星的融合',10,'p',{dmg:.015,as:.01,spd:.008}],
 ]);
 sk('ninja',[
- ['huuma','投擲風魔飛鏢',10,'a',{pat:'bolt',cd:[3,-.06],dmg:[18,6],pierce:6,sp:7,c:'#d0d8e0'}],
- ['flaming_petals','火炎花',10,'a',{pat:'strike',cd:[2.8,-.05],dmg:[10,3],n:[3,.4],r:[36,2],c:'#ff7a50'}],
- ['lightning_strike','雷擊斬',10,'a',{pat:'nova',cd:[4,-.08],dmg:[16,5],r:[80,5],c:'#fff080'}],
+ ['huuma','投擲風魔飛鏢',10,'a',{pat:'bolt',ret:1,pierce:99,cd:3,sp:7,d:'巨大手裏劍飛出再飛回，貫穿一切',dmg:[11.27,2.82],c:'#d0d8e0'}],
+ ['flaming_petals','火炎花',10,'a',{pat:'strike',tg:'cluster',spread:60,n:[2,1],gap:.1,cd:2.8,r:[40,0],d:'火焰花瓣落在一群怪身上',dmg:[12.94,2.28],c:'#ff7a50'}],
+ ['lightning_strike','雷擊斬',10,'a',{pat:'nova',cd:4,r:[90,9],d:'在身邊釋放電擊',dmg:[19.71,4.93],c:'#fff080'}],
 ]);
 sk('kagerou',[
  ['spirit_charm','符咒・炎天',10,'p',{dmg:.012,as:.008}],
- ['kunai_splash','八方苦無',10,'a',{pat:'fan',cd:[6,-.12],dmg:[24,7],n:[8,.4],waves:2,pierce:2,c:'#d0d8e0'}],
- ['cross_slash','十字斬',10,'a',{pat:'smite',cd:[6,-.12],dmg:[40,12],c:'#e0d0ff'}],
- ['shadow_warrior','影武者',10,'a',{pat:'smite',cd:[9,-.2],dmg:[24,7],n:3,c:'#9080c0'}],
+ ['kunai_splash','八方苦無',10,'a',{pat:'fan',n:8,waves:2,pierce:2,cd:6,d:'向八個方向射出苦無，每把貫穿一隻怪',dmg:[14.55,3.64],c:'#d0d8e0'}],
+ ['cross_slash','十字斬',10,'a',{pat:'smite',tg:'strong',hits:2,gap:.12,cd:6,vuln:[.15,5],d:'對視野內最強的怪斬出十字兩刀',dmg:[24.41,6.1],c:'#e0d0ff'}],
+ ['shadow_warrior','影武者',10,'a',{pat:'smite',tg:'strong',hits:3,gap:.12,cd:9,buff:{crit:.1},bdur:8,d:'影分身出現在最強的怪身邊連斬',dmg:[9.72,2.43],c:'#9080c0'}],
 ]);
 sk('gunslinger',[
- ['triple_action','三連攻擊',10,'a',{pat:'bolt',cd:[1.2,-.02],dmg:[9,3],n:3,c:'#ffe0a0'}],
- ['rapid_shower','五連擊',10,'a',{pat:'drop',cd:[1.8,-.03],dmg:[6,2],n:[5,.3],c:'#ffd080'}],
- ['spread_attack','火力全開',10,'a',{pat:'nova',cd:[1.8,-.03],dmg:[12,4],r:[70,4],c:'#ffb060'}],
- ['ground_drift','四面埋伏',10,'a',{pat:'smite',cd:[3.2,-.06],dmg:[18,6],r:[60,4],c:'#ff9050'}],
- ['tracking','百步穿楊',10,'a',{pat:'smite',cd:[3.5,-.07],dmg:[48,14],c:'#fff0c0'}],
+ ['triple_action','三連攻擊',10,'a',{pat:'bolt',cd:1,n:3,sp:13,dmg:[9.36,2.34],c:'#ffe0a0'}],
+ ['rapid_shower','五連擊',10,'a',{pat:'bolt',hits:[4,1],gap:.07,cd:1.6,sp:14,d:'對最近的怪連續射擊；每級多一發',dmg:[7.48,0.83],c:'#ffd080'}],
+ ['spread_attack','火力全開',10,'a',{pat:'nova',cd:1.8,r:[80,6.4],d:'以霰彈轟擊身邊所有怪',dmg:[14.97,3.74],c:'#ffb060'}],
+ ['ground_drift','四面埋伏',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:3.2,r:[70,7],d:'在怪群中炸開的榴彈',dmg:[22.5,5.63],c:'#ff9050'}],
+ ['tracking','百步穿楊',10,'a',{pat:'smite',tg:'strong',range:600,cd:3.5,d:'瞄準視線內最強的怪精準射擊',dmg:[54.57,18.19],c:'#fff0c0'}],
 ]);
 sk('rebellion',[
- ['fire_dance','烈火之舞',10,'a',{pat:'fan',cd:[8,-.2],dmg:[24,7],n:[8,.3],waves:2,c:'#ff9050'}],
- ['round_trip','往返射擊',10,'a',{pat:'fan',cd:[2.7,-.05],dmg:[20,6],n:12,pierce:2,c:'#ffe0a0'}],
- ['crimson_marker','緋紅標記',10,'a',{pat:'smite',cd:[4,-.08],dmg:[70,20],c:'#ff4060'}],
- ['dragon_tail','龍尾',10,'a',{pat:'strike',cd:[8,-.2],dmg:[60,18],n:3,r:[60,3],c:'#ff7040'},[['crimson_marker',3]]],
- ['hammer_of_god','神之雷鎚',10,'a',{pat:'drop',cd:[10,-.2],dmg:[120,35],stun:[.5,.03],c:'#fff080'},[['crimson_marker',5]]],
- ['howling_mine','嚎叫地雷',10,'a',{pat:'strike',cd:[9,-.2],dmg:[36,11],n:3,r:[60,3],c:'#ffb050'}],
+ ['fire_dance','烈火之舞',10,'a',{pat:'fan',n:8,waves:2,cd:8,d:'原地轉身，朝四周連開兩輪子彈',dmg:[29.25,7.31],c:'#ff9050'}],
+ ['round_trip','往返射擊',10,'a',{pat:'fan',n:12,ret:1,pierce:2,cd:2.7,kbS:2,d:'子彈射向四面八方再飛回來，每發貫穿一隻怪並擊退',dmg:[12.19,3.05],c:'#ffe0a0'}],
+ ['crimson_marker','緋紅標記',10,'a',{pat:'smite',tg:'strong',range:600,cd:4,vuln:[.15,10],mark:1,d:'朝視野內最強的怪精準一槍並標記（龍尾會引爆它）',dmg:[84.49,21.12],c:'#ff4060'}],
+ ['dragon_tail','龍尾',10,'a',{pat:'tail',cd:8,splash:[.4,80],d:'引爆視野內被標記的怪（最多 3 隻）；沒有標記就打最強的怪 60%',dmg:[73.6,18.4],c:'#ff7040'},[['crimson_marker',3]]],
+ ['hammer_of_god','神之雷鎚',10,'a',{pat:'drop',tg:'strong',cd:10,splash:[.4,100],sd:1,markX:1.5,d:'巨大的雷砸在視野內最強的怪身上',dmg:[145.51,36.38],c:'#fff080'},[['crimson_marker',5]]],
+ ['howling_mine','嚎叫地雷',10,'a',{pat:'strike',tg:'rand',n:3,delay:.6,cd:9,r:[70,0],d:'把地雷射到 3 隻隨機的怪身上，片刻後爆炸',dmg:[44.22,11.06],c:'#ffb050'}],
 ]);
 sk('guillotine',[
- ['cross_ripper_slasher','十字撕裂斬',10,'a',{pat:'strike',cd:[7,-.15],dmg:[30,9],n:4,r:[40,2],c:'#e0c8ff'},[['rolling_cutter',3]]],
+ ['cross_ripper_slasher','十字撕裂斬',10,'a',{pat:'smite',n:4,range:520,r:50,cd:7,useStack:'rc',stackMul:.12,d:'朝 4 隻怪甩出刀刃，也會砍到旁邊的怪；用掉全部迴旋計數加傷',dmg:[36.67,9.17],c:'#e0c8ff'},[['rolling_cutter',3]]],
  ['gc_poison_smoke','毒霧瀰漫',10,'a',{pat:'aura',cd:[13,-.3],dmg:[6,2],r:[80,5],dur:6,c:'#9be07a'}],
  ['hallucination_walk','幻覺步',10,'p',{flee:.012,spd:.008,crit:.004}],
 ]);
 sk('mechanic',[
- ['cold_slower','冷凍彈',10,'a',{pat:'strike',cd:[12,-.25],dmg:[6,2],n:1,r:[90,5],stun:[.4,.03],c:'#a8e0ff'}],
+ ['cold_slower','冷凍彈',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:13,r:[100,0],slow:[.5,3],frz:[.5,1.5],d:'朝最大的一群怪發射冷凍彈',dmg:[8.14,2.04],c:'#a8e0ff'}],
  ['neutral_barrier','中立屏障',10,'p',{dr:.01,armor:.1}],
- ['silver_sniper','自走砲台：銀色狙擊手',10,'a',{pat:'turret',cd:[15,-.3],dmg:[16,5],dur:10,rate:.8,c:'#d0d8e0'}],
- ['vulcan_arm','機關砲臂',10,'a',{pat:'bolt',cd:[2.5,-.05],dmg:[10,3],n:[5,.2],c:'#ffd080'}],
+ ['silver_sniper','自走砲台：銀色狙擊手',10,'a',{pat:'turret',cd:16,dur:10,rate:.8,d:'在身邊架設銀色自走砲台',dmg:[1.75,0.44],c:'#d0d8e0'}],
+ ['vulcan_arm','機關砲臂',10,'a',{pat:'bolt',hits:5,gap:.06,cd:2.5,sp:15,d:'朝最近的怪連射 5 發高速子彈',dmg:[2.44,0.61],c:'#ffd080'}],
 ]);
 sk('minstrel',[
  ['windmill_rush','風車衝鋒之歌',10,'p',{dmg:.01,as:.01}],
- ['great_echo','大回聲',10,'a',{pat:'nova',cd:[9,-.2],dmg:[14,4],r:[130,6],c:'#c8d8ff'}],
- ['frigg_song','芙麗嘉之歌',10,'a',{pat:'heal',cd:[24,-.4],heal:[.08,.01],c:'#ffd0e8'}],
+ ['great_echo','大回聲',10,'a',{pat:'nova',hits:3,gap:.25,grow:.3,cd:10,r:[110,8.8],vuln:[.1,4],d:'從你身上擴散出三道聲波',dmg:[6.27,1.57],c:'#c8d8ff'}],
+ ['frigg_song','芙麗嘉之歌',10,'a',{pat:'heal',cd:26,heal:.08,thr:.95,buff:{regen:3,dr:.1},bdur:12,c:'#ffd0e8'}],
 ]);
 sk('ranger',[
- ['cluster_bomb','集束炸彈',10,'a',{pat:'strike',cd:[9,-.2],dmg:[46,14],n:1,r:[90,5],c:'#ff9050'}],
- ['electric_shocker','電擊陷阱',10,'a',{pat:'strike',cd:[13,-.3],dmg:[6,2],n:1,r:[90,5],stun:[.6,.03],c:'#fff080'}],
+ ['cluster_bomb','集束炸彈',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:10,r:[110,8.8],kb:10,d:'朝最大的一群怪丟炸彈並炸飛',dmg:[62.73,15.68],c:'#ff9050'}],
+ ['electric_shocker','電擊陷阱',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:14,r:[100,0],sd:1.6,d:'把電擊陷阱丟到最大的一群怪',dmg:[8.11,2.03],c:'#fff080'}],
 ]);
 sk('royal_guard',[
  ['inspiration','激勵',10,'p',{dmg:.012,as:.012}],
- ['shield_press','盾壓',10,'a',{pat:'smite',cd:[7,-.15],dmg:[80,24],stun:[.5,.03],c:'#fff3b0'}],
+ ['shield_press','盾壓',10,'a',{pat:'smite',tg:'strong',range:560,cd:7,sd:1.2,d:'用盾牌猛砸視野內最強的怪',dmg:[97.78,24.44],c:'#fff3b0'}],
 ]);
 sk('rune_knight',[
  ['giant_growth','巨人成長符文',10,'p',{dmg:.012,dr:.008}],
- ['dragon_howling','龍之咆哮',10,'a',{pat:'nova',cd:[15,-.3],dmg:[6,2],r:[120,6],stun:[.4,.03],c:'#ff9070'}],
- ['wind_cutter','風之刃',10,'a',{pat:'nova',cd:[4,-.08],dmg:[16,5],r:[80,5],c:'#c0ffe0'}],
+ ['dragon_howling','龍之咆哮',10,'a',{pat:'nova',cd:16,r:[130,0],sd:1,weak:[.2,5],kb:10,d:'龍發出咆哮，周圍的怪嚇得僵住並被震開',dmg:[8.01,2],c:'#ff9070'}],
+ ['wind_cutter','風之刃',10,'a',{pat:'nova',cd:4,r:[90,7.2],d:'揮舞纏繞著風的武器旋轉一圈',dmg:[19.71,4.93],c:'#c0ffe0'}],
 ]);
 sk('shadow_chaser',[
- ['reproduce','複製',10,'a',{pat:'strike',cd:[12,-.25],dmg:[18,6],n:[6,.3],r:[50,3],c:'#ffb8f0'}],
+ ['reproduce','複製',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:60,n:6,gap:.12,cd:12,r:[70,0],stun:.15,blind:1,d:'抄一招大魔法，在最大的一群怪身上落下',dmg:[7.52,1.88],c:'#ffb8f0'}],
 ]);
 sk('sorcerer',[
- ['elemental_spirit','元素精靈',10,'a',{pat:'turret',cd:[18,-.3],dmg:[16,5],dur:12,rate:1,c:'#a0e0ff'}],
- ['vacuum_extreme','真空極限',10,'a',{pat:'strike',cd:[12,-.25],dmg:[6,2],n:1,r:[120,6],stun:[.3,.02],c:'#c0ffe0'}],
- ['fire_walk','火焰步道',10,'a',{pat:'aura',cd:[10,-.2],dmg:[8,3],r:[60,3],dur:4,c:'#ff8040'}],
+ ['elemental_spirit','元素精靈',10,'a',{pat:'turret',follow:1,cd:20,dur:12,rate:1,d:'召喚元素精靈跟著你 12 秒，每秒攻擊最近的怪',dmg:[1.82,0.45],c:'#a0e0ff'}],
+ ['vacuum_extreme','真空極限',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:13,r:[160,0],pull:1,slow:[.4,2],d:'在最大的一群怪中心製造真空',dmg:[8.14,2.04],c:'#c0ffe0'}],
+ ['fire_walk','火焰步道',10,'a',{pat:'trail',cd:10,dur:4,r:[40,3.2],d:'4 秒內走過的地方留下一路火焰',dmg:[58.52,10.33],c:'#ff8040'}],
 ]);
 sk('sura',[
  ['raising_dragon','升龍',10,'p',{as:.012,dmg:.008}],
- ['knuckle_arrow','拳之箭',10,'a',{pat:'bolt',cd:[5,-.1],dmg:[60,18],pierce:3,sp:9,c:'#ffe0a0'}],
+ ['knuckle_arrow','拳之箭',10,'a',{pat:'bolt',cd:5,pierce:3,sp:10,kbS:3,d:'一記氣拳飛向最近的怪，再貫穿 2 隻並擊退很遠',dmg:[73.22,18.31],c:'#ffe0a0'}],
 ]);
 sk('warlock',[
- ['summon_spheres','元素法球',10,'a',{pat:'aura',cd:[10,-.2],dmg:[16,5],r:[70,4],dur:8,c:'#c0a0ff'}],
- ['tetra_vortex','四重漩渦',10,'a',{pat:'drop',cd:[10,-.2],dmg:[22,7],n:4,c:'#ffb8f0'}],
- ['frost_misty','冰霜之霧',10,'a',{pat:'strike',cd:[13,-.3],dmg:[6,2],n:1,r:[100,5],stun:[.6,.03],c:'#a8e0ff'}],
+ ['summon_spheres','元素法球',10,'a',{pat:'orbit',cd:10,dur:8,n:[2,1],R:70,r:[60,0],respawn:1.5,finale:1.5,d:'元素法球環繞你，碰到怪就爆裂（1.5 秒後重生）；時間到時射向最強的怪造成 150% 傷害',dmg:[134.06,23.66],c:'#c0a0ff'}],
+ ['tetra_vortex','四重漩渦',10,'a',{pat:'drop',tg:'strong',n:4,cd:10,splash:[.5,70],d:'火、水、風、地四種元素依序轟擊最強的怪',dmg:[27.22,6.81],c:'#ffb8f0'}],
+ ['frost_misty','冰霜之霧',10,'a',{pat:'strike',tg:'cluster',fix:1,n:1,cd:14,r:[110,0],sd:1.8,bossImm:1,weak:[.25,5],d:'把冰霜之霧丟到最大的一群怪',dmg:[8.11,2.03],c:'#a8e0ff'}],
 ]);
 sk('arch_bishop',[
  ['lauda_ramus','讚美詩',10,'p',{as:.01,crit:.006}],
- ['epiclesis','聖樹降臨',10,'a',{pat:'aura',cd:[18,-.3],dmg:[8,3],r:[100,5],dur:8,heal:[.004,.0008],c:'#c8ffb0'}],
- ['highness_heal','至高治癒',10,'a',{pat:'heal',cd:[13,-.25],heal:[.12,.015],c:'#fff6c0'}],
+ ['epiclesis','聖樹降臨',10,'a',{pat:'aura',noFollow:1,cd:20,dur:8,r:[110,8.8],tick:.5,heal:.0075,d:'在腳下種一棵光之樹，每秒兩次灼燒周圍的怪，你站在裡面每秒回復 1.5% HP',dmg:[24.3,4.29],c:'#c8ffb0'}],
+ ['highness_heal','至高治癒',10,'a',{pat:'heal',cd:14,heal:[.12,.015],thr:.9,r:[110,0],dmg:[20,5],buff:{regen:3},bdur:8,d:'最強的治癒，治癒之光同時傷害身邊的怪',c:'#fff6c0'}],
 ]);
 sk('genetic',[
- ['mandragora_howl','曼陀羅之嚎',10,'a',{pat:'nova',cd:[15,-.3],dmg:[6,2],r:[110,6],stun:[.5,.03],c:'#9be07a'}],
- ['acid_demonstration','強酸火煙瓶',10,'a',{pat:'drop',cd:[8,-.15],dmg:[14,4],n:5,c:'#c0ff80'}],
+ ['mandragora_howl','曼陀羅之嚎',10,'a',{pat:'nova',cd:16,r:[120,0],sd:1.5,bossImm:1,weak:[.2,5],d:'腳邊的曼陀羅放聲尖叫',dmg:[8.01,2],c:'#9be07a'}],
+ ['acid_demonstration','強酸火煙瓶',10,'a',{pat:'drop',tg:'strong',n:5,cd:8,vuln:[.1,3],d:'朝視野內最強的怪連丟強酸火煙瓶',dmg:[16.88,4.22],c:'#c0ff80'}],
 ]);
 // 新技能的粒子樣式（沒讀 GRF 時用；元素照維基標籤）
 {const E={poison:'venom_knife gc_poison_smoke mandragora_howl acid_demonstration graffiti',fire:'fire_wall sight fire_pillar fire_arrow warmth_sun solar_burst flaming_petals fire_dance fire_walk',
@@ -1995,7 +1995,7 @@ const SKICON={fire_bolt:'mg_firebolt',cold_bolt:'mg_coldbolt',lightning_bolt:'mg
  mammonite:'mc_mammonite',cart_revolution:'mc_cartrevolution',crazy_uproar:'mc_loud',
  hammer_fall:'bs_hammerfall',adrenaline:'bs_adrenaline',
  acid_terror:'am_acidterror',demonstration:'am_demonstration',
- axe_tornado:'nc_axetornado',arm_cannon:'nc_armscannon',flame_launcher:'nc_flamelauncher',
+ axe_tornado:'nc_axetornado',axe_tornado_b:'nc_axetornado',arm_cannon:'nc_armscannon',flame_launcher:'nc_flamelauncher',
  cart_tornado:'gn_cart_tornado',cart_cannon:'gn_cartcannon',hells_plant:'gn_hells_plant',
  triple_attack:'mo_tripleattack',finger_offensive:'mo_fingeroffensive',asura:'mo_extremityfist',
  sky_net:'sr_skynetblow',rampage:'sr_rampageblaster',tiger_cannon:'sr_tigercannon',
@@ -2121,7 +2121,8 @@ function calcStats(){
  s.cdSpd=1+(fx.cdr||0)+(st.dex-1)*.003+(st.int-1)*.003+.05*u.skill;
  s.drop=1+(st.luk-1)*.01;
  s.killHeal=fx.killHeal||0;s.ants=(fx.ants||0)>0;
- if(G.sstep>0){s.spd*=1.5;s.flee=Math.min(.9,s.flee+.15)} // 影步增益
+ for(const b of G.tb||[])if(b.t>0){const f=b.fx; // 技能的暫時增益
+  if(f.flee)s.flee=Math.min(.9,s.flee+f.flee);if(f.spd)s.spd*=1+f.spd;if(f.crit)s.crit=Math.min(.95,s.crit+f.crit);if(f.dmg)s.dmg+=f.dmg;if(f.dr)s.dr=Math.min(.8,s.dr+f.dr);if(f.regen)s.regen+=f.regen}
  G.st=s;G.mst=mercOn()?mercStats():null;
  if(G.p.hp>s.maxHp)G.p.hp=s.maxHp;
 }
@@ -3157,7 +3158,7 @@ function renderMaps(){
 // ---------- 戰鬥 ----------
 function nearest(x,y,max){let best=null,bd=max*max;for(const m of G.mobs){const d=(m.x-x)**2+(m.y-y)**2;if(d<bd){bd=d;best=m}}return best}
 function hurt(m,base,kbx,kby,src){ // src：傭兵的數值（不給就是主人）
- const s=src||G.st;let dmg=base*s.dmg*(.9+Math.random()*.2)*(m.boss?1+(G.st.boss||0):1);const crit=Math.random()<s.crit;if(crit)dmg*=s.critDmg;
+ const s=src||G.st;let dmg=base*s.dmg*(.9+Math.random()*.2)*(m.boss?1+(G.st.boss||0):1);if(m.vulnT>0)dmg*=1+(m.vulnP||0);const crit=Math.random()<s.crit;if(crit)dmg*=s.critDmg;
  m.hp-=dmg;m.hit=.1;
  {const key=src?'傭兵':(G.curSrc||'普攻');G.dmgBy[key]=(G.dmgBy[key]||0)+dmg;G.dmgTotal+=dmg;
   G.dmgLog.push([G.t,dmg]);while(G.dmgLog.length&&G.dmgLog[0][0]<G.t-5)G.dmgLog.shift()}
@@ -3214,6 +3215,20 @@ function attack(){G.curSrc='普攻';
   for(let i=0;i<n;i++){const ang=p.face+(i-(n-1)/2)*.14;G.shots.push({x:p.x,y:p.y,vx:Math.cos(ang)*11,vy:Math.sin(ang)*11,dmg:a.dmg,life:1,r:5,c:'#fff3b0',pierce:1+s.pierce,hitSet:new Set(),arrow:1})}
  }
 }
+// 環繞球：繞著自己轉，碰到怪就炸開，respawn 秒後重生；finale：時間到時全部射向最強的怪
+function orbitTick(z,dt){const p=G.p;
+ for(const o of z.orbs){o.a+=2.6*dt;o.x=z.x+Math.cos(o.a)*z.R;o.y=z.y+Math.sin(o.a)*z.R*.8;if(o.cd>0){o.cd-=dt;continue}
+  if(!G.mobs.some(m=>!m.dead&&(m.x-o.x)**2+(m.y-o.y)**2<(12+m.def.r)**2))continue;
+  const cs=G.curSrc;G.curSrc=SK[z.sid]?SK[z.sid].name:cs;
+  for(const m of G.mobs)if(!m.dead&&(m.x-o.x)**2+(m.y-o.y)**2<(z.r+m.def.r)**2){hurt(m,z.dmg);if(z.mfx)mobFx(m,z.mfx.a,z.mfx.lv,z.mfx.d,z.mfx.S)}
+  G.curSrc=cs;G.fx.push({k:'ring',x:o.x,y:o.y,r:z.r,t:.2,c:z.c});o.cd=z.respawn}
+ if(z.t<=0&&z.finale&&!z.done){z.done=1;const t=strongest(p.x,p.y,600);if(t)for(const o of z.orbs){const an=Math.atan2(t.y-o.y,t.x-o.x);G.shots.push({x:o.x,y:o.y,vx:Math.cos(an)*10,vy:Math.sin(an)*10,dmg:z.dmg*z.finale,life:1.2,L:1.2,r:7,c:z.c,pierce:1,hitSet:new Set(),el:z.el,sid:z.sid,home:1})}}}
+// 誘餌（露天商店）：把附近的怪吸過來，時間到爆炸
+function lureTick(z,dt){const R=z.r*1.8;
+ for(const m of G.mobs){if(m.dead||m.boss)continue;const dx=z.x-m.x,dy=z.y-m.y,d=Math.hypot(dx,dy)||1;if(d<R&&d>20)moveBy(m,dx/d*140*dt,dy/d*140*dt)}
+ if(z.t<=0&&!z.done){z.done=1;const cs=G.curSrc;G.curSrc=SK[z.sid]?SK[z.sid].name:cs;
+  for(const m of G.mobs)if(!m.dead&&(m.x-z.x)**2+(m.y-z.y)**2<(z.r+m.def.r)**2){hurt(m,z.dmg);if(z.mfx)mobFx(m,z.mfx.a,z.mfx.lv,z.mfx.d,z.mfx.S)}
+  G.curSrc=cs;if(z.sid)skFx(SK[z.sid],z.x,z.y+14,z.r,'nova');G.fx.push({k:'ring',x:z.x,y:z.y,r:z.r,t:.3,c:z.c})}}
 // 範圍內最近的 n 隻怪
 function nearestN(x,y,range,n){
  if(n<=1){const m=nearest(x,y,range);return m?[m]:[]}
@@ -3240,67 +3255,197 @@ function skillTick(dt){
    t=ok?Math.max(.3,skv(S.a.cd,lv)*(G.evo[id]?.7:1)*Math.pow(.88,enh.cd||0)):.3}
   G.skT[id]=t}
 }
+// ---------- 技能引擎（參考 HANS 的技能行為擴充） ----------
+// 目標 tg：near 最近（預設）、strong 視野內最強（頭目＞精英＞HP）、cluster 怪最多的地方、rand 畫面上隨機、boss 有頭目/精英打它，沒有就打怪群
+const inScr=(m,pad=40)=>Math.abs(m.x-G.p.x)<W/2+pad&&Math.abs(m.y-G.p.y)<H/2+pad;
+const mobScore=m=>(m.boss?1e9:m.elite?1e8:0)+m.hp;
+function strongest(x,y,R){let b=null,bs=-1;for(const m of G.mobs){if(m.dead||(m.x-x)**2+(m.y-y)**2>R*R)continue;const sc=mobScore(m);if(sc>bs){bs=sc;b=m}}return b}
+function clusterAt(x,y,R,rr=110){const c=[];for(const m of G.mobs)if(!m.dead&&(m.x-x)**2+(m.y-y)**2<R*R)c.push(m);if(!c.length)return null;
+ let best=c[0],bn=-1;const st=Math.max(1,Math.floor(c.length/40));
+ for(let i=0;i<c.length;i+=st){const a=c[i];let n=0;for(const b of c)if((a.x-b.x)**2+(a.y-b.y)**2<rr*rr)n++;if(n>bn){bn=n;best=a}}return best}
+function pickTarget(tg,R){const p=G.p;
+ if(tg==='strong')return strongest(p.x,p.y,R);
+ if(tg==='cluster')return clusterAt(p.x,p.y,R);
+ if(tg==='boss'){const b=strongest(p.x,p.y,R);return b&&(b.boss||b.elite)?b:clusterAt(p.x,p.y,R)}
+ if(tg==='rand'){const v=G.mobs.filter(m=>!m.dead&&inScr(m,0)&&(m.x-p.x)**2+(m.y-p.y)**2<R*R);return v.length?v[Math.random()*v.length|0]:null}
+ return nearest(p.x,p.y,R)}
+// 延遲執行（跟著遊戲時間走，暫停時不會跑）
+function later(t,f){(G.later||(G.later=[])).push({t,f})}
+// 暫時增益：fx 可以有 flee、spd（倍率）、crit、dmg、dr、regen
+function addBuff(fx,t){(G.tb||(G.tb=[])).push({fx,t});calcStats()}
+// 瞬移到 (x,y)，被牆擋就縮短距離
+function blinkTo(x,y){const p=G.p;let to=null;for(const k of [1,.75,.5,.25]){const tx=p.x+(x-p.x)*k,ty=p.y+(y-p.y)*k;if(!MAPW||walkAt(tx,ty)){to={x:tx,y:ty};break}}
+ if(!to)return false;G.fx.push({k:'ring',x:p.x,y:p.y,r:26,t:.25,c:'#c8b8ff'});p.x=to.x;p.y=to.y;G.flow=null;if(G.merc){G.merc.x=p.x-36;G.merc.y=p.y+12}return true}
+// 技能附帶的狀態：sd 必定暈眩秒數（頭目減半，bossImm 頭目免疫）、frz [機率,秒] 冰凍、blind 致盲秒數（不攻擊、亂走）、
+// slow [比例,秒] 緩速、vuln [比例,秒] 受到傷害增加、weak [比例,秒] 怪物傷害降低、psn [每秒傷害比例,秒] 中毒/燃燒、mark 標記 10 秒
+function mobFx(m,a,lv,d,S){
+ if(m.dead)return;
+ if(a.sd){const t=skv(a.sd,lv)*(m.boss?(a.bossImm?0:.5):1);if(t>0)m.stun=Math.max(m.stun,t)}
+ if(a.frz&&!m.boss&&Math.random()<a.frz[0])m.stun=Math.max(m.stun,a.frz[1]);
+ if(a.blind)m.blindT=Math.max(m.blindT||0,skv(a.blind,lv)*(m.boss?.5:1));
+ if(a.slow){m.slowT=Math.max(m.slowT||0,a.slow[1]);m.slowP=Math.max(m.slowP||0,skv(a.slow[0],lv))}
+ if(a.vuln){m.vulnT=Math.max(m.vulnT||0,a.vuln[1]);m.vulnP=Math.max(m.vulnT>0?m.vulnP||0:0,skv(a.vuln[0],lv))}
+ if(a.weak){m.weakT=Math.max(m.weakT||0,a.weak[1]);m.weakP=Math.max(m.weakP||0,skv(a.weak[0],lv))}
+ if(a.psn){m.dotT=Math.max(m.dotT||0,a.psn[1]);m.dotD=Math.max(m.dotT>0?m.dotD||0:0,d*a.psn[0]);m.dotSrc=S?S.name:'中毒'}
+ if(a.mark)m.markT=10;
+}
 function castSkill(S,lv){G.curSrc=S.name;
- const a=S.a,p=G.p,s=G.st,evo=G.evo[S.id]?1:0,enh=(G.enh||{})[S.id]||{},k=(1+s.skDmg)*(evo?2.5:1)*(1+.2*(enh.dmg||0)),dmg=skv(a.dmg||0,lv)*k,r=(a.r!==undefined?skv(a.r,lv):0)*s.area*(evo?1.4:1)*(1+.2*(enh.area||0)),c=a.c||'#fff',dur=(a.dur||2)*(1+.3*(enh.dur||0));
- const stun=a.stun!==undefined?skv(a.stun,lv):0,many=a.pat==='bolt'||a.pat==='fan'?s.proj:0,n=Math.max(1,Math.floor(skv(a.n===undefined?1:a.n,lv)+1e-9)+many+(evo?2:0)+(enh.n||0));
- const hit=(m,kx,ky)=>{hurt(m,dmg,kx,ky);if(stun&&!m.boss&&Math.random()<stun)m.stun=Math.max(m.stun,1)};
- const area=(x,y,rr,kb)=>{for(const m of G.mobs){if(m.dead)continue;const dx=m.x-x,dy=m.y-y,d=Math.hypot(dx,dy)||1;if(d<rr+m.def.r)hit(m,kb?dx/d*kb:undefined,kb?dy/d*kb:undefined)}};
+ const a=S.a,p=G.p,s=G.st,evo=G.evo[S.id]?1:0,enh=(G.enh||{})[S.id]||{};
+ let k=(1+s.skDmg)*(evo?2.5:1)*(1+.2*(enh.dmg||0));
+ if(a.fullHp&&p.hp>=s.maxHp*.99)k*=1+a.fullHp;                  // 滿血加傷
+ if(a.lowHp)k*=1+a.lowHp*Math.max(0,1-p.hp/s.maxHp);           // 損失越多 HP 越痛
+ if(a.crowd){let c=0;for(const m of G.mobs)if(!m.dead&&(m.x-p.x)**2+(m.y-p.y)**2<150*150)c++;k*=1+Math.min(.15,c*a.crowd)}
+ if(a.useStack)k*=1+((G.stack||{})[a.useStack]||0)*(a.stackMul||.1);
+ const dmg=skv(a.dmg||0,lv)*k,r=(a.r!==undefined?skv(a.r,lv):0)*s.area*(evo?1.4:1)*(1+.2*(enh.area||0)),c=a.c||'#fff',dur=skv(a.dur||2,lv)*(1+.3*(enh.dur||0));
+ const stun=a.stun!==undefined?skv(a.stun,lv):0,many=a.pat==='bolt'||a.pat==='fan'?s.proj:0;
+ const hitsN=Math.max(1,Math.floor(skv(a.hits||1,lv)+1e-9)+(a.hits?(enh.n||0)+(evo?1:0):0));
+ const n=Math.max(1,Math.floor(skv(a.n===undefined?1:a.n,lv)+1e-9)+many+(a.hits?0:(evo?2:0)+(enh.n||0)));
+ const far=a.tg&&a.tg!=='near',R=a.range?a.range*s.area:far?600:380*s.area,kb=a.kb||0;
+ const dmgOn=(m,mul)=>{let d=dmg*(mul||1);if(a.vsStun&&m.stun>0)d*=a.vsStun;if(a.bossX&&(m.boss||m.elite))d*=a.bossX;if(a.markX&&m.markT>0)d*=a.markX;return d};
+ const hit=(m,kx,ky,mul)=>{if(m.dead)return;hurt(m,dmgOn(m,mul),kx,ky);if(stun&&!m.boss&&Math.random()<stun)m.stun=Math.max(m.stun,1);mobFx(m,a,lv,dmg,S)};
+ const area=(x,y,rr,kk,mul,cone)=>{for(const m of G.mobs){if(m.dead)continue;const dx=m.x-x,dy=m.y-y,d=Math.hypot(dx,dy)||1;if(d>=rr+m.def.r)continue;
+   if(cone&&Math.abs(((Math.atan2(dy,dx)-cone.a+Math.PI*3)%(Math.PI*2))-Math.PI)>cone.w)continue;
+   if(a.pull&&!m.boss){m.kb.x+=(x-m.x)*.16;m.kb.y+=(y-m.y)*.16}
+   hit(m,kk?dx/d*kk:undefined,kk?dy/d*kk:undefined,mul)}};
+ const splash=t=>{if(!a.splash)return;const sr=a.splash[1]*s.area;for(const m of G.mobs)if(m!==t&&!m.dead&&(m.x-t.x)**2+(m.y-t.y)**2<(sr+m.def.r)**2)hit(m,undefined,undefined,a.splash[0])};
  const F=SKFX[S.id]||{},el=F.el||'phys',foot=m=>m.y+m.def.r*.8; // 特效放在腳底（RO 特效的原點是地面）
- if(a.pat==='nova'){if(!nearest(p.x,p.y,r+40))return false;area(p.x,p.y,r,a.kb||3);skFx(S,p.x,p.y+14,r,'nova')}
- else if(a.pat==='smite'){const ts=nearestN(p.x,p.y,(a.range||380)*s.area,n);if(!ts.length)return false;
-  for(const m of ts){if(a.r){area(m.x,m.y,r,4)}else hit(m,(m.x-p.x)*.02,(m.y-p.y)*.02);skFx(S,m.x,foot(m),a.r?r:0,'hit',m.def.r)}}
- else if(a.pat==='line'){const tg=nearest(p.x,p.y,r+120);if(!tg)return false;const ang=Math.atan2(tg.y-p.y,tg.x-p.x),co=Math.cos(ang),si=Math.sin(ang),w=(a.w||40)*s.area;
-  for(const m of G.mobs){if(m.dead)continue;const dx=m.x-p.x,dy=m.y-p.y,al=dx*co+dy*si,pe=Math.abs(-dx*si+dy*co);if(al>-m.def.r&&al<r+m.def.r&&pe<w/2+m.def.r)hit(m,co*3,si*3)}
-  G.fx.push({k:'line',x:p.x,y:p.y,a:ang,r,w,t:.3,L:.3,c,el});lineFx(el,p.x,p.y,ang,r,w);
-  const d=Math.min(r,Math.hypot(tg.x-p.x,tg.y-p.y));skFx(S,p.x+co*d,p.y+si*d+14,0,'hit',tg.def.r,true)}
- else if(a.pat==='bolt'||a.pat==='fan'){const tg=nearest(p.x,p.y,600);if(!tg&&a.pat==='bolt')return false;
-  const base=tg?Math.atan2(tg.y-p.y,tg.x-p.x):0,sp=a.sp||8,boom=a.boom?skv(a.boom,lv)*s.area:0;
+ const gp=a.gap||.15,d0=a.delay||0;
+ const run=f=>{for(let i=0;i<hitsN;i++){const t=d0+i*gp;if(t<=0)f(i);else later(t,()=>{if(!G.dead)f(i)})}};
+ const mfx={a,lv,d:dmg,S};
+ if(a.pat==='nova'){const t0=nearest(p.x,p.y,r+40);if(!t0)return false;
+  let cone=null;if(a.cone){const t=far?pickTarget(a.tg,600)||t0:t0;cone={a:Math.atan2(t.y-p.y,t.x-p.x),w:a.cone}}
+  const ox=p.x,oy=p.y;if(a.here)G.fx.push({k:'ring',x:ox,y:oy,r:18,t:d0||.3,c});
+  run(i=>{const rr=r*(1+(a.grow||0)*i),x=a.here?ox:p.x,y=a.here?oy:p.y;area(x,y,rr,kb||(cone?4:3),1,cone);
+   if(cone)G.fx.push({k:'arc',x,y,a:cone.a,r:rr,t:.25,c});skFx(S,x,y+14,rr,'nova')});
+  if(a.away)later(d0+(hitsN-1)*gp+.05,()=>{const cs=G.mobs.filter(m=>!m.dead&&(m.x-p.x)**2+(m.y-p.y)**2<300*300);if(!cs.length)return;
+   let mx=0,my=0;for(const m of cs){mx+=m.x;my+=m.y}mx/=cs.length;my/=cs.length;const dx=p.x-mx,dy=p.y-my,dd=Math.hypot(dx,dy)||1;blinkTo(p.x+dx/dd*220,p.y+dy/dd*220)})}
+ else if(a.pat==='smite'){let ts;
+  if(!far)ts=nearestN(p.x,p.y,R,n);
+  else if(a.tg==='strong')ts=G.mobs.filter(m=>!m.dead&&(m.x-p.x)**2+(m.y-p.y)**2<R*R).sort((x,y)=>mobScore(y)-mobScore(x)).slice(0,n);
+  else{const t=pickTarget(a.tg,R);ts=t?[t]:[]}
+  if(!ts.length)return false;
+  if(a.hpCost)p.hp=Math.max(1,p.hp*(1-a.hpCost));
+  run(()=>{for(const m of ts){if(m.dead)continue;if(a.r)area(m.x,m.y,r,kb||4);else{const kk=kb?kb/3:1;hit(m,(m.x-p.x)*.02*kk,(m.y-p.y)*.02*kk)}splash(m);skFx(S,m.x,foot(m),a.r?r:0,'hit',m.def.r)}})}
+ else if(a.pat==='line'){const tg=pickTarget(a.tg||'near',far?600:r+120);if(!tg)return false;
+  run(()=>{const ang=Math.atan2(tg.y-p.y,tg.x-p.x),co=Math.cos(ang),si=Math.sin(ang),w=(a.w||40)*s.area,kk=kb||3;
+   for(const m of G.mobs){if(m.dead)continue;const dx=m.x-p.x,dy=m.y-p.y,al=dx*co+dy*si,pe=Math.abs(-dx*si+dy*co);if(al>-m.def.r&&al<r+m.def.r&&pe<w/2+m.def.r)hit(m,co*kk,si*kk)}
+   G.fx.push({k:'line',x:p.x,y:p.y,a:ang,r,w,t:.3,L:.3,c,el});lineFx(el,p.x,p.y,ang,r,w);
+   const d=Math.min(r,Math.hypot(tg.x-p.x,tg.y-p.y));skFx(S,p.x+co*d,p.y+si*d+14,0,'hit',tg.def.r,true)})}
+ else if(a.pat==='bolt'||a.pat==='fan'){const tg=pickTarget(a.tg||'near',600);if(!tg&&a.pat==='bolt')return false;
+  const sp=a.sp||8,boom=a.boom?skv(a.boom,lv)*s.area:0;
   if(a.pat==='fan')skFx(S,p.x,p.y+14,0,'hit',14,true);
-  // waves：刀扇這種連丟好幾輪的，第二輪角度錯開半格、速度慢一點，看起來是兩圈
-  for(let wv=0;wv<(a.pat==='fan'&&a.waves||1);wv++)for(let i=0;i<n;i++){const ang=a.pat==='fan'?(i+wv*.5)/n*Math.PI*2+G.t:base+(i-(n-1)/2)*.18,sv=sp*(1-wv*.28);
-   G.shots.push({x:p.x,y:p.y,vx:Math.cos(ang)*sv,vy:Math.sin(ang)*sv,dmg,life:a.pat==='fan'?.9:1.5,r:a.arrow?5:7,home:a.home?1:0,boom,c,pierce:a.pierce||1,hitSet:new Set(),arrow:a.arrow||a.pat==='fan'?1:0,stun,el,sid:S.id,hit:F.hit})}}
- else if(a.pat==='knives'){ // 刀扇（參考 HANS）：以自己為中心連續兩輪，打中範圍內所有怪
-  if(!nearest(p.x,p.y,r+30))return false;const g0=G,wv=a.waves||2;
+  run(()=>{const base=tg?Math.atan2(tg.y-p.y,tg.x-p.x):0;
+   // waves：連丟好幾輪的，第二輪角度錯開半格、速度慢一點，看起來是兩圈
+   for(let wv=0;wv<(a.pat==='fan'&&a.waves||1);wv++)for(let i=0;i<n;i++){const ang=a.pat==='fan'?(i+wv*.5)/n*Math.PI*2+G.t:base+(i-(n-1)/2)*.18+(hitsN>1?(Math.random()-.5)*.1:0),sv=sp*(1-wv*.28),life=a.ret?1.1:a.pat==='fan'?.9:1.5;
+    G.shots.push({x:p.x,y:p.y,vx:Math.cos(ang)*sv,vy:Math.sin(ang)*sv,dmg,life,L:life,ret:a.ret?1:0,kbS:a.kbS||1,mfx,vsStun:a.vsStun,bossX:a.bossX,r:a.arrow?5:7,home:a.home?1:0,boom,c,pierce:a.pierce||1,hitSet:new Set(),arrow:a.arrow||a.pat==='fan'?1:0,stun,el,sid:S.id,hit:F.hit})}})}
+ else if(a.pat==='knives'){ // 刀扇：以自己為中心連續兩輪，打中範圍內所有怪
+  if(!nearest(p.x,p.y,r+30))return false;const wv=a.waves||2;
   const ring=()=>{area(p.x,p.y,r,2);G.fx.push({k:'knives',x:p.x,y:p.y,r,t:.28,L:.28,c,rot:Math.random()*7})};
-  ring();skFx(S,p.x,p.y+14,0,'hit',14,true);
-  for(let i=1;i<wv;i++)setTimeout(()=>{if(G===g0&&running&&!G.dead)ring()},260*i)}
- else if(a.pat==='blink'){ // 影步（參考 HANS）：瞬移到附近最強的怪背後並暈眩，2 秒閃避 +15%、移速 +50%，瞬移後免傷 0.5 秒
-  const R=(a.range||420)*s.area;let tg=null,bs=-1;
-  for(const m of G.mobs){if(m.dead)continue;const d=(m.x-p.x)**2+(m.y-p.y)**2;if(d>R*R)continue;const sc=(m.boss?1e7:m.elite?1e6:0)+(m.hp||0);if(sc>bs){bs=sc;tg=m}}
-  if(!tg)return false;
-  const dx=tg.x-p.x,dy=tg.y-p.y,dd=Math.hypot(dx,dy)||1,off=tg.def.r+18;
-  let to=null;for(const k of [1,.6,0]){const x=tg.x+dx/dd*off*k,y=tg.y+dy/dd*off*k;if(!MAPW||walkAt(x,y)){to={x,y};break}}
-  if(!to)to={x:tg.x,y:tg.y};
-  skFx(S,p.x,p.y+14,0,'hit',14,true);G.fx.push({k:'ring',x:p.x,y:p.y,r:26,t:.25,c});
-  p.x=to.x;p.y=to.y;p.inv=Math.max(p.inv,.5);G.flow=null;if(G.merc){G.merc.x=p.x-36;G.merc.y=p.y+12}
-  p.dir=DIR(-dx/dd,-dy/dd);
-  hurt(tg,dmg,dx/dd*.5,dy/dd*.5);tg.stun=Math.max(tg.stun||0,skv(a.sdur,lv)*(tg.boss?.5:1));
-  skFx(S,tg.x,foot(tg),0,'hit',tg.def.r);
-  G.sstep=a.buff||2;calcStats()}
- else if(a.pat==='drop'){const tg=nearest(p.x,p.y,560);if(!tg)return false; // 火箭/冰箭/雷擊：直接在目標上方落下，連打同一個目標
-  for(let i=0;i<n;i++)G.delayFx.push({t:.3+i*.16,S,m:tg,dmg,stun,el,c:a.c})}
- else if(a.pat==='strike'){const vis=G.mobs.filter(m=>!m.dead&&Math.abs(m.x-p.x)<W/2&&Math.abs(m.y-p.y)<H/2);if(!vis.length)return false;
-  for(let i=0;i<n;i++){const m=vis[Math.floor(Math.random()*vis.length)];area(m.x,m.y,r||40,2);skFx(S,m.x,foot(m),r||40,'strike')}}
- else if(a.pat==='zone'){const tg=nearest(p.x,p.y,500);if(!tg)return false;
+  ring();skFx(S,p.x,p.y+14,0,'hit',14,true);for(let i=1;i<wv;i++)later(.26*i,ring)}
+ else if(a.pat==='blink'){
+  if(a.to==='back'){ // 後跳：離最近的怪遠一點，落地射一支貫穿直線的箭
+   const t=nearest(p.x,p.y,300);if(!t)return false;const dx=p.x-t.x,dy=p.y-t.y,dd=Math.hypot(dx,dy)||1,ds=a.dist||150;blinkTo(p.x+dx/dd*ds,p.y+dy/dd*ds);
+   later(.12,()=>{const ang=Math.atan2(t.y-p.y,t.x-p.x),co=Math.cos(ang),si=Math.sin(ang),L=(a.len||340)*s.area,w=(a.w||30)*s.area;
+    for(const m of G.mobs){if(m.dead)continue;const ox=m.x-p.x,oy=m.y-p.y,al=ox*co+oy*si,pe=Math.abs(-ox*si+oy*co);if(al>-m.def.r&&al<L+m.def.r&&pe<w/2+m.def.r)hit(m,co*3,si*3)}
+    G.fx.push({k:'line',x:p.x,y:p.y,a:ang,r:L,w,t:.3,L:.3,c,el});lineFx(el,p.x,p.y,ang,L,w)})}
+  else{ // 瞬移到目標背後（to:'on' 落在目標身上）
+   const tg=pickTarget(a.tg||'strong',(a.range||420)*s.area);if(!tg)return false;
+   const dx=tg.x-p.x,dy=tg.y-p.y,dd=Math.hypot(dx,dy)||1,off=a.to==='on'?0:tg.def.r+18;
+   let to=null;for(const q of [1,.6,0]){const x=tg.x+dx/dd*off*q,y=tg.y+dy/dd*off*q;if(!MAPW||walkAt(x,y)){to={x,y};break}}
+   if(!to)to={x:tg.x,y:tg.y};
+   skFx(S,p.x,p.y+14,0,'hit',14,true);G.fx.push({k:'ring',x:p.x,y:p.y,r:26,t:.25,c});
+   p.x=to.x;p.y=to.y;G.flow=null;if(G.merc){G.merc.x=p.x-36;G.merc.y=p.y+12}
+   p.dir=DIR(-dx/dd,-dy/dd);
+   hit(tg,dx/dd*.5,dy/dd*.5);splash(tg);skFx(S,tg.x,foot(tg),0,'hit',tg.def.r)}}
+ else if(a.pat==='dash'){ // 衝鋒：衝到目標面前，路上的怪都撞到；衝越遠傷害越高（distX）
+  const tg=pickTarget(a.tg||'near',(a.range||300)*s.area);if(!tg)return false;
+  const sx=p.x,sy=p.y,dx=tg.x-sx,dy=tg.y-sy,dd=Math.hypot(dx,dy)||1,go=Math.max(0,dd-tg.def.r-14);
+  moveBy(p,dx/dd*go,dy/dd*go);
+  const L=Math.hypot(p.x-sx,p.y-sy),co=dx/dd,si=dy/dd,w=(a.w||50)*s.area,mul=a.distX?1+Math.min(1,L/(a.range||300))*a.distX:1,kk=kb||6;
+  for(const m of G.mobs){if(m.dead)continue;const ox=m.x-sx,oy=m.y-sy,al=ox*co+oy*si,pe=Math.abs(-ox*si+oy*co);if(al>-m.def.r&&al<L+m.def.r+30&&pe<w/2+m.def.r)hit(m,co*kk,si*kk,mul)}
+  G.fx.push({k:'line',x:sx,y:sy,a:Math.atan2(dy,dx),r:L+20,w,t:.3,L:.3,c,el});p.inv=Math.max(p.inv,.3);G.flow=null;skFx(S,tg.x,foot(tg),0,'hit',tg.def.r)}
+ else if(a.pat==='drop'){const tg=pickTarget(a.tg||'near',far?600:560);if(!tg)return false; // 從目標上方落下，連打同一個目標
+  for(let i=0;i<n;i++)G.delayFx.push({t:.3+i*.16,S,m:tg,dmg,stun,el,c:a.c,fn:m=>{hit(m);splash(m)}})}
+ else if(a.pat==='strike'){ // 從天而降：tg 沒寫或 rand 就隨機落在畫面上的怪；有寫就落在目標附近（fix 固定在施放時的位置，spread 散開距離）
+  const tg=a.tg&&a.tg!=='rand'?pickTarget(a.tg,600):null;
+  const vis=G.mobs.filter(m=>!m.dead&&Math.abs(m.x-p.x)<W/2&&Math.abs(m.y-p.y)<H/2);if(!vis.length||(a.tg&&a.tg!=='rand'&&!tg))return false;
+  const cx0=tg?tg.x:0,cy0=tg?tg.y:0,rr=r||40,spr=(a.spread||0)*s.area,sg=a.gap!==undefined?a.gap:(tg?.12:0);
+  const one=()=>{let x,y;if(!tg){const v=vis.filter(o=>!o.dead);if(!v.length)return;const m=v[Math.random()*v.length|0];x=m.x;y=m.y}
+    else{const fx0=a.fix||tg.dead,bx=fx0?cx0:tg.x,by=fx0?cy0:tg.y,an=Math.random()*7,dd=Math.random()*spr;x=bx+Math.cos(an)*dd;y=by+Math.sin(an)*dd}
+    area(x,y,rr,kb||2);skFx(S,x,y+12,rr,'strike')};
+  for(let j=0;j<hitsN;j++)for(let i=0;i<n;i++){const t=d0+(j*n+i)*sg;if(t<=0)one();else later(t,()=>{if(!G.dead)one()})}}
+ else if(a.pat==='zone'){const tg=pickTarget(a.tg||'near',far?600:500);if(!tg)return false;
   if(a.wall){const ang=Math.atan2(tg.y-p.y,tg.x-p.x),cxp=p.x+Math.cos(ang)*120,cyp=p.y+Math.sin(ang)*120;
-   G.zones.push({x:cxp,y:cyp,r:34,t:dur,L:dur,tick:0,dmg,c,el,sid:S.id,wall:1,ang:ang+Math.PI/2,len:r*2});return true}
-  zoneFx(S,G.zones[G.zones.push({x:tg.x,y:tg.y,r,t:dur,L:dur,tick:0,dmg,c,stun:stun*.25,el,sid:S.id})-1])}
- else if(a.pat==='aura'){if(!a.heal&&!nearest(p.x,p.y,r+60))return false;zoneFx(S,G.zones[G.zones.push({x:p.x,y:p.y,r,t:dur,L:dur,tick:0,dmg,c,follow:1,heal:a.heal?skv(a.heal,lv):0,stun:stun*.25,el,sid:S.id})-1])}
- else if(a.pat==='heal'){if(p.hp>=s.maxHp*.9)return false;const h=Math.round(s.maxHp*skv(a.heal,lv)*(1+(G.stat.int-1)*.01));p.hp=Math.min(s.maxHp,p.hp+h);G.nums.push({x:p.x,y:p.y-34,v:'+'+h,c:0,t:.8,heal:1});skFx(S,p.x,p.y+14,40,'heal',14,false,{follow:1})}
- else if(a.pat==='trap'){if(G.zones.filter(z=>z.trap).length>=5)return false;G.zones.push({x:p.x,y:p.y,r:r||60,t:30,tick:0,dmg,c,trap:1,stun,el,sid:S.id})}
- else if(a.pat==='turret'){if(G.zones.filter(z=>z.turret).length>=3)return false;G.zones.push({x:p.x+(Math.random()-.5)*60,y:p.y+(Math.random()-.5)*60,r:14,t:a.dur||15,tick:0,dmg,c,turret:1,rate:a.rate||1,el,sid:S.id})}
+   G.zones.push({x:cxp,y:cyp,r:34,t:dur,L:dur,tick:0,dmg,c,el,sid:S.id,wall:1,ang:ang+Math.PI/2,len:r*2,mfx});return true}
+  zoneFx(S,G.zones[G.zones.push({x:tg.x,y:tg.y,r,t:dur,L:dur,tick:0,tickL:a.tick,healIn:a.healIn,dmg,c,stun:stun*.25,el,sid:S.id,mfx})-1])}
+ else if(a.pat==='aura'){if(!a.heal&&!a.healIn&&!nearest(p.x,p.y,r+60))return false;
+  zoneFx(S,G.zones[G.zones.push({x:p.x,y:p.y,r,t:dur,L:dur,tick:0,tickL:a.tick,dmg,c,follow:a.noFollow?0:1,heal:a.heal?skv(a.heal,lv):0,healIn:a.healIn,kb:a.kb,stun:stun*.25,el,sid:S.id,mfx})-1])}
+ else if(a.pat==='heal'){const thr=a.thr||.9,foe=a.dmg&&r?nearest(p.x,p.y,r+30):null;if(p.hp>=s.maxHp*thr&&!foe)return false;
+  if(p.hp<s.maxHp){const h=Math.round(s.maxHp*skv(a.heal,lv)*(1+(G.stat.int-1)*.01));p.hp=Math.min(s.maxHp,p.hp+h);G.nums.push({x:p.x,y:p.y-34,v:'+'+h,c:0,t:.8,heal:1})}
+  if(foe)area(p.x,p.y,r,3);skFx(S,p.x,p.y+14,foe?r:40,'heal',14,false,{follow:1})}
+ else if(a.pat==='trap'){const mx=a.max||5,cur=G.zones.filter(z=>z.trap&&(a.max?z.sid===S.id:1)).length;if(cur>=mx)return false;
+  let pts=[{x:p.x,y:p.y}];
+  if(a.line||a.near){const t=nearest(p.x,p.y,420);if(!t)return false;pts=[];
+   for(let i=0;i<n;i++){if(a.line){const f=(i+1)/(n+1);pts.push({x:p.x+(t.x-p.x)*f,y:p.y+(t.y-p.y)*f})}else{const an=Math.random()*7;pts.push({x:t.x+Math.cos(an)*45,y:t.y+Math.sin(an)*45})}}}
+  for(const q of pts.slice(0,mx-cur))G.zones.push({x:q.x,y:q.y,r:r||60,t:a.life||30,tick:0,dmg,c,trap:1,stun,el,sid:S.id,mfx})}
+ else if(a.pat==='turret'){if(G.zones.filter(z=>z.turret).length>=3)return false;
+  G.zones.push({x:p.x+(Math.random()-.5)*60,y:p.y+(Math.random()-.5)*60,r:14,t:a.dur?dur:15,tick:0,dmg,c,turret:1,rate:a.rate||1,el,sid:S.id,follow:a.follow?1:0,ox:-34,oy:-18})}
+ else if(a.pat==='orbit'){ // 環繞球：碰到怪就炸開，過一陣子再出現；finale 時間到時射向最強的怪
+  if(G.zones.some(z=>z.orbit&&z.sid===S.id))return false;
+  G.zones.push({x:p.x,y:p.y,orbit:1,follow:1,R:(a.R||65)*Math.max(1,s.area),r:r||40,t:dur,L:dur,dmg,c,el,sid:S.id,respawn:a.respawn||1.5,finale:a.finale||0,orbs:Array.from({length:n},(_,i)=>({a:i/n*Math.PI*2,cd:0})),mfx})}
+ else if(a.pat==='trail'){if(!nearest(p.x,p.y,400))return false;G.zones.push({x:p.x,y:p.y,trail:1,follow:1,t:dur,L:dur,tick:0,r:r||40,dmg,c,el,sid:S.id,mfx})}
+ else if(a.pat==='lure'){if(!nearest(p.x,p.y,r*1.8))return false;G.zones.push({x:p.x,y:p.y,lure:1,r,t:dur,L:dur,dmg,c,el,sid:S.id,mfx})}
+ else if(a.pat==='tail'){ // 引爆標記：視野內被標記的怪（最多 3 隻），沒有就打最強的怪 60%
+  let ts=G.mobs.filter(m=>!m.dead&&m.markT>0&&inScr(m)).slice(0,3),mul=1;
+  if(!ts.length){const t=strongest(p.x,p.y,600);if(!t)return false;ts=[t];mul=.6}
+  for(const m of ts){hit(m,undefined,undefined,mul);splash(m);m.markT=0;skFx(S,m.x,foot(m),a.splash?a.splash[1]:60,'strike')}}
+ else if(a.pat==='abra'){ // 隨機技能：隕石雨、冰霜爆發、落雷、治癒、重力（吸怪暈眩）、好運（6 秒傷害 +30%）
+  const V=[{pat:'strike',tg:'cluster',fix:1,spread:90,n:5,gap:.12,r:70},{pat:'nova',r:140,sd:1.5},{pat:'strike',tg:'rand',n:8,r:34},{pat:'heal',heal:.2,thr:1.01},{pat:'strike',tg:'cluster',fix:1,n:1,r:180,pull:1,sd:1},{pat:'buff',buff:{dmg:.3},bdur:6}];
+  return castSkill({...S,a:{...V[Math.random()*V.length|0],dmg:a.dmg,c:a.c,cd:a.cd}},lv)}
+ else if(a.pat==='buff'){skFx(S,p.x,p.y+14,40,'heal',14,false,{follow:1})}
+ if(a.buff)addBuff(a.buff,a.bdur||5);
+ if(a.inv)p.inv=Math.max(p.inv,a.inv);
+ if(a.stack){G.stack=G.stack||{};G.stack[a.stack]=Math.min(5,(G.stack[a.stack]||0)+1)}
+ if(a.useStack&&G.stack)G.stack[a.useStack]=0;
  return true;
 }
-// 技能說明（自動照數值寫）
+// 技能說明（自動照數值寫；a.d 是自訂的行為說明）
 function skillDesc(S,lv){
  if(S.t==='p')return fmtFx(Object.fromEntries(Object.entries(S.fx).map(([k,v])=>[k,v*lv])))||'—';
- const a=S.a,v=x=>x===undefined?'':num(skv(x,lv)),d=a.dmg!==undefined?'傷害 '+v(a.dmg):'',r=a.r!==undefined?'範圍 '+v(a.r):'',st=a.stun!==undefined?'暈眩 '+Math.round(skv(a.stun,lv)*100)+'%':'';
- const n=a.n!==undefined?Math.floor(skv(a.n,lv)+1e-9):1,cd='冷卻 '+num(Math.max(.3,skv(a.cd,lv)))+' 秒';
- const how={nova:'以自己為中心爆發',smite:'重擊最近的'+(n>1?' '+n+' 隻':'')+'怪'+(a.r?'（周圍也受傷）':''),line:'朝最近的怪直線攻擊（長 '+v(a.r)+'）',drop:'從最近的怪上方落下打 '+n+' 下',bolt:'射出 '+n+' 發'+(a.home?'追蹤':'')+(a.boom?'會爆炸的':'')+'彈'+(a.pierce>1?'（穿透 '+a.pierce+'）':''),
-  fan:'朝四周丟出 '+n+' 發'+(a.waves>1?'，連丟 '+a.waves+' 輪':''),strike:'隨機落在畫面上的怪 '+n+' 次',knives:'以自己為中心連續丟出 '+(a.waves||2)+' 輪刀扇，打中範圍內所有怪',blink:'瞬移到附近最強的怪背後並暈眩 '+(a.sdur?num(skv(a.sdur,lv)):'')+' 秒（頭目減半），之後 '+(a.buff||2)+' 秒閃避 +15%、移速 +50%，瞬移後免傷 0.5 秒',zone:'在怪群放 '+a.dur+' 秒的持續範圍（每 0.25 秒一次）',aura:'在自己身邊 '+a.dur+' 秒的持續範圍（每 0.25 秒一次）'+(a.heal?'，每次回復最大 HP '+num(skv(a.heal,lv)*100)+'%':''),
-
-  heal:'HP 低於 90% 時回復最大 HP '+(a.heal?num(skv(a.heal,lv)*100):'')+'%（INT 越高越多）',trap:'在腳下放陷阱（最多 5 個、30 秒），怪踩到就爆炸',turret:'召喚植物 '+a.dur+' 秒，每 '+a.rate+' 秒射最近的怪（最多 3 隻）'}[a.pat];
- return [how,a.pat==='line'?'':r,d,st,cd].filter(Boolean).join('，');
+ const a=S.a,v=x=>x===undefined?'':num(skv(x,lv)),pc=x=>Math.round(skv(x,lv)*100)+'%';
+ const n=a.n!==undefined?Math.floor(skv(a.n,lv)+1e-9):1,hn=a.hits?Math.floor(skv(a.hits,lv)+1e-9):1,dur=num(skv(a.dur||2,lv));
+ const tgN={strong:'視野內最強的怪',cluster:'怪最多的地方',rand:'畫面上隨機的怪',boss:'頭目（沒有就打怪群）',near:'最近的怪'}[a.tg||'near'];
+ const how=a.d||{nova:'以自己為中心爆發',smite:'重擊'+tgN+(n>1?' '+n+' 隻':'')+(a.r?'（周圍也受傷）':''),line:'朝'+tgN+'直線攻擊（長 '+v(a.r)+'）',drop:'從'+tgN+'上方落下打 '+n+' 下',
+  bolt:'朝'+tgN+'射出 '+n+' 發'+(a.home?'追蹤':'')+(a.boom?'會爆炸的':'')+'彈'+(a.pierce>1&&a.pierce<99?'（穿透 '+a.pierce+'）':a.pierce>=99?'（貫穿全部）':'')+(a.ret?'，會飛回來':''),
+  fan:'朝四周丟出 '+n+' 發'+(a.waves>1?'，連丟 '+a.waves+' 輪':'')+(a.ret?'，會飛回來':''),strike:(a.tg&&a.tg!=='rand'?'落在'+tgN+' ':'隨機落在畫面上的怪 ')+n+' 次',
+  knives:'以自己為中心連續丟出 '+(a.waves||2)+' 輪刀扇，打中範圍內所有怪',blink:a.to==='back'?'後跳離開最近的怪，落地射出貫穿直線的箭':'瞬移到'+tgN+'背後攻擊',
+  dash:'衝向'+tgN+'，撞到路上所有怪',zone:'在'+tgN+'放 '+dur+' 秒的持續範圍',aura:'在自己身邊 '+dur+' 秒的持續範圍'+(a.heal?'，每次回復最大 HP '+num(skv(a.heal,lv)*100)+'%':''),
+  heal:'HP 低於 '+Math.round((a.thr||.9)*100)+'% 時回復最大 HP '+(a.heal?num(skv(a.heal,lv)*100):'')+'%（INT 越高越多）',trap:'放陷阱，怪踩到就爆炸',turret:'召喚 '+dur+' 秒，每 '+a.rate+' 秒攻擊最近的怪（最多 3 隻）',
+  orbit:n+' 顆球環繞自己 '+dur+' 秒，碰到怪就炸開',trail:dur+' 秒內走過的地方留下火焰',lure:'吸引附近的怪 '+dur+' 秒後爆炸',tail:'引爆被標記的怪',abra:'隨機施放一種法術',buff:'強化自己'}[a.pat];
+ const ex=[];
+ if(a.d&&n>1&&['strike','drop','bolt','orbit','trap'].includes(a.pat))ex.push(n+' '+(a.pat==='orbit'?'顆':a.pat==='trap'?'個':'下'));
+ if(hn>1)ex.push('連打 '+hn+' 下');
+ if(a.sd)ex.push('暈眩 '+v(a.sd)+' 秒'+(a.bossImm?'（頭目免疫）':'（頭目減半）'));
+ if(a.frz)ex.push(Math.round(a.frz[0]*100)+'% 冰凍 '+a.frz[1]+' 秒');
+ if(a.blind)ex.push('致盲 '+v(a.blind)+' 秒（不攻擊、亂走）');
+ if(a.slow)ex.push('緩速 '+pc(a.slow[0])+' '+a.slow[1]+' 秒');
+ if(a.vuln)ex.push(a.vuln[1]+' 秒內受到傷害 +'+pc(a.vuln[0]));
+ if(a.weak)ex.push('怪物傷害 -'+pc(a.weak[0])+' '+a.weak[1]+' 秒');
+ if(a.psn)ex.push('持續傷害 '+a.psn[1]+' 秒');
+ if(a.pull)ex.push('把怪吸過去（頭目除外）');
+ if(a.splash)ex.push('周圍受到 '+Math.round(a.splash[0]*100)+'% 傷害');
+ if(a.vsStun)ex.push('對暈眩中的怪 ×'+a.vsStun);
+ if(a.bossX)ex.push('對頭目/精英 ×'+a.bossX);
+ if(a.markX)ex.push('對標記的怪 ×'+a.markX);
+ if(a.mark)ex.push('標記 10 秒');
+ if(a.buff)ex.push(a.bdur+' 秒內'+fmtFx(Object.fromEntries(Object.entries(a.buff).map(([k,x])=>[k==='spd'?'spd':k,x]))));
+ if(a.inv)ex.push('免傷 '+a.inv+' 秒');
+ if(a.hpCost)ex.push('消耗目前 HP '+Math.round(a.hpCost*100)+'%');
+ if(a.lowHp)ex.push('損失的 HP 越多傷害越高（最多 +'+Math.round(a.lowHp*100)+'%）');
+ if(a.fullHp)ex.push('滿血時傷害 +'+Math.round(a.fullHp*100)+'%');
+ const d=a.dmg!==undefined?(hn>1||(n>1&&['strike','drop'].includes(a.pat))?'每下傷害 ':'傷害 ')+v(a.dmg):'',r=a.r!==undefined&&a.pat!=='line'?'範圍 '+v(a.r):'',st=a.stun!==undefined?'暈眩機率 '+Math.round(skv(a.stun,lv)*100)+'%':'';
+ const cd='冷卻 '+num(Math.max(.3,skv(a.cd,lv)))+' 秒';
+ return [how,...ex,r,d,st,cd].filter(Boolean).join('，');
 }
 
 // ---------- 升級 ----------
@@ -3335,9 +3480,9 @@ function upgradeOptions(){
   const has=(G.ch.sk[S.id]>0)||G.runSk[S.id];
   if(!has)return{k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）｜技能槽 '+runCount+'／'+slotCap};
   const attrs=[['dmg','傷害 +20%'],['cd','冷卻 -12%'],['double','雙倍施放 +15%']];
-  if(a.n!==undefined||['bolt','fan','drop','strike'].includes(a.pat))attrs.push(['n','目標／次數 +1']);
+  if(a.n!==undefined||a.hits||['bolt','fan','drop','strike'].includes(a.pat))attrs.push(['n','目標／次數 +1']);
   if(a.r!==undefined)attrs.push(['area','範圍 +20%']);
-  if(['zone','aura','turret'].includes(a.pat))attrs.push(['dur','持續時間 +30%']);
+  if(['zone','aura','turret','orbit','trail','lure'].includes(a.pat))attrs.push(['dur','持續時間 +30%']);
   if(a.pat==='bolt'||a.pat==='fan')attrs.push(['n','投射物 +1']);
   const[attr,label]=attrs[Math.random()*attrs.length|0],cur=(G.enh[S.id]||{})[attr]||0;
   return{k:'sk',sid:S.id,attr,n:skIcon(S)+' '+S.name+'：'+label,d:'專屬強化'+(cur?'（已強化 '+cur+' 次）':'')+'，這局有效'}};
@@ -3505,7 +3650,7 @@ function update(dt){
  p.moving=ml>.15;p.at+=dt;if(p.hurt>0)p.hurt-=dt;if(p.atk>0)p.atk-=dt;else if(p.moving)p.dir=DIR(mx,my);
  if(meta.challenge!=='noheal')p.hp=Math.min(s.maxHp,p.hp+s.regen*dt);
  p.inv-=dt;
- if(G.sstep>0){G.sstep-=dt;if(G.sstep<=0)calcStats()}
+ if(G.tb&&G.tb.length){let ch=0;for(const b of G.tb){b.t-=dt;if(b.t<=0)ch=1}if(ch){G.tb=G.tb.filter(b=>b.t>0);calcStats()}}
  spawnTick(dt);
  // 王叫小怪：每 12 秒召喚一波小怪，每 36 秒叫一隻小王（精英）
  {const boss=G.mobs.find(m=>m.boss&&!m.dead);
@@ -3521,15 +3666,19 @@ function update(dt){
  skillTick(dt);
  // 怪物
  for(const m of G.mobs){
+  if(m.slowT>0)m.slowT-=dt;else m.slowP=0;if(m.vulnT>0)m.vulnT-=dt;if(m.weakT>0)m.weakT-=dt;else m.weakP=0;if(m.markT>0)m.markT-=dt;if(m.blindT>0)m.blindT-=dt;
+  if(m.dotT>0){m.dotT-=dt;m.dotK=(m.dotK||0)-dt;if(m.dotK<=0){m.dotK=.5;const cs=G.curSrc;G.curSrc=m.dotSrc||'中毒';hurt(m,(m.dotD||0)*.5);G.curSrc=cs;if(m.dead)continue}}
   const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy)||1;
-  const mv=m.stun>0?0:m.def.spd*(meta.challenge==='fast'?1.35:1)*diffOf().speed*(1+curseVal('swift'))*60*dt;m.stun-=dt;
+  const mv=(m.slowT>0?1-(m.slowP||0):1)*(m.stun>0?0:m.def.spd*(meta.challenge==='fast'?1.35:1)*diffOf().speed*(1+curseVal('swift'))*60*dt);m.stun-=dt;
   // 有地圖時照找路的方向走（繞牆），沒有地圖就直直朝玩家走
   let sx=dx,sy=dy,sd=d;if(MAPW){steer(m,p.x,p.y);sx=m.tx-m.x;sy=m.ty-m.y;sd=Math.hypot(sx,sy)||1}
+  if(m.blindT>0){m.wa=(m.wa===undefined?Math.random()*7:m.wa)+(Math.random()-.5)*4*dt;sx=Math.cos(m.wa);sy=Math.sin(m.wa);sd=1} // 致盲：亂走、不攻擊
   m.at+=dt;m.dir=DIR(sx,sy);if(m.atk>0)m.atk-=dt;if(m.hurt>0)m.hurt-=dt;
   if(m.atk<=0&&m.hurt<=0&&d<m.def.r+18&&m.stun<=0){const A=ANIM[m.def.id];if(A){m.atkLen=Math.min(1.2,animDur(A,2,m.dir));m.atk=m.atkLen}}
   moveBy(m,sx/sd*mv+m.kb.x,sy/sd*mv+m.kb.y);m.kb.x*=.8;m.kb.y*=.8;m.hit-=dt;m.ox=m.x;m.oy=m.y;
-  if(d<m.def.r+14&&p.inv<=0&&Math.random()<s.flee){p.inv=.45;G.nums.push({x:p.x,y:p.y-20,v:'Miss',c:0,t:.6,me:1})}
-  else if(d<m.def.r+14&&p.inv<=0){const dmg=Math.max(1,m.def.dmg*LAPS[G.lap].dmg*G.map.mul.dmg*(G.dun?G.dun.diff.dmg:1)*diffOf().dmg*(1+(m.boss?curseVal('boss'):curseVal('fang')))*(1+G.t/300)-s.armor)*(1-s.dr);p.hp-=dmg;p.inv=.45;p.hurt=.3;G.nums.push({x:p.x,y:p.y-20,v:Math.round(dmg),c:0,t:.6,me:1})}
+  if(m.blindT>0){}
+  else if(d<m.def.r+14&&p.inv<=0&&Math.random()<s.flee){p.inv=.45;G.nums.push({x:p.x,y:p.y-20,v:'Miss',c:0,t:.6,me:1})}
+  else if(d<m.def.r+14&&p.inv<=0){const dmg=Math.max(1,m.def.dmg*LAPS[G.lap].dmg*G.map.mul.dmg*(G.dun?G.dun.diff.dmg:1)*diffOf().dmg*(1+(m.boss?curseVal('boss'):curseVal('fang')))*(1+G.t/300)*(m.weakT>0?1-(m.weakP||0):1)-s.armor)*(1-s.dr);p.hp-=dmg;p.inv=.45;p.hurt=.3;G.nums.push({x:p.x,y:p.y-20,v:Math.round(dmg),c:0,t:.6,me:1})}
  }
  // 簡單推開
  for(let i=0;i<G.mobs.length;i+=1){const a=G.mobs[i];for(let j=i+1;j<Math.min(G.mobs.length,i+12);j++){const b=G.mobs[j],dx=b.x-a.x,dy=b.y-a.y,rr=a.def.r+b.def.r,d2=dx*dx+dy*dy;if(d2<rr*rr&&d2>0){const d=Math.sqrt(d2),o=(rr-d)/2;a.x-=dx/d*o;a.y-=dy/d*o;b.x+=dx/d*o;b.y+=dy/d*o}}}
@@ -3537,27 +3686,32 @@ function update(dt){
  // 投射物
  for(const sh of G.shots){
   if(sh.home){const t=nearest(sh.x,sh.y,300);if(t){const a=Math.atan2(t.y-sh.y,t.x-sh.x),sp=Math.hypot(sh.vx,sh.vy);sh.vx+=(Math.cos(a)*sp-sh.vx)*.08;sh.vy+=(Math.sin(a)*sp-sh.vy)*.08}}
+  if(sh.ret){if(!sh.back&&sh.life<sh.L/2){sh.back=1;sh.hitSet.clear()}if(sh.back){const a=Math.atan2(p.y-sh.y,p.x-sh.x),sp=Math.hypot(sh.vx,sh.vy);sh.vx=Math.cos(a)*sp;sh.vy=Math.sin(a)*sp;sh.life=Math.max(sh.life,.05);if((p.x-sh.x)**2+(p.y-sh.y)**2<400)sh.life=0}}
   sh.x+=sh.vx*60*dt;sh.y+=sh.vy*60*dt;sh.life-=dt;
   const boom=()=>{for(const o of G.mobs)if((o.x-sh.x)**2+(o.y-sh.y)**2<(sh.boom+o.def.r)**2)hurt(o,sh.dmg,undefined,undefined,sh.src);if(sh.sid)skFx(SK[sh.sid],sh.x,sh.y+10,sh.boom,'boom');else G.fx.push({k:'ring',x:sh.x,y:sh.y,r:sh.boom,t:.2,c:'#ff9a3c'});sh.life=0};
   // 撞牆（.gat 的牆；懸崖、水可以飛過去）：會爆炸的就在牆上爆
-  if(!shootAt(sh.x,sh.y)){if(sh.boom)boom();sh.life=0;continue}
+  if(!shootAt(sh.x,sh.y)){if(sh.boom)boom();if(sh.ret&&!sh.back){sh.back=1;sh.hitSet.clear();continue}if(!sh.back)sh.life=0;continue}
   for(const m of G.mobs){if(m.dead)continue;if((m.x-sh.x)**2+(m.y-sh.y)**2>(m.def.r+sh.r)**2)continue;
    if(sh.boom){boom();break}
-   if(sh.hitSet.has(m))continue;sh.hitSet.add(m);hurt(m,sh.dmg,sh.vx*.3,sh.vy*.3,sh.src);if(sh.el)shotHitFx(sh,m);if(sh.stun&&!m.boss&&Math.random()<sh.stun)m.stun=Math.max(m.stun,1);sh.pierce--;if(sh.pierce<=0){sh.life=0;break}
+   if(sh.hitSet.has(m))continue;sh.hitSet.add(m);{let d=sh.dmg;if(sh.vsStun&&m.stun>0)d*=sh.vsStun;if(sh.bossX&&(m.boss||m.elite))d*=sh.bossX;hurt(m,d,sh.vx*.3*(sh.kbS||1),sh.vy*.3*(sh.kbS||1),sh.src)}if(sh.mfx)mobFx(m,sh.mfx.a,sh.mfx.lv,sh.mfx.d,sh.mfx.S);if(sh.el)shotHitFx(sh,m);if(sh.stun&&!m.boss&&Math.random()<sh.stun)m.stun=Math.max(m.stun,1);sh.pierce--;if(sh.pierce<=0){sh.life=0;break}
   }
  }
  G.shots=G.shots.filter(s=>s.life>0);
+ if(G.later&&G.later.length)for(let i=G.later.length-1;i>=0;i--){const l=G.later[i];l.t-=dt;if(l.t<=0){G.later.splice(i,1);try{l.f()}catch(e){console.warn(e)}}}
  for(let i=G.delayFx.length-1;i>=0;i--){const d=G.delayFx[i];d.t-=dt;if(d.t>0)continue;G.delayFx.splice(i,1);
-  if(!d.m.dead){hurt(d.m,d.dmg);if(d.stun&&!d.m.boss&&Math.random()<d.stun)d.m.stun=Math.max(d.m.stun,1);
+  if(!d.m.dead){if(d.fn){const cs=G.curSrc;G.curSrc=d.S.name;d.fn(d.m);G.curSrc=cs}else{hurt(d.m,d.dmg);if(d.stun&&!d.m.boss&&Math.random()<d.stun)d.m.stun=Math.max(d.m.stun,1)}
    skFx(d.S,d.m.x,d.m.y-d.m.def.r-46,0,'strike',d.m.def.r)}} // 錨點在怪頭頂上方，特效從上方落下
  for(const z of G.zones){
-  z.t-=dt;if(z.follow){z.x=p.x;z.y=p.y}
+  z.t-=dt;if(z.follow){z.x=p.x+(z.ox||0);z.y=p.y+(z.oy||0)}
+  if(z.orbit){orbitTick(z,dt);continue}
+  if(z.lure){lureTick(z,dt);continue}
+  if(z.trail){z.tick-=dt;if(z.tick<=0&&(z.lx===undefined||(p.x-z.lx)**2+(p.y-z.ly)**2>32*32)){z.tick=.22;z.lx=p.x;z.ly=p.y;G.zones.push({x:p.x,y:p.y+10,r:z.r,t:.9,L:.9,tick:0,tickL:.3,dmg:z.dmg,c:z.c,el:z.el,sid:z.sid,mfx:z.mfx})}continue}
   if(z.trap){ // 陷阱：有怪進範圍就爆炸
-   if(G.mobs.some(m=>!m.dead&&(m.x-z.x)**2+(m.y-z.y)**2<(z.r*.6+m.def.r)**2)){for(const m of G.mobs)if(!m.dead&&(m.x-z.x)**2+(m.y-z.y)**2<(z.r+m.def.r)**2){hurt(m,z.dmg);if(z.stun&&!m.boss&&Math.random()<z.stun)m.stun=Math.max(m.stun,1.5)}if(z.sid)skFx(SK[z.sid],z.x,z.y,z.r,'boom');else G.fx.push({k:'ring',x:z.x,y:z.y,r:z.r,t:.3,c:z.c});z.t=0}
+   if(G.mobs.some(m=>!m.dead&&(m.x-z.x)**2+(m.y-z.y)**2<(z.r*.6+m.def.r)**2)){for(const m of G.mobs)if(!m.dead&&(m.x-z.x)**2+(m.y-z.y)**2<(z.r+m.def.r)**2){hurt(m,z.dmg);if(z.stun&&!m.boss&&Math.random()<z.stun)m.stun=Math.max(m.stun,1.5);if(z.mfx)mobFx(m,z.mfx.a,z.mfx.lv,z.mfx.d,z.mfx.S)}if(z.sid)skFx(SK[z.sid],z.x,z.y,z.r,'boom');else G.fx.push({k:'ring',x:z.x,y:z.y,r:z.r,t:.3,c:z.c});z.t=0}
    continue}
   if(z.turret){z.tick-=dt;if(z.tick<=0){const m=nearest(z.x,z.y,420);z.tick=m?z.rate:.2;if(m){const a=Math.atan2(m.y-z.y,m.x-z.x);G.shots.push({x:z.x,y:z.y,vx:Math.cos(a)*8,vy:Math.sin(a)*8,dmg:z.dmg,life:1,r:6,c:z.c,pierce:1,hitSet:new Set(),el:z.el})}}continue}
   if(z.el)zoneAmb(z,dt);
-  z.tick-=dt;if(z.tick<=0){z.tick=.25;for(const m of G.mobs)if(z.wall?(()=>{const dx=Math.cos(z.ang),dy=Math.sin(z.ang),t=Math.max(-z.len/2,Math.min(z.len/2,(m.x-z.x)*dx+(m.y-z.y)*dy));return (m.x-(z.x+dx*t))**2+(m.y-(z.y+dy*t))**2<(34+m.def.r)**2})():(m.x-z.x)**2+(m.y-z.y)**2<(z.r+m.def.r)**2){hurt(m,z.dmg,undefined,undefined,z.src);if(z.stun&&!m.boss&&Math.random()<z.stun)m.stun=Math.max(m.stun,.6)}
+  z.tick-=dt;if(z.tick<=0){z.tick=z.tickL||.25;if(z.healIn&&(p.x-z.x)**2+(p.y-z.y)**2<z.r*z.r)p.hp=Math.min(s.maxHp,p.hp+s.maxHp*z.healIn);for(const m of G.mobs)if(z.wall?(()=>{const dx=Math.cos(z.ang),dy=Math.sin(z.ang),t=Math.max(-z.len/2,Math.min(z.len/2,(m.x-z.x)*dx+(m.y-z.y)*dy));return (m.x-(z.x+dx*t))**2+(m.y-(z.y+dy*t))**2<(34+m.def.r)**2})():(m.x-z.x)**2+(m.y-z.y)**2<(z.r+m.def.r)**2){hurt(m,z.dmg,undefined,undefined,z.src);if(z.stun&&!m.boss&&Math.random()<z.stun)m.stun=Math.max(m.stun,.6);if(z.mfx)mobFx(m,z.mfx.a,z.mfx.lv,z.mfx.d,z.mfx.S);if(z.kb&&!m.boss){const dx=m.x-z.x,dy=m.y-z.y,d=Math.hypot(dx,dy)||1;m.kb.x+=dx/d*z.kb;m.kb.y+=dy/d*z.kb}}
    if(z.heal)p.hp=Math.min(s.maxHp,p.hp+s.maxHp*z.heal)}
  }
  G.zones=G.zones.filter(z=>z.t>0);
@@ -3862,6 +4016,9 @@ function draw(){
  // 持續範圍（顏色跟技能）、陷阱（菱形）、召喚植物（綠色圓）
  for(const z of G.zones){if(!inView(z.x,z.y))continue;const c=z.c||'#fff3b0';
   if(z.trap){cx.fillStyle=c;cx.globalAlpha=.8;cx.beginPath();cx.moveTo(z.x,z.y-8);cx.lineTo(z.x+8,z.y);cx.lineTo(z.x,z.y+8);cx.lineTo(z.x-8,z.y);cx.closePath();cx.fill();cx.globalAlpha=.15;cx.beginPath();cx.arc(z.x,z.y,z.r,0,7);cx.fill()}
+  else if(z.orbit){for(const o of z.orbs){if(o.cd>0||o.x===undefined)continue;const gr=cx.createRadialGradient(o.x,o.y,1,o.x,o.y,11);gr.addColorStop(0,'#fff');gr.addColorStop(.5,c);gr.addColorStop(1,c+'00');cx.globalAlpha=.95;cx.fillStyle=gr;cx.beginPath();cx.arc(o.x,o.y,11,0,7);cx.fill()}cx.globalAlpha=1}
+  else if(z.trail){}
+  else if(z.lure){cx.globalAlpha=1;cx.fillStyle='#d8a838';cx.fillRect(z.x-12,z.y-22,24,26);cx.strokeStyle='#5a3a10';cx.lineWidth=2;cx.strokeRect(z.x-12,z.y-22,24,26);cx.globalAlpha=.25+.15*Math.sin(G.t*10);cx.strokeStyle='#ffd84a';cx.beginPath();cx.arc(z.x,z.y,z.r*1.8*(1-z.t/z.L*.5),0,7);cx.stroke();cx.globalAlpha=1}
   else if(z.turret){cx.globalAlpha=1;cx.fillStyle=c;cx.beginPath();cx.arc(z.x,z.y-6,10,0,7);cx.fill();cx.strokeStyle='#234a14';cx.lineWidth=2;cx.stroke();cx.fillStyle='#ff5a7a';cx.beginPath();cx.arc(z.x,z.y-10,4,0,7);cx.fill()}
   else if(z.wall){const dx=Math.cos(z.ang),dy=Math.sin(z.ang),n=Math.max(3,Math.round(z.len/36));
    for(let i=0;i<n;i++){const t=n===1?0:-z.len/2+z.len*i/(n-1),fx=z.x+dx*t,fy=z.y+dy*t,fl=1+Math.sin(G.t*14+i*1.7)*.18;
