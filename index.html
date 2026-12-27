@@ -1818,7 +1818,7 @@ function newRun(cls,mapId){
  calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
  running=true;paused=false;last=performance.now();
  ['start','over','menu','lvup','maps'].forEach(i=>$(i).classList.remove('on'));
- hubUi();
+ hubUi();fbStart();
 }
 // 主城普隆德拉：可以走動，找傳送員出發；沒有怪
 function newHub(cls){
@@ -2251,6 +2251,35 @@ function hubUi(){
  $('kc').style.display=hub?'none':'';$('xp').style.display=hub?'none':'';
  $('quit').textContent=hub?'換職業':'結束這局';
 }
+// 主城即時同步（Firebase Realtime Database REST + SSE，測試模式）
+const FB='https://ro-survivor-48136-default-rtdb.asia-southeast1.firebasedatabase.app';
+let fbOthers={},fbES=null,fbTimer=null;
+const fbId=()=>((meta.charName||ACCT||'guest')+'').replace(/[^\w\u4e00-\u9fff-]/g,'_');
+function fbStart(){
+ if(fbES)return;
+ try{fbES=new EventSource(FB+'/presence.json');
+  fbES.addEventListener('put',e=>{try{const d=JSON.parse(e.data);
+   if(d.path==='/')fbOthers=d.data||{};
+   else{const k=d.path.slice(1);if(d.data)fbOthers[k]=d.data;else delete fbOthers[k]}}catch(err){}});
+  fbES.onerror=()=>{}}catch(e){}
+ fbTimer=setInterval(()=>{
+  if(!G||!G.hub)return;
+  const body={name:meta.charName||'玩家',town:meta.town||'prontera',
+   x:Math.round(G.p.x),y:Math.round(G.p.y),job:G.ch.job,lv:G.ch.blv,t:Date.now()};
+  fetch(FB+'/presence/'+encodeURIComponent(fbId())+'.json',
+   {method:'PUT',body:JSON.stringify(body)}).catch(()=>{});
+ },2000);
+}
+function drawOthers(){
+ const now=Date.now();
+ for(const[id,o]of Object.entries(fbOthers)){
+  if(id===fbId()||!o||o.town!==(meta.town||'prontera')||now-o.t>8000)continue;
+  cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(o.x,o.y+14,14,5,0,0,7);cx.fill();
+  const A=ANIM['job_'+(JOB[o.job]?JOB[o.job].line:'thief')];
+  if(A)drawAnim(cx,A,0,0,performance.now()/1000,o.x,o.y+14,false);
+  else{cx.fillStyle='#4a90d9';cx.beginPath();cx.arc(o.x,o.y,15,0,7);cx.fill()}
+  cx.font='bold 13px sans-serif';cx.textAlign='center';cx.strokeStyle='#000a';cx.lineWidth=3;
+  cx.strokeText(o.name,o.x,o.y+34);cx.fillStyle='#fff';cx.fillText(o.name,o.x,o.y+34)}}
 function drawNpc(){
  (G.npcs||[]).slice(1).forEach((npc,idx)=>{
   cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(npc.x,npc.y+14,14,5,0,0,7);cx.fill();
@@ -3513,7 +3542,7 @@ function draw(){
  const objs=OB.up;let oi=0;
  for(const a of acts){
   while(oi<objs.length&&objs[oi].sy<=a.y)drawObj(objs[oi++],p);
-  if(a.m)drawMob(a.m,p);else if(a.k===1)drawNpc();else if(a.k===2)drawMerc();else if(a.k===4)drawPet();else drawPlayer(p);
+  if(a.m)drawMob(a.m,p);else if(a.k===1){drawNpc();if(G.hub)drawOthers()}else if(a.k===2)drawMerc();else if(a.k===4)drawPet();else drawPlayer(p);
  }
  while(oi<objs.length)drawObj(objs[oi++],p);
  // 血條、MVP 名字
