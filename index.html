@@ -3989,7 +3989,7 @@ function bgmTick(){if(!meta.sound||!G||roBgmOn())return;const ac=audio();if(!ac)
 function bgmStart(){if(!meta.sound)return;audio();roBgmCheck();if(!bgmTimer&&!roBgmOn())bgmTick()}
 // RO 原版音樂：使用者自己選 BGM 資料夾的 mp3，只存用到的曲目（blob 存 MAPDB 'bgm'），依地圖切換、循環播放。
 // 曲目編號照 RO 的 BGM 檔名（08 普隆德拉、12 普隆德拉原野、19 地下水道、20 斐揚洞穴、11 夢羅克、13 吉芬、14 斐揚、36 斐揚原野、16 迷宮、28 廢墟、17 寶藏獵人、15 艾爾貝塔、02 高速公路賭徒）
-const MAP_BGM={login:'01',prontera:'08',prt_fild08:'12',prt_sewb1:'19',pay_fild04:'36',anthell02:'06',pay_dun02:'20',moc_fild17:'11',gef_fild14:'13',moc_pryd04:'17',prt_maze03:'16',gl_church:'28',alb2trea:'02',iz_dun00:'15'};
+const MAP_BGM={login:'01',prontera:'08',payon:'14',alberta:'15',geffen:'13',morroc:'11',izlude:'08',prt_fild08:'12',prt_sewb1:'19',pay_fild04:'36',anthell02:'06',pay_dun02:'20',moc_fild17:'11',gef_fild14:'13',moc_pryd04:'17',prt_maze03:'16',gl_church:'28',alb2trea:'02',iz_dun00:'15'};
 const BGM_WANT=[...new Set(Object.values(MAP_BGM))];
 let roTracks={},roAudio=null,roCur='';
 const roBgmOn=()=>Object.keys(roTracks).length>0;
@@ -4097,7 +4097,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-cursor1'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-28-cursor2'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -4580,6 +4580,19 @@ async function loadGrfs(fileList,onlyMissing){
    if(hit){const b=await grfGet(hit[0],hit[1]);
     if(b){await MAPDB.put('sfxwav',b);window.__roClickWav=b;break}}}}
  catch(e){console.warn(e)}
+ // 原版游標（spr 第一幀或 bmp）
+ try{let url=null;
+  const hit=findFile(grfs,n=>n.includes('cursor')&&n.endsWith('.spr'));
+  if(hit){const b=await grfGet(hit[0],hit[1]);
+   if(b){const imgs=sprImages(b);if(imgs&&imgs[0])url=imgs[0].toDataURL()}}
+  if(!url){const hit2=findFile(grfs,n=>n.includes('cursor')&&n.endsWith('.bmp'));
+   if(hit2){const b=await grfGet(hit2[0],hit2[1]);
+    if(b)url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);
+     fr.readAsDataURL(new Blob([b],{type:'image/bmp'}))})}}
+  if(url){await MAPDB.put('cursor',url);
+   const st=document.createElement('style');
+   st.textContent='*{cursor:url('+url+') 0 0,auto!important}';document.head.appendChild(st)}}
+ catch(e){console.warn(e)}
  }catch(e){console.warn(e)}
  meta.loadedLook=lookSig;saveMeta();try{localStorage.removeItem(SPR_KEY)}catch(e){} renderClassList();msg('載入完成：'+(got.join('、')||'無')+(miss.length?'。找不到：'+miss.join('、'):'')+'。地圖：'+(mapGot.join('、')||'無')+(mapMiss.length?'（找不到 '+mapMiss.join('、')+'）':'')+'。技能特效 '+fxN+'／'+FX_NAMES.length+' 個，技能圖示 '+icN+' 個。');
 }
@@ -4592,7 +4605,8 @@ $('grfClear').onclick=async()=>{for(const k in SPRITES)delete SPRITES[k];for(con
  try{const r=await MAPDB.get('fx');if(r)await loadFx(r)}catch(e){console.warn(e)}
  try{const ic=await MAPDB.get('skicons');if(ic)SKICON_IMG=ic}catch(e){}
  try{const w=await MAPDB.get('sfxwav');if(w)window.__roClickWav=w}catch(e){}
- try{const c=await MAPDB.get('cursor');if(c)document.body.style.cursor=`url(${c}) 0 0,auto`}catch(e){}
+ try{const c=await MAPDB.get('cursor');if(c){const st=document.createElement('style');
+ st.textContent='*{cursor:url('+c+') 0 0,auto!important}';document.head.appendChild(st)}}catch(e){}
  try{const all=await IDB.all();for(const[k,rec]of Object.entries(all)){const A=buildAnim(rec);if(A){ANIM[k]=A;n++}}}catch(e){}
  if(n){$('grfMsg').textContent='已載入上次讀取的 '+n+' 組 RO 動畫。';renderClassList();return}
  try{const old=JSON.parse(localStorage.getItem(SPR_KEY)||'{}');const ks=Object.keys(old);for(const k of ks){const im=new Image();im.onload=()=>{SPRITES[k]=im};im.src=old[k]}if(ks.length)$('grfMsg').textContent='已載入上次讀取的 '+ks.length+' 張 RO 圖（靜態，重新選 GRF 可換成動畫）。'}catch(e){}
