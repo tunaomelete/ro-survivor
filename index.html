@@ -1024,20 +1024,17 @@ const HUB_NPCS=[
  {name:'卡普拉職員',dx:0,dy:-160,c:'#e05a8a',act:'kafra',hint:'傳送／出發探險'},
  {name:'卡片回收員',dx:-220,dy:-60,c:'#3fa9ff',act:'tab:card',hint:'回收重複卡'},
  {name:'裝備商人',dx:220,dy:-60,c:'#ffc93f',act:'shop',hint:'買賣裝備'},
- {name:'寵物飼育員',dx:-220,dy:120,c:'#3fe08a',act:'tab:pet',hint:'寵物'},
+ {name:'寵物飼育員',dx:-220,dy:120,c:'#3fe08a',act:'pet',hint:'寵物'},
  {name:'遠征副本管理員',dx:220,dy:120,c:'#ff5fd2',act:'maps',hint:'遠征副本'},
  {name:'傭兵團長',dx:-120,dy:220,c:'#b08aff',act:'merc',hint:'傭兵'},
  {name:'造型師',dx:120,dy:220,c:'#ff8a3a',act:'look',hint:'改外觀'},
  {name:'卡片合成師',dx:-340,dy:-160,c:'#ff9ecb',act:'fuse',hint:'合成卡片',spr:'4_f_04'},
- {name:'功績記錄者',dx:340,dy:-160,c:'#c9b18a',act:'ach',hint:'成就',spr:'4_m_04'},
- {name:'塔守衛',dx:-340,dy:40,c:'#5a6b8a',act:'maps',hint:'挑戰地圖',spr:'4_m_knight1'},
  {name:'競技場管理員',dx:340,dy:40,c:'#8a5a3a',act:'arena',hint:'競技場',spr:'4_m_02'},
  {name:'圖書館員',dx:-340,dy:240,c:'#7a8a5a',act:'wiki',hint:'攻略圖鑑',spr:'4_m_03'},
  {name:'排行榜',dx:340,dy:240,c:'#e05a5a',act:'rank',hint:'排行榜',spr:'4_m_01'},
  {name:'轉生師',dx:-120,dy:340,c:'#d8d8e8',act:'rebirth',hint:'轉生',spr:'4_m_priest'},
  {name:'幸運商人',dx:120,dy:340,c:'#3fe08a',act:'lucky',hint:'猜拳樂透',spr:'4_m_05'},
  {name:'郵差',dx:-460,dy:140,c:'#ff5a5a',act:'daily',hint:'每日任務',spr:'4_m_06'},
- {name:'遠征隊長',dx:460,dy:140,c:'#ffd23f',act:'maps',hint:'遠征副本',spr:'4_m_knight2'},
  {name:'節慶司儀',dx:-460,dy:-60,c:'#ff3b3b',act:'fest',hint:'節慶抽獎',spr:'4_m_santa'},
  {name:'礦石商人',dx:460,dy:-60,c:'#b08a5a',act:'ore',hint:'買礦石',spr:'4_m_07'},
  {name:'鐵匠恩克連',dx:0,dy:360,c:'#8a8a9a',act:'smith',hint:'精煉升星',spr:'4_m_blacksmith'},
@@ -1807,7 +1804,7 @@ function newHub(cls){
     const x=tx+Math.cos(a/16*6.283)*rad*CELL,y=ty+Math.sin(a/16*6.283)*rad*CELL;
     if(!walkAt(x,y))continue;
     const minD=Math.min(...placed.map(q=>Math.hypot(q.x-x,q.y-y)));
-    if(minD<110)continue;
+    if(minD<170)continue;
     const score=Math.hypot(x-tx,y-ty);
     if(score<bestScore){bestScore=score;best={x,y}}
    }
@@ -2520,6 +2517,21 @@ function renderFuseRows(){
   meta.zeny-=fee;meta.cards.push({id,g:+g+1});meta.seen[id]=1;
   saveMeta();sfx('god');renderFuse();hubUi();toast('合成成功：'+CARDS[id].name+'・'+GRADES[+g+1])});
 }
+function renderPetPanel(){
+ $('shopTitle').textContent='寵物飼育員';
+ $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・買蛋、孵化、餵食、帶出門都在這裡';
+ renderPets();
+ $('shopList').innerHTML=$('petBox').innerHTML;
+ // 把按鈕事件從 petBox 搬過來：重新綁定
+ const P=meta.pet,re=()=>{saveMeta();calcStats();renderPetPanel()};
+ const bind=(sel,fn)=>$('shopList').querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+ bind('[data-petbuy]',b=>{const id=b.dataset.petbuy;if(meta.zeny<PETS[id].price)return;meta.zeny-=PETS[id].price;P.eggs[id]++;toast('買了 '+PETS[id].egg);re()});
+ bind('[data-pethatch]',b=>{const id=b.dataset.pethatch;if(!P.eggs[id])return;P.eggs[id]--;P.owned[id]={lv:1,xp:0,intimacy:100,acc:null};P.active=id;spawnPet();sfx('card');toast(PETS[id].name+' 孵化了！');re()});
+ bind('[data-petout]',b=>{P.active=b.dataset.petout;spawnPet();toast(PETS[P.active].name+' 跟著你');re()});
+ bind('[data-petrest]',()=>{P.active=null;G.pet=null;re()});
+ bind('[data-petfeed]',b=>{const o=P.owned[b.dataset.petfeed];if(meta.zeny<300||o.intimacy>=1000)return;meta.zeny-=300;o.intimacy=Math.min(1000,o.intimacy+30);toast('親密度 '+o.intimacy);re()});
+ bind('[data-petacc]',b=>{const[id,aid]=b.dataset.petacc.split('|');if(meta.zeny<PET_ACC[aid].price)return;meta.zeny-=PET_ACC[aid].price;P.owned[id].acc=aid;toast(PETS[id].name+' 戴上 '+PET_ACC[aid].name);re()});
+}
 function renderSmith(){
  $('shopTitle').textContent='鐵匠恩克連・精煉升星';
  $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・濃縮礦石 '+(meta.mats['濃縮礦石']||0)+'・高濃縮礦石 '+(meta.mats['高濃縮礦石']||0)+'・遠征勳章 '+meta.medal;
@@ -2536,6 +2548,7 @@ function npcAct(){
  if(n.act==='kafra')openKafra();
  else if(n.act==='maps')openMaps();
  else if(n.act==='look'){paused=true;menuTab='look';renderMenu();$('menu').classList.add('on')}
+ else if(n.act==='pet'){paused=true;renderPetPanel();$('shop').classList.add('on')}
  else if(n.act==='smith'){paused=true;renderSmith();$('shop').classList.add('on')}
  else if(n.act==='merc'){paused=true;renderMercPanel();$('shop').classList.add('on')}
  else if(n.act==='arena'){paused=true;renderArena();$('shop').classList.add('on')}
@@ -3600,8 +3613,9 @@ function doStar(sl){
  if(meta.zeny<R.fee){toast('卡普拉點數不夠');return}
  meta.mats[R.mat]--;meta.zeny-=R.fee;
  if(Math.random()<R.rate){meta.star[sl]=to;toast(sl+' 升星成功：★'+to)}
- else if(st>0){meta.star[sl]=st-1;toast(sl+' 升星失敗，掉到 ★'+(st-1))}
- else toast(sl+' 升星失敗');
+ else{const lost=gearName(meta.gear[sl]);meta.gear[sl]=null;meta.star[sl]=0;meta.refine[sl]=0;
+  meta.equip[sl]=meta.equip[sl].map(()=>null);sfx('dead');
+  toast('💥 '+sl+' 升星失敗，'+lost+' 炸掉了！插的卡也沒了')}
  saveMeta();if($('shop').classList.contains('on'))renderSmith();else renderMenu();
 }
 // 打孔：每次加 1 孔，必定成功
