@@ -141,6 +141,10 @@ button{font:inherit;cursor:pointer}
   <span class="tag" id="tm">0:00</span>
   <span class="tag" id="kc">擊殺 0</span>
   <span class="tag" id="zn">點數 0</span>
+  <span class="tag" id="coord"></span>
+  <button id="spdBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">1x</button>
+  <button id="miniMinus" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">地圖－</button>
+  <button id="miniPlus" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">地圖＋</button>
   <button id="flyBtn" title="蒼蠅翅膀：隨機傳送到地圖上另一個位置（快捷鍵 F）" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">蒼蠅翅膀 ×0</button>
   <button id="bflyBtn" title="蝴蝶翅膀：結束這局、回到普隆德拉（快捷鍵 B）" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">蝴蝶翅膀 ×0</button>
   <button id="goBtn" style="display:none;pointer-events:auto;margin-left:auto;background:var(--gold);color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">出發探險</button>
@@ -1044,20 +1048,41 @@ function rollGear(lap,sl){
  let q=2;const R=Q_ROLL(lap);
  for(let i=0;i<2;i++){if(q<3){if(Math.random()<R.up)q++}else if(q===3){if(Math.random()<R.leg)q++}}
  const aff=[];for(const cat of AFF_LAYOUT[q])aff.push(rollAff(cat,aff.map(a=>a.k)));
- return{sl,q,lap,aff};
+ const out={sl,q,lap,aff};
+ if(Math.random()<.45){const pool=RO_GEAR.filter(x=>x.sl===sl);if(pool.length){const rg=pool[Math.floor(Math.random()*pool.length)];out.name=rg.name;out.fixed={...rg.fx};if(out.q<2)out.q=2}}
+ return out;
 }
 const baseGear=sl=>({sl,q:0,lap:0,aff:[]});
+const RO_GEAR=[
+ {sl:'武器',name:'海神之怒',fx:{dmg:.12,crit:.03}}, {sl:'武器',name:'村正',fx:{dmg:.15,crit:.05}},
+ {sl:'武器',name:'血腥之斧',fx:{dmg:.18}}, {sl:'武器',name:'奧術之杖',fx:{skDmg:.15}},
+ {sl:'武器',name:'獵人之弓',fx:{dmg:.1,area:.08}}, {sl:'武器',name:'十字拳刃',fx:{crit:.08,as:.05}},
+ {sl:'武器',name:'雷神之錘',fx:{dmg:.14,stun:.05}}, {sl:'武器',name:'聖十字之劍',fx:{dmg:.1,boss:.1}},
+ {sl:'盔甲',name:'龍鱗鎧甲',fx:{armor:4,dr:.04}}, {sl:'盔甲',name:'天使之袍',fx:{hpPct:.12,regen:1}},
+ {sl:'盔甲',name:'暗影斗篷甲',fx:{flee:.08}}, {sl:'盔甲',name:'女武神鎧甲',fx:{armor:3,hpPct:.08,dmg:.05}},
+ {sl:'盾牌',name:'鏡面盾',fx:{dr:.06}}, {sl:'盾牌',name:'女武神之盾',fx:{armor:3,dr:.05}},
+ {sl:'盾牌',name:'荊棘盾',fx:{armor:2,crit:.03}},
+ {sl:'披肩',name:'天使之翼',fx:{spd:.06,flee:.05}}, {sl:'披肩',name:'龍之披風',fx:{dmg:.06,dr:.03}},
+ {sl:'披肩',name:'影之披風',fx:{crit:.05,flee:.04}},
+ {sl:'鞋子',name:'飛毛腿之靴',fx:{spd:.1}}, {sl:'鞋子',name:'女武神之靴',fx:{spd:.06,hpPct:.06}},
+ {sl:'鞋子',name:'Sleipnir 神駒之靴',fx:{spd:.12,regen:1}},
+ {sl:'飾品',name:'力量戒指',fx:{dmg:.07}}, {sl:'飾品',name:'智慧戒指',fx:{skDmg:.08,cdr:.03}},
+ {sl:'飾品',name:'幸運手鐲',fx:{crit:.05,drop:.1}}, {sl:'飾品',name:'女武神戒指',fx:{dmg:.05,skDmg:.05,hpPct:.05}},
+ {sl:'頭部',name:'天使之冠',fx:{skDmg:.08,hpPct:.05}}, {sl:'頭部',name:'惡魔之角',fx:{dmg:.08,crit:.04}},
+ {sl:'頭部',name:'女武神之盔',fx:{armor:2,dmg:.05}}, {sl:'頭部',name:'幸運貓耳',fx:{crit:.04,zeny:.08}},
+];
+const gearPrice=g=>Math.round([200,600,1500,4000,10000][g.q]*(g.lap+1)*(g.name?2:1));
 // 讀檔時檢查裝備資料；壞掉就回傳 null
 function normGear(it,sl){
  if(!it||typeof it!=='object')return null;sl=sl||it.sl;if(!SLOTS.includes(sl))return null;
  const q=Math.max(0,Math.min(4,it.q|0)),lap=Math.max(0,Math.min(LAPS.length-1,it.lap|0)),lay=AFF_LAYOUT[q],aff=[];
  for(let i=0;i<lay.length;i++){const a=(it.aff||[])[i];let ok=a&&AFF[a.k]&&AFF[a.k].cat===lay[i]&&!(lay[i]==='attr'&&aff.some(b=>b.k===a.k));
   if(ok&&a.k==='skill')aff.push({k:'skill',v:Math.max(.1,Math.min(.2,+a.v||.1))});else aff.push(ok?{k:a.k}:rollAff(lay[i],aff.map(b=>b.k)))}
- return{sl,q,lap,aff};
+ const out={sl,q,lap,aff};if(it.name)out.name=String(it.name);if(it.fixed&&typeof it.fixed==='object')out.fixed=it.fixed;return out;
 }
-const gearFx=sl=>{const g=meta.gear[sl],fx={};if(g)for(const a of g.aff)for(const[k,v]of Object.entries(affFx(a,g.lap)))fx[k]=(fx[k]||0)+v;return fx};
-const gearLines=g=>g.aff.length?g.aff.map(a=>affText(a,g.lap)).join('、'):'沒有詞條';
-const gearName=g=>`<b style="color:${Q_COLOR[g.q]}">${QUALITY[g.q]}</b>`;
+const gearFx=sl=>{const g=meta.gear[sl],fx={};if(g){for(const a of g.aff)for(const[k,v]of Object.entries(affFx(a,g.lap)))fx[k]=(fx[k]||0)+v;if(g.fixed)for(const[k,v]of Object.entries(g.fixed))fx[k]=(fx[k]||0)+v}return fx};
+const gearLines=g=>[g.fixed?'固定：'+fmtFx(g.fixed):'',g.aff.length?g.aff.map(a=>affText(a,g.lap)).join('、'):''].filter(Boolean).join('｜')||'沒有詞條';
+const gearName=g=>`<b style="color:${Q_COLOR[g.q]}">${g.name?g.name+'・':''}${QUALITY[g.q]}</b>`;
 const slotFx=sl=>{const b=SLOT_BASE[sl];if(!b)return null;const m=refineMul(meta.refine[sl]||0)*starMul(meta.star[sl]||0)*QUALITY_MUL[(meta.gear[sl]||{}).q|0],fx={};for(const[k,v]of Object.entries(b))fx[k]=v*m;return fx};
 // 卡片：原值、部位、分級參考 RO倖存者（HANS）粉絲維基 hans-ro-fanwiki.github.io 公開整理的資料（2026-12 版）。
 // fx 是「一般」階的原值；tier：normal 一般卡、mini 小王卡、mvp 王卡。
@@ -1945,6 +1970,8 @@ function kill(m){
  G.gems.push({x:m.x,y:m.y,v:m.def.xp*xm});
  {const z=Math.round(m.def.xp*ZENY_PER_XP*xm*(G.st.zenyMul||1)*CHALLENGES[meta.challenge].zeny*(m.elite?5:1));meta.zeny+=z;G.zeny+=z}
  if(m.boss){const got=mvpMats(G.lap),txt=[],md=mvpMedal(G.lap);meta.medal+=md;G.medal+=md;txt.push('遠征勳章 ×'+md);for(const[k,n]of Object.entries(got))if(n>0){meta.mats[k]=(meta.mats[k]||0)+n;G.mats[k]=(G.mats[k]||0)+n;txt.push(k+' ×'+n)}{const it=rollGear(G.lap);if(meta.bag.length<BAG_MAX){meta.bag.push(it);G.gear.push(it);txt.push(QUALITY[it.q]+'・'+it.sl)}else txt.push('裝備背包滿了')}if(Math.random()<.25){const ids=Object.keys(PETS),id=ids[Math.random()*ids.length|0];meta.pet.eggs[id]++;txt.push(PETS[id].egg+'（在選單孵化）')}saveMeta();setTimeout(()=>toast('獲得 '+txt.join('、')),2300)}
+ if(!m.boss&&Math.random()<(m.elite?.3:.008)*(G.st.drop||1)){const it=rollGear(G.lap);
+  if(meta.bag.length<BAG_MAX){meta.bag.push(it);saveMeta();toast('掉落裝備：'+(it.name||QUALITY[it.q]+'・'+it.sl)+'（選單可換上或賣出）')}else toast('掉落裝備但背包滿了')}
  const chance=m.boss||m.elite?1:.012*(G.st.drop||1); // LUK 提高掉卡率
  if(Math.random()<chance){const g=G.lap;const c={id:m.def.card,g};meta.cards.push(c);G.drops.push(c);meta.seen[c.id]=1;dailyProg('card');saveMeta();sfx('card');toast('獲得 '+CARDS[c.id].name+(g?'・'+GRADES[g]:''))}
 }
@@ -2612,7 +2639,7 @@ function miniImg(w){
  g.putImageData(id,0,0);return w.miniCv=c;
 }
 function drawMini(){
- const w=MAPW,S=Math.round(Math.min(180,W*.24)),k=S/Math.max(w.w,w.h),mw=w.w*k,mh=w.h*k,x0=W-mw-12,y0=62,sc=k/CELL;
+ const w=MAPW,S=Math.round(Math.min(180,W*.24)*(meta.miniZoom||1)),k=S/Math.max(w.w,w.h),mw=w.w*k,mh=w.h*k,x0=W-mw-12,y0=62,sc=k/CELL;
  cx.save();cx.globalAlpha=.85;cx.fillStyle='#000';cx.fillRect(x0-3,y0-3,mw+6,mh+6);cx.imageSmoothingEnabled=true;cx.drawImage(miniImg(w),x0,y0,mw,mh);cx.globalAlpha=1;
  const dot=(x,y,r,c)=>{cx.fillStyle=c;cx.beginPath();cx.arc(x0+x*sc,y0+y*sc,r,0,7);cx.fill();cx.strokeStyle='#000';cx.lineWidth=1;cx.stroke()};
  for(const m of G.mobs)if(m.boss)dot(m.x,m.y,4,'#ff3b3b');
@@ -2623,6 +2650,8 @@ function drawMini(){
  cx.restore();
 }
 function hud(){
+ {const c=$('coord');if(c&&G)c.textContent=(G.hub?'普隆德拉':G.map.name)+' ('+Math.round(G.p.x/CELL)+', '+Math.round(G.p.y/CELL)+')';
+  const sb=$('spdBtn');if(sb)sb.textContent=(meta.speed||1)+'x'}
  const s=G.st;
  const ch=G.ch,jt=ch?`${G.cls.name} B${ch.blv}/J${ch.jlv}`:G.cls.name;
  $('lv').textContent=G.hub?jt:G.map.name+'・'+LAPS[G.lap].name+'・Lv '+G.lv+'・'+jt;
@@ -2637,7 +2666,7 @@ function loop(now){
  requestAnimationFrame(loop);
  if(!G)return;
  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now; // rAF 的時間可能比 performance.now() 早一點，避免負的 dt
- if(running&&!paused)update(dt);
+ if(running&&!paused){const sp=meta.speed||1;for(let i=0;i<sp;i++)update(dt)}
  if(meta.sound)roBgmCheck();
  draw();hud();
 }
@@ -2809,9 +2838,10 @@ function doReforge(sl,i){
 function renderBag(){
  const ore=meta.mats[REFORGE_ORE]||0;
  let h=`<div class="row" style="margin:0 0 6px;align-items:center"><span class="note">${REFORGE_ORE} ${ore} 個｜背包 ${meta.bag.length}/${BAG_MAX}</span><button class="btn alt" data-buyore="1" ${meta.medal>=REFORGE_ORE_MEDAL?'':'disabled'}>兌換${REFORGE_ORE}（遠征勳章 ${REFORGE_ORE_MEDAL}）</button></div>`;
- h+=meta.bag.length?meta.bag.map((g,i)=>({g,i})).reverse().map(({g,i})=>{const cur=meta.gear[g.sl];return `<div class="card"><span><span class="nm">${g.sl}・${gearName(g)}${g.lap?'（'+LAPS[g.lap].name+'）':''}</span><br><span class="ef">${gearLines(g)}</span><br><span class="ef">身上：${QUALITY[cur.q]}｜${gearLines(cur)}</span></span><span class="row" style="margin:0"><button class="btn alt" data-wear="${i}">換上</button><button class="btn alt" data-toss="${i}">丟掉</button></span></div>`}).join(''):'<p class="note">還沒有裝備。打倒 MVP 會掉一件隨機部位的裝備（稀有以上），週目越高越容易出傳說。換裝只換品質和詞條，精煉、升星、孔和卡片都留在欄位上。</p>';
+ h+=meta.bag.length?meta.bag.map((g,i)=>({g,i})).reverse().map(({g,i})=>{const cur=meta.gear[g.sl];return `<div class="card"><span><span class="nm">${g.sl}・${gearName(g)}${g.lap?'（'+LAPS[g.lap].name+'）':''}</span><br><span class="ef">${gearLines(g)}</span><br><span class="ef">身上：${QUALITY[cur.q]}｜${gearLines(cur)}</span></span><span class="row" style="margin:0"><button class="btn alt" data-wear="${i}">換上</button><button class="btn alt" data-sell="${i}">賣出 ${gearPrice(g).toLocaleString()} 點</button><button class="btn alt" data-toss="${i}">丟掉</button></span></div>`}).join(''):'<p class="note">還沒有裝備。打倒 MVP 會掉一件隨機部位的裝備（稀有以上），週目越高越容易出傳說。換裝只換品質和詞條，精煉、升星、孔和卡片都留在欄位上。</p>';
  $('bagList').innerHTML=h;
  $('bagList').querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.wear,1)[0];if(!it)return;const old=meta.gear[it.sl];meta.gear[it.sl]=it;if(old&&old.q>0)meta.bag.push(old);toast(it.sl+' 換上 '+QUALITY[it.q]);saveMeta();renderMenu()});
+ $('bagList').querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.sell,1)[0];if(!it)return;const pr=gearPrice(it);meta.zeny+=pr;toast('賣出 '+(it.name||QUALITY[it.q]+'・'+it.sl)+'，+'+pr.toLocaleString()+' 點');sfx('card');saveMeta();renderMenu()});
  $('bagList').querySelectorAll('[data-toss]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.toss,1)[0];if(it)toast('丟掉 '+QUALITY[it.q]+'・'+it.sl);saveMeta();renderMenu()});
  $('bagList').querySelectorAll('[data-buyore]').forEach(b=>b.onclick=()=>{if(meta.medal<REFORGE_ORE_MEDAL){toast('遠征勳章不夠');return}meta.medal-=REFORGE_ORE_MEDAL;meta.mats[REFORGE_ORE]=(meta.mats[REFORGE_ORE]||0)+1;toast('兌換 '+REFORGE_ORE+' ×1');saveMeta();renderMenu()});
 }
@@ -3037,6 +3067,9 @@ function pvpChannel(){
   else if(m.k==='win')pvpEnd(true)};
  dc.onclose=()=>{if(G&&G.pvp)toast('對手斷線了')};
 }
+$('spdBtn').onclick=()=>{meta.speed=meta.speed===2?1:2;saveMeta();toast('遊戲速度 '+meta.speed+'x')};
+$('miniPlus').onclick=()=>{meta.miniZoom=Math.min(3,(meta.miniZoom||1)+.5);meta.mini=true;saveMeta()};
+$('miniMinus').onclick=()=>{meta.miniZoom=Math.max(.5,(meta.miniZoom||1)-.5);saveMeta()};
 $('pvpBtn').onclick=()=>$('pvp').classList.add('on');
 $('pvpClose').onclick=()=>$('pvp').classList.remove('on');
 $('pvpHost').onclick=async()=>{pvpSetup();dc=pc.createDataChannel('pvp');pvpChannel();
