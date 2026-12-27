@@ -3738,7 +3738,7 @@ function gameOver(win){
 // ---------- 裝備・卡片選單 ----------
 function toggleMenu(){
  if(!G||!running)return;
- if($('lvup').classList.contains('on')||$('maps').classList.contains('on')||$('char').classList.contains('on'))return;
+ if($('maps').classList.contains('on'))return;
  if($('menu').classList.contains('on')){closeMenu();return}
  paused=true;renderMenu();$('menu').classList.add('on');
 }
@@ -3943,7 +3943,7 @@ let chTab='stat';
 const statTotal=blv=>{let n=48;for(let L=2;L<=blv;L++)n+=statGain(L);return n}; // 到這個 Base 等級總共拿到的素質點
 function openChar(tab){
  if(!G||!running||!G.ch)return;
- if(['lvup','maps','menu','over'].some(i=>$(i).classList.contains('on')))return;
+ if(['maps','over'].some(i=>$(i).classList.contains('on')))return;
  if(tab)chTab=tab;paused=true;renderChar();$('char').classList.add('on');
 }
 function closeChar(){$('char').classList.remove('on');calcStats();paused=false;last=performance.now()}
