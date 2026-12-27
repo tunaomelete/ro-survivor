@@ -1344,21 +1344,67 @@ const REFORGE_FEE=11600,REFORGE_ORE='洗鍊礦石',REFORGE_ORE_MEDAL=400,BAG_MAX
 const affFx=(a,lap)=>{if(a.k==='skill')return{skDmg:a.v};const n=lap+2,fx={};for(const[k,v]of Object.entries(AFF[a.k].fx))fx[k]=v*n;return fx};
 const affText=(a,lap)=>a.k==='skill'?'技能傷害 +'+Math.round(a.v*100)+'%':AFF[a.k].cat==='attr'?AFF[a.k].name+' +'+(lap+2):(s=>s.startsWith(AFF[a.k].name)?s:AFF[a.k].name+'：'+s)(fmtFx(affFx(a,lap)));
 function rollAff(cat,taken){if(cat==='skill')return{k:'skill',v:(10+Math.floor(Math.random()*11))/100};const pool=AFF_POOL(cat).filter(k=>!taken.includes(k));return{k:pool[Math.floor(Math.random()*pool.length)]}}
+// 武器類型：每條職業線只能裝自己的類型（參考 RO 原版各職業可用武器，簡化成一線一組）
+const WT={
+ sword:{n:'單手劍',lines:['swordsman'],nouns:['長劍','騎士劍','軍刀']},
+ twohand:{n:'雙手劍',lines:['swordsman'],nouns:['大劍','巨劍']},
+ spear:{n:'長矛',lines:['swordsman'],nouns:['長矛','長槍','戟']},
+ dagger:{n:'短劍',lines:['thief','ninja'],nouns:['短劍','匕首']},
+ katar:{n:'拳刃',lines:['thief'],nouns:['拳刃','雙刃']},
+ staff:{n:'法杖',lines:['mage'],nouns:['法杖','魔杖','權杖']},
+ bow:{n:'弓',lines:['archer'],nouns:['長弓','獵弓','十字弓']},
+ instrument:{n:'樂器',lines:['archer'],nouns:['豎琴','吉他']},
+ mace:{n:'鈍器',lines:['acolyte'],nouns:['錘矛','戰錘','晨星']},
+ knuckle:{n:'拳套',lines:['acolyte'],nouns:['拳套','爪套']},
+ axe:{n:'斧',lines:['merchant'],nouns:['戰斧','巨斧','雙刃斧']},
+ kick:{n:'腿甲',lines:['taekwon'],nouns:['腿甲','護脛']},
+ huuma:{n:'風魔手裏劍',lines:['ninja'],nouns:['手裏劍','風魔']},
+ gun:{n:'槍械',lines:['gunslinger'],nouns:['左輪','步槍','散彈槍']},
+};
+const LINE_NAME=l=>(CLASSDEF[l]||{}).name||l;
+const curLine=()=>G&&G.cls?G.cls.line:(CLASSES[charSel]||CLASSES[0]).id;
+const wtOk=(g,line)=>!g||g.sl!=='武器'||!g.wt||!WT[g.wt]||WT[g.wt].lines.includes(line||curLine());
+const wtTag=g=>g&&g.sl==='武器'&&WT[g.wt]?`<span class="note" style="font-weight:normal">［${WT[g.wt].n}｜${WT[g.wt].lines.map(LINE_NAME).join('、')}系］</span>`:'';
+// 舊存檔的武器沒有類型：名裝看名字，隨機裝照舊名稱的字尾猜
+const OLD_WNOUN={'長劍':'sword','戰斧':'axe','法杖':'staff','長弓':'bow','拳刃':'katar','戰錘':'mace'};
+function inferWt(g){
+ if(g.name){const r=RO_GEAR.find(x=>x.name===g.name);if(r&&r.wt)return r.wt}
+ const nm=gearDisplayName({...g,wt:null});for(const[k,v]of Object.entries(OLD_WNOUN))if(nm.endsWith(k))return v;
+ return Object.keys(WT)[Math.floor(Math.random()*Object.keys(WT).length)];
+}
+function pickWt(){
+ const all=Object.keys(WT),mine=all.filter(k=>WT[k].lines.includes(curLine()));
+ return mine.length&&Math.random()<.7?mine[Math.floor(Math.random()*mine.length)]:all[Math.floor(Math.random()*all.length)];
+}
+// 每個角色各自記住身上那把武器；換角色時把武器收進 meta.wpnBy、換上這個角色自己的
+function syncWeapon(line){
+ if(!meta.gear||meta.wpnLine===line)return;
+ meta.wpnBy=meta.wpnBy||{};const cur=meta.gear['武器'];
+ if(meta.wpnLine)meta.wpnBy[meta.wpnLine]=cur;
+ else if(cur&&cur.q>0&&!wtOk(cur,line)){const own=WT[cur.wt].lines[0];if(!meta.wpnBy[own])meta.wpnBy[own]=cur;else if(meta.bag.length<BAG_MAX)meta.bag.push(cur)}
+ else if(cur&&cur.q>0){meta.wpnLine=line;return}
+ meta.gear['武器']=meta.wpnBy[line]||baseGear('武器');delete meta.wpnBy[line];meta.wpnLine=line;
+}
 function rollGear(lap,sl,forceQ){
  sl=sl||SLOTS[Math.floor(Math.random()*SLOTS.length)];
  let q=forceQ!=null?forceQ:2;const R=Q_ROLL(lap);
  if(forceQ==null)for(let i=0;i<2;i++){if(q<3){if(Math.random()<R.up)q++}else if(q===3){if(Math.random()<R.leg)q++}}
  const aff=[];for(const cat of AFF_LAYOUT[q])aff.push(rollAff(cat,aff.map(a=>a.k)));
  const out={sl,q,lap,aff};
- if(Math.random()<.45){const pool=RO_GEAR.filter(x=>x.sl===sl);if(pool.length){const rg=pool[Math.floor(Math.random()*pool.length)];out.name=rg.name;out.fixed={...rg.fx};if(out.q<2)out.q=2}}
+ if(sl==='武器')out.wt=pickWt();
+ if(Math.random()<.45){const pool=RO_GEAR.filter(x=>x.sl===sl&&(sl!=='武器'||x.wt===out.wt));if(pool.length){const rg=pool[Math.floor(Math.random()*pool.length)];out.name=rg.name;out.fixed={...rg.fx};if(out.q<2)out.q=2}}
  return out;
 }
 const baseGear=sl=>({sl,q:0,lap:0,aff:[]});
 const RO_GEAR=[
- {sl:'武器',name:'海神之怒',fx:{dmg:.12,crit:.03}}, {sl:'武器',name:'村正',fx:{dmg:.15,crit:.05}},
- {sl:'武器',name:'血腥之斧',fx:{dmg:.18}}, {sl:'武器',name:'奧術之杖',fx:{skDmg:.15}},
- {sl:'武器',name:'獵人之弓',fx:{dmg:.1,area:.08}}, {sl:'武器',name:'十字拳刃',fx:{crit:.08,as:.05}},
- {sl:'武器',name:'雷神之錘',fx:{dmg:.14,stun:.05}}, {sl:'武器',name:'聖十字之劍',fx:{dmg:.1,boss:.1}},
+ {sl:'武器',wt:'spear',name:'海神之怒',fx:{dmg:.12,crit:.03}}, {sl:'武器',wt:'twohand',name:'村正',fx:{dmg:.15,crit:.05}},
+ {sl:'武器',wt:'axe',name:'血腥之斧',fx:{dmg:.18}}, {sl:'武器',wt:'staff',name:'奧術之杖',fx:{skDmg:.15}},
+ {sl:'武器',wt:'bow',name:'獵人之弓',fx:{dmg:.1,area:.08}}, {sl:'武器',wt:'katar',name:'十字拳刃',fx:{crit:.08,as:.05}},
+ {sl:'武器',wt:'mace',name:'雷神之錘',fx:{dmg:.14,stun:.05}}, {sl:'武器',wt:'sword',name:'聖十字之劍',fx:{dmg:.1,boss:.1}},
+ {sl:'武器',wt:'dagger',name:'冰霜短劍',fx:{crit:.06,dmg:.08}}, {sl:'武器',wt:'knuckle',name:'狂戰拳套',fx:{as:.08,dmg:.06}},
+ {sl:'武器',wt:'instrument',name:'魔法吉他',fx:{skDmg:.08,area:.06}}, {sl:'武器',wt:'kick',name:'風火腿甲',fx:{spd:.05,as:.06}},
+ {sl:'武器',wt:'huuma',name:'風魔大手裏劍',fx:{area:.1,dmg:.06}}, {sl:'武器',wt:'gun',name:'黑曜左輪',fx:{crit:.06,as:.06}},
+ {sl:'武器',wt:'staff',name:'賢者之杖',fx:{skDmg:.1,cdr:.04}}, {sl:'武器',wt:'bow',name:'精靈長弓',fx:{as:.06,crit:.04}},
  {sl:'鎧甲',name:'龍鱗鎧甲',fx:{armor:4,dr:.04}}, {sl:'鎧甲',name:'天使之袍',fx:{hpPct:.12,regen:1}},
  {sl:'鎧甲',name:'暗影斗篷甲',fx:{flee:.08}}, {sl:'鎧甲',name:'女武神鎧甲',fx:{armor:3,hpPct:.08,dmg:.05}},
  {sl:'盾牌',name:'鏡面盾',fx:{dr:.06}}, {sl:'盾牌',name:'女武神之盾',fx:{armor:3,dr:.05}},
@@ -1379,9 +1425,11 @@ function normGear(it,sl){
  const q=Math.max(0,Math.min(4,it.q|0)),lap=Math.max(0,Math.min(LAPS.length-1,it.lap|0)),lay=AFF_LAYOUT[q],aff=[];
  for(let i=0;i<lay.length;i++){const a=(it.aff||[])[i];let ok=a&&AFF[a.k]&&AFF[a.k].cat===lay[i]&&!(lay[i]==='attr'&&aff.some(b=>b.k===a.k));
   if(ok&&a.k==='skill')aff.push({k:'skill',v:Math.max(.1,Math.min(.2,+a.v||.1))});else aff.push(ok?{k:a.k}:rollAff(lay[i],aff.map(b=>b.k)))}
- const out={sl,q,lap,aff};if(it.name)out.name=String(it.name);if(it.fixed&&typeof it.fixed==='object')out.fixed=it.fixed;return out;
+ const out={sl,q,lap,aff};if(it.name)out.name=String(it.name);if(it.fixed&&typeof it.fixed==='object')out.fixed=it.fixed;
+ if(sl==='武器'&&(q>0||out.name))out.wt=WT[it.wt]?it.wt:inferWt(out);
+ return out;
 }
-const gearFx=sl=>{const g=meta.gear[sl],fx={};if(g){for(const a of g.aff)for(const[k,v]of Object.entries(affFx(a,g.lap)))fx[k]=(fx[k]||0)+v;if(g.fixed)for(const[k,v]of Object.entries(g.fixed))fx[k]=(fx[k]||0)+v}return fx};
+const gearFx=sl=>{const g=meta.gear[sl],fx={};if(g&&wtOk(g)){for(const a of g.aff)for(const[k,v]of Object.entries(affFx(a,g.lap)))fx[k]=(fx[k]||0)+v;if(g.fixed)for(const[k,v]of Object.entries(g.fixed))fx[k]=(fx[k]||0)+v}return fx};
 const gearLines=g=>[g.fixed?'固定：'+fmtFx(g.fixed):'',g.aff.length?g.aff.map(a=>affText(a,g.lap)).join('、'):''].filter(Boolean).join('｜')||'沒有詞條';
 const GEAR_NOUN={'武器':['長劍','戰斧','法杖','長弓','拳刃','戰錘'],'頭部':['頭盔','冠冕','髮箍'],'鎧甲':['鎧甲','戰袍','鎖甲'],
  '披肩':['披風','斗篷','羽翼'],'盾牌':['盾牌','圓盾','塔盾'],'鞋子':['戰靴','長靴','輕靴'],'飾品':['戒指','項鍊','手鐲']};
@@ -1389,10 +1437,10 @@ const GEAR_ADJ=['烈焰','寒冰','雷霆','疾風','大地','聖光','暗影','
 function gearDisplayName(g){
  if(g.name)return g.name;
  const seed=(g.sl.charCodeAt(0)*7+g.q*13+(g.lap||0)*29+(g.aff&&g.aff[0]?g.aff[0].k.length:0))%997;
- const adj=GEAR_ADJ[seed%GEAR_ADJ.length],nouns=GEAR_NOUN[g.sl]||[g.sl];
+ const adj=GEAR_ADJ[seed%GEAR_ADJ.length],nouns=(g.sl==='武器'&&WT[g.wt]?WT[g.wt].nouns:null)||GEAR_NOUN[g.sl]||[g.sl];
  return adj+nouns[seed%nouns.length];
 }
-const gearName=g=>`<b style="color:${Q_COLOR[g.q]}">${gearDisplayName(g)}・${QUALITY[g.q]}</b>`;
+const gearName=g=>`<b style="color:${Q_COLOR[g.q]}">${gearDisplayName(g)}・${QUALITY[g.q]}</b>${wtTag(g)}`;
 const slotFx=sl=>{const b=SLOT_BASE[sl];if(!b)return null;const m=refineMul(meta.refine[sl]||0)*starMul(meta.star[sl]||0)*QUALITY_MUL[(meta.gear[sl]||{}).q|0],fx={};for(const[k,v]of Object.entries(b))fx[k]=v*m;return fx};
 // 卡片：原值、部位、分級參考 RO倖存者（HANS）粉絲維基 hans-ro-fanwiki.github.io 公開整理的資料（2026-12 版）。
 // fx 是「一般」階的原值；tier：normal 一般卡、mini 小王卡、mvp 王卡。
@@ -1701,10 +1749,10 @@ const FUSE_NEED={normal:6,mini:5,mvp:3};          // 同卡同等級幾張合成
 const TIER_NAME={normal:'一般卡',mini:'小王卡',mvp:'王卡'};
 const maxGrade=id=>5+PLUS_MUL[CARDS[id].tier].length; // 一般卡、小王卡到 改⁵+3，王卡到 改⁵+5
 const gradeMul=(id,g)=>g<=5?GRADE_MUL[g]:PLUS_MUL[CARDS[id].tier][g-6];
-const FXNAME={hp:['最大 HP',0],hpPct:['最大 HP',1],spd:['移速',1],dmg:['傷害',1],as:['攻速',1],crit:['暴擊率',1],critDmg:['暴擊傷害',1],regen:['HP 回復/秒',0],dr:['傷害減免',1],area:['範圍',1],flee:['閃避',1],armor:['護甲',0],stun:['暈眩機率',1],skDmg:['技能傷害',1],boss:['對頭目傷害',1],zeny:['點數獲得',1],magnet:['拾取範圍',1],
+const FXNAME={drop:['掉寶率',1],hp:['最大 HP',0],hpPct:['最大 HP',1],spd:['移速',1],dmg:['傷害',1],as:['攻速',1],crit:['暴擊率',1],critDmg:['暴擊傷害',1],regen:['HP 回復/秒',0],dr:['傷害減免',1],area:['範圍',1],flee:['閃避',1],armor:['護甲',0],stun:['暈眩機率',1],skDmg:['技能傷害',1],boss:['對頭目傷害',1],zeny:['點數獲得',1],magnet:['拾取範圍',1],
  str:['STR',0],agi:['AGI',0],vit:['VIT',0],int:['INT',0],dex:['DEX',0],luk:['LUK',0],cdr:['技能冷卻加快',1],proj:['投射物',0],pierce:['穿透',0]};
 const num=v=>String(+v.toFixed(1));
-const fmtFx=fx=>Object.entries(fx).map(([k,v])=>FXNAME[k][0]+' +'+(FXNAME[k][1]?num(v*100)+'%':num(v))).join('、');
+const fmtFx=fx=>Object.entries(fx).map(([k,v])=>{const f=FXNAME[k]||[k,0];return f[0]+' +'+(f[1]?num(v*100)+'%':num(v))}).join('、');
 const cardFxAt=(id,g)=>{const m=gradeMul(id,g),fx={};for(const[k,v]of Object.entries(CARDS[id].fx))fx[k]=v*m;return fx};
 
 // ---------- 存檔（卡片收藏、裝備孔） ----------
@@ -1722,6 +1770,8 @@ function fixMeta(){
  meta.medal=Math.max(0,meta.medal|0);
  // 身上的裝備（品質＋詞條）和裝備背包；沒有就是普通裝
  {const g=meta.gear||{};meta.gear={};for(const s of SLOTS)meta.gear[s]=normGear(g[s],s)||baseGear(s)}
+ {const w=meta.wpnBy&&typeof meta.wpnBy==='object'?meta.wpnBy:{};meta.wpnBy={};for(const[l,x]of Object.entries(w)){const n=normGear(x,'武器');if(n&&CLASSDEF[l])meta.wpnBy[l]=n}
+  if(meta.wpnLine&&!CLASSDEF[meta.wpnLine])delete meta.wpnLine}
  meta.bag=(Array.isArray(meta.bag)?meta.bag:[]).map(x=>normGear(x)).filter(Boolean).slice(0,BAG_MAX);
  for(const s of Object.keys(old))for(const c of old[s]||[]){const f=fix(c);if(!f)continue;const sl=meta.equip[CARDS[f.id].slot],i=sl.indexOf(null);if(s===CARDS[f.id].slot&&i>=0)sl[i]=f;else meta.cards.push(f)}
  if(meta.seen&&meta.seen.queen){meta.seen.maya=1;delete meta.seen.queen}
@@ -2085,6 +2135,7 @@ const pGrp=()=>ANIM['player_'+G.cls.id]?G.cls.grp:JOB[G.cls.line].grp;
 // 一局（或主城）的共用狀態
 function makeG(cls,map,lap,hub){
  cls=jobCls(cls);
+ try{syncWeapon(cls.line)}catch(e){console.warn(e)}
  return {cls,ch:meta.chars[cls.line],map,lap,hub:!!hub,t:0,kills:0,lv:1,xp:0,need:5,
   p:{x:0,y:0,hp:cls.hp,face:0,inv:0,dir:0,at:0,atk:0,atkLen:0,moving:false,hurt:0},
   up:{hp:0,spd:0,dmg:0,as:0,area:0,crit:0,regen:0,armor:0,proj:0,pierce:0,steal:0,magnet:0,skill:0},
@@ -2606,7 +2657,7 @@ const WIKI=[
  ['難度與掉落','出發清單有修煉場滑桿：敵人數量／傷害／HP／速度／事件數量 50%～300%，刷關等級 Lv1～20。難度越高，點數與掉寶倍率越高；打不贏就先拉低。'],
  ['周目','通關一張地圖解鎖下一周目，怪更強、掉改卡（改、改²…改⁵），卡片效果倍增。共六周目。'],
  ['章節','第一章普隆德拉周邊、第二章斐揚吉芬海底、第三章迷宮沙漠金字塔教堂。裝備分數夠才能進後面的圖。'],
- ['裝備強化','怪物會掉裝備（含原版名裝備，帶固定屬性），用不到的在背包賣出換點數。精煉、升星、打孔、洗鍊都在裝備選單，礦石找礦石商人兌換。'],
+ ['裝備強化','怪物會掉裝備（含原版名裝備，帶固定屬性），用不到的在背包賣出換點數。武器分類型（劍、短劍、杖、弓、鈍器、斧、槍械…），每個職業只能裝自己系的武器，每個角色各自記住身上那把。精煉、升星、打孔、洗鍊都在裝備選單，礦石找礦石商人兌換。'],
  ['轉生','Base Lv 70 找轉生師轉生，Base 回到 1，素質點 +25，可以多次轉生。'],
  ['交易與市場','點數是全帳號共用。賣裝備、回收重複卡（卡片回收員，100 點抽一張）、每日任務都是點數來源。'],
  ['轉蛋機','主城轉蛋機 1000 點抽一次：卡片、裝備或蝴蝶翅膀。'],
@@ -4143,7 +4194,7 @@ function renderBag(){
  if(meta.bag.length)h+=`<div class="row" style="margin:0 0 6px;flex-wrap:wrap">`+[[null,'全部',meta.bag.length],...SLOTS.map(sl=>[sl,sl,meta.bag.filter(g=>g.sl===sl).length]).filter(x=>x[2])]
   .map(([sl,nm,n])=>`<button class="btn${bagSlot===sl?'':' alt'}" style="padding:4px 10px;min-height:32px" data-bagsl="${sl||''}">${nm} ${n}</button>`).join('')+'</div>';
  const list=meta.bag.map((g,i)=>({g,i})).filter(({g})=>!bagSlot||g.sl===bagSlot);
- h+=list.length?list.reverse().map(({g,i})=>{const cur=meta.gear[g.sl];return `<div class="card"><span><span class="nm">${g.sl}・${gearName(g)}${g.lap?'（'+LAPS[g.lap].name+'）':''}</span><br><span class="ef">${gearLines(g)}</span><br><span class="ef">身上：${QUALITY[cur.q]}｜${gearLines(cur)}</span></span><span class="row" style="margin:0"><button class="btn alt" data-wear="${i}">換上</button><button class="btn alt" data-sell="${i}">賣出 ${gearPrice(g).toLocaleString()} 點</button><button class="btn alt" data-toss="${i}">丟掉</button></span></div>`}).join(''):'<p class="note">還沒有裝備。打倒 MVP 會掉一件隨機部位的裝備（稀有以上），週目越高越容易出傳說。換裝只換品質和詞條，精煉、升星、孔和卡片都留在欄位上。</p>';
+ h+=list.length?list.reverse().map(({g,i})=>{const cur=meta.gear[g.sl];return `<div class="card"><span><span class="nm">${g.sl}・${gearName(g)}${g.lap?'（'+LAPS[g.lap].name+'）':''}</span><br><span class="ef">${gearLines(g)}</span><br><span class="ef">身上：${QUALITY[cur.q]}｜${gearLines(cur)}</span></span><span class="row" style="margin:0">${wtOk(g)?`<button class="btn alt" data-wear="${i}">換上</button>`:`<button class="btn alt" disabled title="${LINE_NAME(curLine())}系不能用">職業不符</button>`}<button class="btn alt" data-sell="${i}">賣出 ${gearPrice(g).toLocaleString()} 點</button><button class="btn alt" data-toss="${i}">丟掉</button></span></div>`}).join(''):'<p class="note">還沒有裝備。打倒 MVP 會掉一件隨機部位的裝備（稀有以上），週目越高越容易出傳說。換裝只換品質和詞條，精煉、升星、孔和卡片都留在欄位上。</p>';
  $('bagList').innerHTML=h;
  $('bagList').querySelectorAll('[data-bagsl]').forEach(b=>b.onclick=()=>{bagSlot=b.dataset.bagsl||null;renderBag()});
  // 材料：所有礦石／素材一次列出（之前只在狀態頁列了幾種）
@@ -4151,7 +4202,7 @@ function renderBag(){
   $('matBox').innerHTML=`<div class="row" style="margin:0 0 6px;flex-wrap:wrap;gap:6px">`
    +[['卡普拉點數',meta.zeny||0],['遠征勳章',meta.medal||0],...mats].map(([k,n])=>`<span class="tag" style="background:#fff8e6;color:#3b2611;border:2px solid var(--br);padding:4px 10px;font-size:14px">${k} <b>×${(+n).toLocaleString()}</b></span>`).join('')
    +`</div>${mats.length?'':'<p class="note" style="margin:0">還沒有材料。打怪會掉礦石，也可以找主城礦石商人兌換。</p>'}<p class="note" style="margin:4px 0 0">精煉、升星、打孔找鐵匠恩克連；礦石兌換找礦石商人。</p>`}
- $('bagList').querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.wear,1)[0];if(!it)return;const old=meta.gear[it.sl];meta.gear[it.sl]=it;if(old&&old.q>0)meta.bag.push(old);toast(it.sl+' 換上 '+QUALITY[it.q]);saveMeta();renderMenu()});
+ $('bagList').querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const w=meta.bag[+b.dataset.wear];if(w&&!wtOk(w)){toast(LINE_NAME(curLine())+'系不能裝'+WT[w.wt].n);return}const it=meta.bag.splice(+b.dataset.wear,1)[0];if(!it)return;const old=meta.gear[it.sl];meta.gear[it.sl]=it;if(old&&old.q>0)meta.bag.push(old);toast(it.sl+' 換上 '+QUALITY[it.q]);saveMeta();renderMenu()});
  $('bagList').querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.sell,1)[0];if(!it)return;const pr=gearPrice(it);meta.zeny+=pr;toast('賣出 '+(gearDisplayName(it)+'・'+QUALITY[it.q])+'，+'+pr.toLocaleString()+' 點');sfx('card');saveMeta();renderMenu()});
  $('bagList').querySelectorAll('[data-toss]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.toss,1)[0];if(it)toast('丟掉 '+QUALITY[it.q]+'・'+it.sl);saveMeta();renderMenu()});
  $('bagList').querySelectorAll('[data-buyore]').forEach(b=>b.onclick=()=>{if(meta.medal<REFORGE_ORE_MEDAL){toast('遠征勳章不夠');return}meta.medal-=REFORGE_ORE_MEDAL;meta.mats[REFORGE_ORE]=(meta.mats[REFORGE_ORE]||0)+1;toast('兌換 '+REFORGE_ORE+' ×1');saveMeta();renderMenu()});
@@ -4263,7 +4314,7 @@ function renderMenu(){
  $('slotList').querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const[sl,i]=b.dataset.rg.split('|');doReforge(sl,+i)});
  // 每一塊各自 try：舊存檔某一塊資料怪掉時，其他分頁照樣能用（之前一出錯整個選單就打不開）
  for(const f of [renderDaily,renderRecycle,renderItems,renderPets,renderBag,renderMerc])try{f()}catch(e){console.warn(f.name,e);toast('⚠ '+f.name+' 出錯：'+e.message)}
- $('slotList').querySelectorAll('[data-gobag]').forEach(b=>b.onclick=()=>{bagSlot=b.dataset.gobag;menuTab='bag';renderMenu()});
+ $('slotList').querySelectorAll('[data-gobag]').forEach(b=>b.onclick=()=>{bagSlot=b.dataset.gobag;menuTab='bag';renderMenu();$('menu').querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0})});
  $('slotList').querySelectorAll('[data-pu]').forEach(b=>b.onclick=()=>doPunch(b.dataset.pu));
  $('slotList').querySelectorAll('[id^="bless-"]').forEach(c=>c.onchange=renderMenu);
  $('slotList').querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{const[sl,i]=b.dataset.un.split('|');meta.cards.push(meta.equip[sl][i]);meta.equip[sl][i]=null;saveMeta();renderMenu()});
