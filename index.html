@@ -4097,7 +4097,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-rosfx1'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-28-cursor1'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -4588,10 +4588,11 @@ $('grfClear').onclick=async()=>{for(const k in SPRITES)delete SPRITES[k];for(con
 // 上次讀過的素材：新版在 IndexedDB（有動畫）；舊版靜態圖在 localStorage，重選一次 GRF 就會換成動畫
 (async()=>{
  let n=0;
- try{for(const k of await MAPDB.keys())if(k!=='fx'&&k!=='skicons'&&k!=='sfxwav'&&k!=='bgm'&&k!=='handles')MAP_HAVE.add(k)}catch(e){}
+ try{for(const k of await MAPDB.keys())if(k!=='fx'&&k!=='skicons'&&k!=='sfxwav'&&k!=='cursor'&&k!=='bgm'&&k!=='handles')MAP_HAVE.add(k)}catch(e){}
  try{const r=await MAPDB.get('fx');if(r)await loadFx(r)}catch(e){console.warn(e)}
  try{const ic=await MAPDB.get('skicons');if(ic)SKICON_IMG=ic}catch(e){}
  try{const w=await MAPDB.get('sfxwav');if(w)window.__roClickWav=w}catch(e){}
+ try{const c=await MAPDB.get('cursor');if(c)document.body.style.cursor=`url(${c}) 0 0,auto`}catch(e){}
  try{const all=await IDB.all();for(const[k,rec]of Object.entries(all)){const A=buildAnim(rec);if(A){ANIM[k]=A;n++}}}catch(e){}
  if(n){$('grfMsg').textContent='已載入上次讀取的 '+n+' 組 RO 動畫。';renderClassList();return}
  try{const old=JSON.parse(localStorage.getItem(SPR_KEY)||'{}');const ks=Object.keys(old);for(const k of ks){const im=new Image();im.onload=()=>{SPRITES[k]=im};im.src=old[k]}if(ks.length)$('grfMsg').textContent='已載入上次讀取的 '+ks.length+' 張 RO 圖（靜態，重新選 GRF 可換成動畫）。'}catch(e){}
