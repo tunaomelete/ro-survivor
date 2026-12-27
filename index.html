@@ -3170,9 +3170,39 @@ function draw(){
   gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,col);gr.addColorStop(1,'#00000055');
   cx.fillStyle=gr;cx.beginPath();cx.arc(g.x,g.y+bob,r,0,7);cx.fill();
   cx.strokeStyle='#ffffffaa';cx.lineWidth=1;cx.stroke()}
- for(const c of G.chests){if(!inView(c.x,c.y))continue;const bob=Math.sin(c.t*4)*3;
-  cx.fillStyle='#8a5a2b';cx.fillRect(c.x-16,c.y-12+bob,32,24);cx.fillStyle='#e8b93f';cx.fillRect(c.x-16,c.y-12+bob,32,7);cx.fillRect(c.x-3,c.y-12+bob,6,24);
-  cx.font='bold 13px sans-serif';cx.textAlign='center';cx.fillStyle='#fff';cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText('寶箱',c.x,c.y-20+bob);cx.fillText('寶箱',c.x,c.y-20+bob)}
+ for(const c of G.chests){if(!inView(c.x,c.y))continue;const bob=Math.sin(c.t*4)*3,x=c.x,y=c.y+bob;
+  // 地面光暈＋影子
+  const gl=cx.createRadialGradient(x,y+8,2,x,y+8,34);
+  gl.addColorStop(0,'rgba(255,210,80,.55)');gl.addColorStop(1,'rgba(255,210,80,0)');
+  cx.fillStyle=gl;cx.beginPath();cx.ellipse(x,y+10,34,14,0,0,7);cx.fill();
+  cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(x,y+13,20,6,0,0,7);cx.fill();
+  // 箱身（木紋漸層）
+  const wood=cx.createLinearGradient(x,y-8,x,y+14);
+  wood.addColorStop(0,'#a06a35');wood.addColorStop(1,'#6e441e');
+  cx.fillStyle=wood;cx.beginPath();cx.roundRect(x-19,y-6,38,20,3);cx.fill();
+  cx.strokeStyle='#4a2c10';cx.lineWidth=2;cx.stroke();
+  cx.strokeStyle='rgba(74,44,16,.6)';cx.lineWidth=1;
+  cx.beginPath();cx.moveTo(x-19,y+1);cx.lineTo(x+19,y+1);cx.moveTo(x-19,y+8);cx.lineTo(x+19,y+8);cx.stroke();
+  // 箱蓋（弧形）
+  const lid=cx.createLinearGradient(x,y-20,x,y-4);
+  lid.addColorStop(0,'#c08347');lid.addColorStop(1,'#8a5a2b');
+  cx.fillStyle=lid;cx.beginPath();
+  cx.moveTo(x-19,y-5);cx.quadraticCurveTo(x,y-24,x+19,y-5);cx.closePath();cx.fill();
+  cx.strokeStyle='#4a2c10';cx.lineWidth=2;cx.stroke();
+  // 金邊＋鎖扣
+  cx.fillStyle='#e8b93f';cx.fillRect(x-19,y-7,38,4);
+  cx.fillRect(x-3,y-18,6,32);
+  cx.fillStyle='#fff3b0';cx.fillRect(x-3,y-18,2,32);
+  cx.beginPath();cx.arc(x,y-3,5.5,0,7);cx.fillStyle='#f5c542';cx.fill();
+  cx.strokeStyle='#8a6a10';cx.lineWidth=1.5;cx.stroke();
+  cx.beginPath();cx.arc(x,y-3,2,0,7);cx.fillStyle='#6e5208';cx.fill();
+  // 閃爍星星
+  for(let i=0;i<3;i++){const a=c.t*2+i*2.1,sx=x+Math.cos(a)*24,sy=y-14+Math.sin(a*1.3)*8;
+   cx.fillStyle='rgba(255,240,170,'+(0.5+0.5*Math.sin(c.t*6+i))+')';
+   cx.beginPath();cx.moveTo(sx,sy-5);cx.lineTo(sx+1.6,sy-1.6);cx.lineTo(sx+5,sy);cx.lineTo(sx+1.6,sy+1.6);
+   cx.lineTo(sx,sy+5);cx.lineTo(sx-1.6,sy+1.6);cx.lineTo(sx-5,sy);cx.lineTo(sx-1.6,sy-1.6);cx.closePath();cx.fill()}
+  cx.font='bold 13px sans-serif';cx.textAlign='center';cx.fillStyle='#ffe28a';cx.strokeStyle='#000';cx.lineWidth=3;
+  cx.strokeText('寶箱',x,y-30);cx.fillText('寶箱',x,y-30)}
  const vis=[];for(const m of G.mobs)if(inView(m.x,m.y))vis.push(m);
  // 影子一次 fill
  cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();for(const m of vis){const r=m.def.r,sy=m.y+r*.8;cx.moveTo(m.x+r*.9,sy);cx.ellipse(m.x,sy,r*.9,r*.35,0,0,7)}cx.fill();
