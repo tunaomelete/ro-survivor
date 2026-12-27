@@ -440,7 +440,7 @@ sk('thief',[
  ['sand_attack','沙礫攻擊',5,'a',{pat:'nova',cd:5,dmg:[14,5],r:[70,6],stun:[.1,.05],c:'#d8b070'},[['envenom',1]]],
  // 參考 HANS 版盜賊一轉技能樹的玩法（刀扇、投石、毒彈、鐵蒺藜），數值是這個遊戲自己的
  ['throw_stone','投擲石頭',10,'a',{pat:'smite',cd:[2.6,-.05],dmg:[16,6],stun:[.25,.03],c:'#b8a888'}],
- ['fan_of_knives','刀扇',10,'a',{pat:'fan',cd:[5,-.12],dmg:[14,5],n:[8,.5],pierce:2,waves:2,c:'#dfe6f0'},[['double_attack',3]]],
+ ['fan_of_knives','刀扇',10,'a',{pat:'knives',cd:5,dmg:[25.6,6.4],r:[126,14],waves:2,c:'#dfe6f0'},[['double_attack',3]]],
  ['poison_bomb','毒彈',10,'a',{pat:'zone',cd:[11,-.3],dmg:[5,2],r:[60,5],dur:6,c:'#7fd060'},[['envenom',3]]],
  ['caltrops','鐵蒺藜',10,'a',{pat:'trap',cd:[9,-.2],dmg:[12,5],r:[46,3],stun:[.1,.02],c:'#a0a0a8'},[['sand_attack',1]]],
 ]);
@@ -963,7 +963,7 @@ sk('monk',[
  ['fury','爆氣',10,'p',{crit:.006,as:.01}],
 ]);
 sk('thief',[
- ['shadowstep','影步',10,'a',{pat:'smite',cd:[12,-.3],dmg:[30,9],stun:[.5,.02],c:'#9080c0'}],
+ ['shadowstep','影步',10,'a',{pat:'blink',cd:[14,-.3],dmg:[30,9],range:420,sdur:[1.2,.08],buff:2,c:'#9080c0'}],
 ]);
 sk('assassin',[
  ['enchant_poison','附毒',10,'p',{dmg:.015}],
@@ -2121,6 +2121,7 @@ function calcStats(){
  s.cdSpd=1+(fx.cdr||0)+(st.dex-1)*.003+(st.int-1)*.003+.05*u.skill;
  s.drop=1+(st.luk-1)*.01;
  s.killHeal=fx.killHeal||0;s.ants=(fx.ants||0)>0;
+ if(G.sstep>0){s.spd*=1.5;s.flee=Math.min(.9,s.flee+.15)} // 影步增益
  G.st=s;G.mst=mercOn()?mercStats():null;
  if(G.p.hp>s.maxHp)G.p.hp=s.maxHp;
 }
@@ -3258,6 +3259,24 @@ function castSkill(S,lv){G.curSrc=S.name;
   // waves：刀扇這種連丟好幾輪的，第二輪角度錯開半格、速度慢一點，看起來是兩圈
   for(let wv=0;wv<(a.pat==='fan'&&a.waves||1);wv++)for(let i=0;i<n;i++){const ang=a.pat==='fan'?(i+wv*.5)/n*Math.PI*2+G.t:base+(i-(n-1)/2)*.18,sv=sp*(1-wv*.28);
    G.shots.push({x:p.x,y:p.y,vx:Math.cos(ang)*sv,vy:Math.sin(ang)*sv,dmg,life:a.pat==='fan'?.9:1.5,r:a.arrow?5:7,home:a.home?1:0,boom,c,pierce:a.pierce||1,hitSet:new Set(),arrow:a.arrow||a.pat==='fan'?1:0,stun,el,sid:S.id,hit:F.hit})}}
+ else if(a.pat==='knives'){ // 刀扇（參考 HANS）：以自己為中心連續兩輪，打中範圍內所有怪
+  if(!nearest(p.x,p.y,r+30))return false;const g0=G,wv=a.waves||2;
+  const ring=()=>{area(p.x,p.y,r,2);G.fx.push({k:'knives',x:p.x,y:p.y,r,t:.28,L:.28,c,rot:Math.random()*7})};
+  ring();skFx(S,p.x,p.y+14,0,'hit',14,true);
+  for(let i=1;i<wv;i++)setTimeout(()=>{if(G===g0&&running&&!G.dead)ring()},260*i)}
+ else if(a.pat==='blink'){ // 影步（參考 HANS）：瞬移到附近最強的怪背後並暈眩，2 秒閃避 +15%、移速 +50%，瞬移後免傷 0.5 秒
+  const R=(a.range||420)*s.area;let tg=null,bs=-1;
+  for(const m of G.mobs){if(m.dead)continue;const d=(m.x-p.x)**2+(m.y-p.y)**2;if(d>R*R)continue;const sc=(m.boss?1e7:m.elite?1e6:0)+(m.hp||0);if(sc>bs){bs=sc;tg=m}}
+  if(!tg)return false;
+  const dx=tg.x-p.x,dy=tg.y-p.y,dd=Math.hypot(dx,dy)||1,off=tg.def.r+18;
+  let to=null;for(const k of [1,.6,0]){const x=tg.x+dx/dd*off*k,y=tg.y+dy/dd*off*k;if(!MAPW||walkAt(x,y)){to={x,y};break}}
+  if(!to)to={x:tg.x,y:tg.y};
+  skFx(S,p.x,p.y+14,0,'hit',14,true);G.fx.push({k:'ring',x:p.x,y:p.y,r:26,t:.25,c});
+  p.x=to.x;p.y=to.y;p.inv=Math.max(p.inv,.5);G.flow=null;if(G.merc){G.merc.x=p.x-36;G.merc.y=p.y+12}
+  p.dir=DIR(-dx/dd,-dy/dd);
+  hurt(tg,dmg,dx/dd*.5,dy/dd*.5);tg.stun=Math.max(tg.stun||0,skv(a.sdur,lv)*(tg.boss?.5:1));
+  skFx(S,tg.x,foot(tg),0,'hit',tg.def.r);
+  G.sstep=a.buff||2;calcStats()}
  else if(a.pat==='drop'){const tg=nearest(p.x,p.y,560);if(!tg)return false; // 火箭/冰箭/雷擊：直接在目標上方落下，連打同一個目標
   for(let i=0;i<n;i++)G.delayFx.push({t:.3+i*.16,S,m:tg,dmg,stun,el,c:a.c})}
  else if(a.pat==='strike'){const vis=G.mobs.filter(m=>!m.dead&&Math.abs(m.x-p.x)<W/2&&Math.abs(m.y-p.y)<H/2);if(!vis.length)return false;
@@ -3278,7 +3297,7 @@ function skillDesc(S,lv){
  const a=S.a,v=x=>x===undefined?'':num(skv(x,lv)),d=a.dmg!==undefined?'傷害 '+v(a.dmg):'',r=a.r!==undefined?'範圍 '+v(a.r):'',st=a.stun!==undefined?'暈眩 '+Math.round(skv(a.stun,lv)*100)+'%':'';
  const n=a.n!==undefined?Math.floor(skv(a.n,lv)+1e-9):1,cd='冷卻 '+num(Math.max(.3,skv(a.cd,lv)))+' 秒';
  const how={nova:'以自己為中心爆發',smite:'重擊最近的'+(n>1?' '+n+' 隻':'')+'怪'+(a.r?'（周圍也受傷）':''),line:'朝最近的怪直線攻擊（長 '+v(a.r)+'）',drop:'從最近的怪上方落下打 '+n+' 下',bolt:'射出 '+n+' 發'+(a.home?'追蹤':'')+(a.boom?'會爆炸的':'')+'彈'+(a.pierce>1?'（穿透 '+a.pierce+'）':''),
-  fan:'朝四周丟出 '+n+' 發'+(a.waves>1?'，連丟 '+a.waves+' 輪':''),strike:'隨機落在畫面上的怪 '+n+' 次',zone:'在怪群放 '+a.dur+' 秒的持續範圍（每 0.25 秒一次）',aura:'在自己身邊 '+a.dur+' 秒的持續範圍（每 0.25 秒一次）'+(a.heal?'，每次回復最大 HP '+num(skv(a.heal,lv)*100)+'%':''),
+  fan:'朝四周丟出 '+n+' 發'+(a.waves>1?'，連丟 '+a.waves+' 輪':''),strike:'隨機落在畫面上的怪 '+n+' 次',knives:'以自己為中心連續丟出 '+(a.waves||2)+' 輪刀扇，打中範圍內所有怪',blink:'瞬移到附近最強的怪背後並暈眩 '+(a.sdur?num(skv(a.sdur,lv)):'')+' 秒（頭目減半），之後 '+(a.buff||2)+' 秒閃避 +15%、移速 +50%，瞬移後免傷 0.5 秒',zone:'在怪群放 '+a.dur+' 秒的持續範圍（每 0.25 秒一次）',aura:'在自己身邊 '+a.dur+' 秒的持續範圍（每 0.25 秒一次）'+(a.heal?'，每次回復最大 HP '+num(skv(a.heal,lv)*100)+'%':''),
 
   heal:'HP 低於 90% 時回復最大 HP '+(a.heal?num(skv(a.heal,lv)*100):'')+'%（INT 越高越多）',trap:'在腳下放陷阱（最多 5 個、30 秒），怪踩到就爆炸',turret:'召喚植物 '+a.dur+' 秒，每 '+a.rate+' 秒射最近的怪（最多 3 隻）'}[a.pat];
  return [how,a.pat==='line'?'':r,d,st,cd].filter(Boolean).join('，');
@@ -3486,6 +3505,7 @@ function update(dt){
  p.moving=ml>.15;p.at+=dt;if(p.hurt>0)p.hurt-=dt;if(p.atk>0)p.atk-=dt;else if(p.moving)p.dir=DIR(mx,my);
  if(meta.challenge!=='noheal')p.hp=Math.min(s.maxHp,p.hp+s.regen*dt);
  p.inv-=dt;
+ if(G.sstep>0){G.sstep-=dt;if(G.sstep<=0)calcStats()}
  spawnTick(dt);
  // 王叫小怪：每 12 秒召喚一波小怪，每 36 秒叫一隻小王（精英）
  {const boss=G.mobs.find(m=>m.boss&&!m.dead);
@@ -3927,6 +3947,9 @@ function draw(){
     cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(1,k*1.4);cx.fillStyle=gr;cx.fillRect(0,-w/2,f.r*(1.15-k*.15),w);cx.globalCompositeOperation='source-over'}
    else{cx.globalAlpha=Math.min(.7,f.t*4);cx.fillStyle=f.c;cx.fillRect(0,-f.w/2,f.r,f.w)}
    cx.restore();cx.globalAlpha=1;continue}
+  if(f.k==='knives'){const k=1-f.t/f.L,rr=f.r*(.25+.75*k),N=14;cx.save();cx.globalAlpha=Math.min(1,f.t*5);cx.strokeStyle=f.c;cx.lineWidth=3;
+   for(let i=0;i<N;i++){const an=f.rot+i/N*Math.PI*2,x=f.x+Math.cos(an)*rr,y=f.y+Math.sin(an)*rr;cx.beginPath();cx.moveTo(x-Math.cos(an)*14,y-Math.sin(an)*14);cx.lineTo(x,y);cx.stroke()}
+   cx.globalAlpha=Math.min(.35,f.t);cx.beginPath();cx.arc(f.x,f.y,rr,0,7);cx.stroke();cx.restore();cx.globalAlpha=1;continue}
   cx.strokeStyle=f.c;cx.globalAlpha=Math.min(1,f.t*6);cx.lineWidth=5;cx.beginPath();
   if(f.k==='arc')cx.arc(f.x,f.y,f.r,f.a-1.2,f.a+1.2);else if(f.k==='bolt'){cx.moveTo(f.x,f.y-300);cx.lineTo(f.x+12,f.y-150);cx.lineTo(f.x-8,f.y-60);cx.lineTo(f.x,f.y);cx.stroke();cx.beginPath();cx.arc(f.x,f.y,f.r,0,7)}else cx.arc(f.x,f.y,f.r,0,7);
   cx.stroke();cx.globalAlpha=1}
