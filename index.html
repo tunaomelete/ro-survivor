@@ -1850,7 +1850,17 @@ function walkAt(x,y){const w=MAPW;if(!w)return true;const c=Math.floor(x/CELL),r
 // 投射物能不能飛過這一格（地圖外、牆不行）
 function shootAt(x,y){const w=MAPW;if(!w)return true;const c=Math.floor(x/CELL),r=Math.floor(y/CELL);return c>=0&&r>=0&&c<w.w&&r<w.h&&(w.shoot||w.walk)[r*w.w+c]===1}
 // 移動；撞牆時沿牆滑
-function moveBy(o,dx,dy){if(!MAPW){o.x+=dx;o.y+=dy;return}const nx=o.x+dx,ny=o.y+dy;if(walkAt(nx,ny)){o.x=nx;o.y=ny}else if(walkAt(nx,o.y))o.x=nx;else if(walkAt(o.x,ny))o.y=ny}
+function moveBy(o,dx,dy){
+ if(!MAPW||!walkAt(o.x,o.y)){o.x+=dx;o.y+=dy;return}
+ const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/8));
+ for(let i=0;i<steps;i++){const sx=dx/steps,sy=dy/steps,nx=o.x+sx,ny=o.y+sy;
+  if(walkAt(nx,ny)){o.x=nx;o.y=ny}
+  else if(walkAt(nx,o.y))o.x=nx;
+  else if(walkAt(o.x,ny))o.y=ny;
+  else if(walkAt(o.x-sy,o.y+sx)){o.x-=sy;o.y+=sx}
+  else if(walkAt(o.x+sy,o.y-sx)){o.x+=sy;o.y-=sx}
+  else break}
+}
 // RO 格子座標（y 往北）→ 最近的可走格子中心；不給座標就用地圖的起點
 function nearWalk(rc){
  const w=MAPW;if(!w)return{x:0,y:0};
@@ -3780,9 +3790,9 @@ $('lookSex').textContent='性別：'+(meta.look.sex==='f'?'女':'男');
  const hc=$('lookHairColor');hc.innerHTML='<option value="0">原色</option>'+Array.from({length:9},(_,i)=>`<option value="${i+1}">髮色 ${i+1}</option>`).join('');hc.value=String(meta.look.hairColor||0);
 }
 $('lookSex').onclick=async()=>{meta.look.sex=meta.look.sex==='f'?'m':'f';saveMeta();renderLook();toast('性別改成'+(meta.look.sex==='f'?'女':'男')+'，更新圖中…');await updateAssets(false);renderClassList()};
-$('lookHair').onchange=async e=>{meta.look.hair=+e.target.value;saveMeta();toast('髮型改好了，更新圖中…');await updateAssets(false);renderClassList()};
+$('lookHair').onchange=async e=>{e.target.blur();meta.look.hair=+e.target.value;saveMeta();toast('髮型改好了，更新圖中…');await updateAssets(false);renderClassList()};
 $('lookColor').oninput=e=>{meta.look.color=e.target.value;saveMeta()};
-$('lookHairColor').onchange=async e=>{meta.look.hairColor=+e.target.value;saveMeta();toast('髮色改好了，更新圖中…');await updateAssets(false);renderClassList()};
+$('lookHairColor').onchange=async e=>{e.target.blur();meta.look.hairColor=+e.target.value;saveMeta();toast('髮色改好了，更新圖中…');await updateAssets(false);renderClassList()};
 renderLook();
 // 色塊角色用自訂服裝顏色
 const lookColor=()=>meta.look.color||null;
