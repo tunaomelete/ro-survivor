@@ -3805,7 +3805,8 @@ function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioCont
 function tone(f,t0,dur,type,vol){const ac=audio();if(!ac||!meta.sound)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;
  g.gain.setValueAtTime(vol||.08,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+dur+.02)}
 function sfx(kind){if(!meta.sound)return;const ac=audio();if(!ac)return;const t=ac.currentTime;
- if(kind==='hit')tone(180+Math.random()*80,t,.07,'square',.03);
+ if(kind==='click')tone(880,t,.06,'triangle',.04);
+ else if(kind==='hit')tone(180+Math.random()*80,t,.07,'square',.03);
  else if(kind==='hurt')tone(140,t,.15,'sawtooth',.05);
  else if(kind==='lvup')[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.09,.25,'triangle',.09));
  else if(kind==='card')[880,1175,1568].forEach((f,i)=>tone(f,t+i*.08,.3,'sine',.1));
@@ -3820,13 +3821,15 @@ function bgmTick(){if(!meta.sound||!G||roBgmOn())return;const ac=audio();if(!ac)
 function bgmStart(){if(!meta.sound)return;audio();roBgmCheck();if(!bgmTimer&&!roBgmOn())bgmTick()}
 // RO 原版音樂：使用者自己選 BGM 資料夾的 mp3，只存用到的曲目（blob 存 MAPDB 'bgm'），依地圖切換、循環播放。
 // 曲目編號照 RO 的 BGM 檔名（08 普隆德拉、12 普隆德拉原野、19 地下水道、20 斐揚洞穴、11 夢羅克、13 吉芬、14 斐揚、36 斐揚原野、16 迷宮、28 廢墟、17 寶藏獵人、15 艾爾貝塔、02 高速公路賭徒）
-const MAP_BGM={prontera:'08',prt_fild08:'12',prt_sewb1:'19',pay_fild04:'36',anthell02:'06',pay_dun02:'20',moc_fild17:'11',gef_fild14:'13',moc_pryd04:'17',prt_maze03:'16',gl_church:'28',alb2trea:'02',iz_dun00:'15'};
+const MAP_BGM={login:'01',prontera:'08',prt_fild08:'12',prt_sewb1:'19',pay_fild04:'36',anthell02:'06',pay_dun02:'20',moc_fild17:'11',gef_fild14:'13',moc_pryd04:'17',prt_maze03:'16',gl_church:'28',alb2trea:'02',iz_dun00:'15'};
 const BGM_WANT=[...new Set(Object.values(MAP_BGM))];
 let roTracks={},roAudio=null,roCur='';
 const roBgmOn=()=>Object.keys(roTracks).length>0;
 function roBgmCheck(){
- if(!meta.sound||!G||!roBgmOn())return;
- const want=MAP_BGM[G.hub?'prontera':G.map.id]||'08';
+ if(!meta.sound||!roBgmOn())return;
+ const onLogin=$('login').classList.contains('on')||$('start').classList.contains('on');
+ if(!G&&!onLogin)return;
+ const want=onLogin?'01':(MAP_BGM[G.hub?(meta.town||'prontera'):G.map.id]||'08');
  if(want===roCur&&roAudio&&!roAudio.paused)return;
  const blob=roTracks[want]||roTracks['08'];if(!blob)return;
  if(!roAudio){roAudio=new Audio();roAudio.loop=true;roAudio.volume=.45}
@@ -3846,7 +3849,9 @@ $('bgmIn').onchange=e=>loadBgmFiles([...e.target.files]);
 async function loadRoBgm(){try{const r=await MAPDB.get('bgm');if(r&&Object.keys(r).length){roTracks=r;const m=$('bgmMsg');if(m)m.textContent='RO 音樂已載入 '+Object.keys(r).length+' 首，進遊戲點一下畫面就會播。'}}catch(e){}}
 function soundUi(){$('soundBtn').textContent=meta.sound?'🔊':'🔇'}
 $('soundBtn').onclick=()=>{meta.sound=!meta.sound;saveMeta();soundUi();if(meta.sound)bgmStart();else{clearTimeout(bgmTimer);bgmTimer=null;if(roAudio)roAudio.pause()}};
-addEventListener('pointerdown',()=>{if(meta.sound)bgmStart()},{once:false});
+addEventListener('pointerdown',()=>{if(meta.sound){bgmStart();roBgmCheck()}},{once:false});
+setInterval(()=>{if(meta.sound)roBgmCheck()},1500);
+document.addEventListener('click',e=>{if(e.target.closest('button')&&meta.sound)sfx('click')});
 soundUi();
 
 // ---------- PvP（WebRTC 點對點，代碼手動交換，不用伺服器） ----------
