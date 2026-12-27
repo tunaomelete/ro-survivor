@@ -205,15 +205,12 @@ button{font:inherit;cursor:pointer}
   <p>選職業進普隆德拉，走到<b>傳送員</b>旁邊按 E（或點「出發探險」）選地圖和週目。移動：WASD／方向鍵，手機按住畫面拖曳。攻擊和技能是自動的。</p>
   <p class="note" style="margin-top:-6px">每個職業系是一個角色，等級跨局保留：Base 升級給素質點（STR／AGI／VIT／INT／DEX／LUK），Job 升級給技能點。按 <b>C</b>（或「角色」）分配素質、點技能樹；Job Lv 40 可以在普隆德拉轉二轉，Base 99、Job 50 轉三轉。<b>M</b> 開關小地圖。<b>F</b> 用蒼蠅翅膀隨機傳送、<b>B</b> 用蝴蝶翅膀回普隆德拉（也可以點畫面上方的按鈕；在「裝備・卡片」選單裡用卡普拉點數買）。</p>
   <div class="slot" style="margin:0 0 10px">
-    <h4>外觀</h4>
+    <h4>角色名稱</h4>
     <div class="row" style="margin:0;align-items:center">
-      <label class="note">角色名稱 <input id="charName" maxlength="12" placeholder="輸入 ID" style="padding:6px;border-radius:8px;border:2px solid var(--br)"></label>
-      <button class="btn alt" id="lookSex">性別：男</button>
-      <label class="note">髮型 <select id="lookHair"></select></label>
-      <label class="note">髮色 <select id="lookHairColor"></select></label>
-      <label class="note">服裝顏色（沒讀 GRF 時）<input type="color" id="lookColor" value="#c0392b"></label>
+      <label class="note">名稱 <input id="charName" maxlength="12" placeholder="輸入 ID" style="padding:6px;border-radius:8px;border:2px solid var(--br)"></label>
     </div>
-    <p class="note" style="margin:6px 0 0">性別和髮型改了會自動更新圖（瀏覽器可能跳讀取權限，按允許）；服裝顏色是沒讀 GRF 時色塊角色的顏色。</p>
+    <p class="note" style="margin:6px 0 0">性別、髮型、髮色進遊戲後找主城造型師 NPC 改。</p>
+    <span style="display:none"><button id="lookSex"></button><select id="lookHair"></select><select id="lookHairColor"></select><input type="color" id="lookColor"></span>
   </div>
   <div class="grid" id="classList"></div>
   <p class="note">怪物有機率掉卡片（第 N 週目掉第 N-1 級：二周目掉「改」、六周目掉「改⁵」），卡片跨局保留；同一張卡、同一等級湊齊就能合成升一級：一般卡 6 張、王卡 3 張，一定成功；一般卡最高 改⁵+3，王卡最高 改⁵+5。</p>
@@ -2507,7 +2504,7 @@ function npcAct(){
  const n=G.nearNpcObj;if(!n){openMaps();return}
  if(n.act==='kafra')openKafra();
  else if(n.act==='maps')openMaps();
- else if(n.act==='look'){running=false;$('start').classList.add('on');renderClassList()}
+ else if(n.act==='look'){paused=true;menuTab='look';renderMenu();$('menu').classList.add('on')}
  else if(n.act==='smith'){paused=true;renderSmith();$('shop').classList.add('on')}
  else if(n.act==='merc'){paused=true;renderMercPanel();$('shop').classList.add('on')}
  else if(n.act==='arena'){paused=true;renderArena();$('shop').classList.add('on')}
@@ -3682,12 +3679,18 @@ function renderMenuTabs(){
  if(menuTab==='dex')renderDexTab();
 }
 function renderLookTab(){
- $('lookBox').innerHTML=`<div class="card"><span>性別：${meta.look.sex==='f'?'女':'男'}・髮型 ${meta.look.hair||'職業預設'}</span>
-  <span class="row" style="margin:0"><button class="btn alt" id="lookSex2">換性別</button>
-  <button class="btn alt" id="lookHair2">換髮型</button></span></div>
-  <p class="note">換了會自動更新圖（瀏覽器可能跳讀取權限）。頭飾外觀收藏之後再加。</p>`;
+ $('lookBox').innerHTML=`<div class="card"><span>性別：${meta.look.sex==='f'?'女':'男'}・髮型 ${meta.look.hair||'職業預設'}・髮色 ${meta.look.hairColor||'原色'}</span></div>
+  <div class="card"><span class="row" style="margin:0;align-items:center">
+   <button class="btn alt" id="lookSex2">換性別</button>
+   <label class="note">髮型 <select id="lookHair2">${'<option value="0">照職業預設</option>'+Array.from({length:20},(_,i)=>`<option value="${i+1}">髮型 ${i+1}</option>`).join('')}</select></label>
+   <label class="note">髮色 <select id="lookHairColor2">${'<option value="0">原色</option>'+Array.from({length:9},(_,i)=>`<option value="${i+1}">髮色 ${i+1}</option>`).join('')}</select></label>
+  </span></div>
+  <p class="note">換了會自動更新圖（瀏覽器可能跳讀取權限，按允許）。</p>`;
+ $('lookHair2').value=String(meta.look.hair);
+ $('lookHairColor2').value=String(meta.look.hairColor||0);
  $('lookSex2').onclick=async()=>{meta.look.sex=meta.look.sex==='f'?'m':'f';saveMeta();renderMenu();await updateAssets(false);renderMenu()};
- $('lookHair2').onclick=async()=>{meta.look.hair=((meta.look.hair||0)%20)+1;saveMeta();renderMenu();await updateAssets(false);renderMenu()};
+ $('lookHair2').onchange=async e=>{e.target.blur();meta.look.hair=+e.target.value;saveMeta();renderMenu();await updateAssets(false);renderMenu()};
+ $('lookHairColor2').onchange=async e=>{e.target.blur();meta.look.hairColor=+e.target.value;saveMeta();renderMenu();await updateAssets(false);renderMenu()};
 }
 function renderDexTab(){
  const seen=Object.keys(meta.seen||{}).length,total=Object.keys(CARDS).length;
