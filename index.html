@@ -4153,7 +4153,7 @@ async function doLogin(){
  }
  meta.loginId=id||meta.loginId||'訪客';saveMeta();
  if(meta.assetVer!==BUILD){const ok=await updateAssets(true);if(!ok)$('loginMsg').textContent='素材是舊版或還沒選過，進去後選一次就好，之後自動更新。'}
- $('login').classList.remove('on');renderClassList();$('start').classList.add('on');
+ $('login').classList.remove('on');$('start').classList.add('on');try{renderClassList()}catch(e){console.error(e)}
 }
 $('loginBtn').onclick=doLogin;
 $('tabGuest').onclick=()=>setMode('guest');
