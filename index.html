@@ -16,11 +16,13 @@ button{font:inherit;cursor:pointer}
 <body>
 <style>
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
-#hud{position:fixed;left:0;right:0;top:0;padding:10px 12px;display:flex;gap:10px;align-items:center;pointer-events:none;flex-wrap:wrap}
-.bar{height:12px;border-radius:7px;background:#0008;border:2px solid #0009;overflow:hidden;flex:1 1 160px;max-width:320px}
+#hud{position:fixed;left:0;right:0;top:0;padding:8px 10px;display:flex;gap:6px;align-items:center;pointer-events:none;flex-wrap:wrap;z-index:5}
+#hud button{pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:9px;padding:4px 9px!important;font-weight:800;min-height:34px!important;font-size:13px;white-space:nowrap}
+#hud #goBtn{background:var(--gold)}
+.bar{height:11px;border-radius:7px;background:#0008;border:2px solid #0009;overflow:hidden;flex:1 1 80px;max-width:200px;min-width:60px}
 .bar i{display:block;height:100%;width:0;background:var(--ac)}
 #xp i{background:var(--blue)}
-.tag{background:#000a;border-radius:8px;padding:3px 9px;font-weight:700;font-size:14px;white-space:nowrap}
+.tag{background:#000a;border-radius:8px;padding:2px 7px;font-weight:700;font-size:13px;white-space:nowrap;color:#fff}
 #pauseBtn{pointer-events:auto;margin-left:auto;background:var(--pa);color:var(--br);border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px}
 .ov{position:fixed;inset:0;display:none;place-items:center;background:#0009;padding:16px;overflow:auto}
 .ov.on{display:grid}
@@ -2803,7 +2805,7 @@ function miniImg(w){
  g.putImageData(id,0,0);return w.miniCv=c;
 }
 function drawMini(){
- const w=MAPW,S=Math.round(Math.min(180,W*.24)*(meta.miniZoom||1)),k=S/Math.max(w.w,w.h),mw=w.w*k,mh=w.h*k,x0=W-mw-12,y0=62,sc=k/CELL;
+ const w=MAPW,S=Math.round(Math.min(180,W*.24)*(meta.miniZoom||1)),k=S/Math.max(w.w,w.h),mw=w.w*k,mh=w.h*k,x0=W-mw-12,y0=100,sc=k/CELL;
  cx.save();cx.globalAlpha=.85;cx.fillStyle='#000';cx.fillRect(x0-3,y0-3,mw+6,mh+6);cx.imageSmoothingEnabled=true;cx.drawImage(miniImg(w),x0,y0,mw,mh);cx.globalAlpha=1;
  const dot=(x,y,r,c)=>{cx.fillStyle=c;cx.beginPath();cx.arc(x0+x*sc,y0+y*sc,r,0,7);cx.fill();cx.strokeStyle='#000';cx.lineWidth=1;cx.stroke()};
  for(const m of G.mobs)if(m.boss)dot(m.x,m.y,4,'#ff3b3b');
