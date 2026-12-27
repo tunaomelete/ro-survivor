@@ -2962,7 +2962,9 @@ function upgradeOptions(){
  const pick=[];const ev=evoCandidate();
  // 本職業主動技能：解鎖或專屬強化（依技能型態給不同項目）
  const jobIds=[];{let cur=G.ch.job;while(cur){jobIds.push(cur);cur=JOB[cur].from}}
- const actives=Object.values(SK).filter(x=>x.t==='a'&&jobIds.includes(x.job)&&!(G.banished&&G.banished[x.id]));
+ const slotCap=3+Math.floor((G.lv||1)/15);
+ const runCount=Object.keys(G.runSk||{}).length+Object.keys(G.ch.sk).filter(id=>SK[id]&&SK[id].t==='a'&&G.ch.sk[id]>0&&!G.runSk[id]).length;
+ const actives=Object.values(SK).filter(x=>x.t==='a'&&jobIds.includes(x.job)&&!(G.banished&&G.banished[x.id])&&((G.ch.sk[x.id]>0)||G.runSk[x.id]||runCount<slotCap));
  const skOpt=()=>{if(!actives.length)return null;const S=actives[Math.random()*actives.length|0],a=S.a;
   const has=(G.ch.sk[S.id]>0)||G.runSk[S.id];
   if(!has)return{k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）'};
