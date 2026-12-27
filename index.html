@@ -205,7 +205,7 @@ button{font:inherit;cursor:pointer}
       <label class="note">髮型 <select id="lookHair"></select></label>
       <label class="note">服裝顏色（沒讀 GRF 時）<input type="color" id="lookColor" value="#c0392b"></label>
     </div>
-    <p class="note" style="margin:6px 0 0">性別和髮型改了之後，回登入畫面按「一鍵更新素材」就會換圖；服裝顏色是沒讀 GRF 時色塊角色的顏色。</p>
+    <p class="note" style="margin:6px 0 0">性別和髮型改了會自動更新圖（瀏覽器可能跳讀取權限，按允許）；服裝顏色是沒讀 GRF 時色塊角色的顏色。</p>
   </div>
   <div class="grid" id="classList"></div>
   <p class="note">怪物有機率掉卡片（第 N 週目掉第 N-1 級：二周目掉「改」、六周目掉「改⁵」），卡片跨局保留；同一張卡、同一等級湊齊就能合成升一級：一般卡 6 張、王卡 3 張，一定成功；一般卡最高 改⁵+3，王卡最高 改⁵+5。</p>
@@ -3233,8 +3233,8 @@ function renderLook(){
  const sel=$('lookHair');sel.innerHTML='<option value="0">照職業預設</option>'+Array.from({length:20},(_,i)=>`<option value="${i+1}">髮型 ${i+1}</option>`).join('');
  sel.value=String(meta.look.hair);if(meta.look.color)$('lookColor').value=meta.look.color;
 }
-$('lookSex').onclick=()=>{meta.look.sex=meta.look.sex==='f'?'m':'f';saveMeta();renderLook();toast('性別改成'+(meta.look.sex==='f'?'女':'男')+'，回登入畫面按一鍵更新素材就會換圖')};
-$('lookHair').onchange=e=>{meta.look.hair=+e.target.value;saveMeta();toast('髮型改好了，回登入畫面按一鍵更新素材就會換圖')};
+$('lookSex').onclick=async()=>{meta.look.sex=meta.look.sex==='f'?'m':'f';saveMeta();renderLook();toast('性別改成'+(meta.look.sex==='f'?'女':'男')+'，更新圖中…');await updateAssets(false);renderClassList()};
+$('lookHair').onchange=async e=>{meta.look.hair=+e.target.value;saveMeta();toast('髮型改好了，更新圖中…');await updateAssets(false);renderClassList()};
 $('lookColor').oninput=e=>{meta.look.color=e.target.value;saveMeta()};
 renderLook();
 // 色塊角色用自訂服裝顏色
