@@ -1821,11 +1821,18 @@ function newHub(cls){
   [-12,2],[-6,2],[6,2],[12,2],
   [-12,8],[-6,8],[0,8],[6,8],[12,8],
   [-9,14],[-3,14],[3,14],[9,14],[-15,2],[15,2]];
+ const placed=[{x:G.npc.x,y:G.npc.y}];
  G.npcs=HUB_NPCS.map((d,i)=>{
   if(i===0)return{...d,x:G.npc.x,y:G.npc.y};
   const[dc,dr]=NPC_SPOTS[i]||[i*3,15];
-  const tx=G.p.x+dc*CELL,ty=G.p.y+dr*CELL;
-  const w=nearWalk([Math.round(tx/CELL),Math.round((MAPW?MAPW.h:300)-ty/CELL)]);
+  let tx=G.p.x+dc*CELL,ty=G.p.y+dr*CELL,w=null;
+  for(let rad=0;rad<10&&!w;rad++){
+   for(let a=0;a<8;a++){
+    const px=tx+Math.cos(a/8*6.283)*rad*2*CELL,py=ty+Math.sin(a/8*6.283)*rad*2*CELL;
+    const cand=nearWalk([Math.round(px/CELL),Math.round((MAPW?MAPW.h:300)-py/CELL)]);
+    if(placed.every(q=>Math.hypot(q.x-cand.x,q.y-cand.y)>=140)){w=cand;break}}}
+  if(!w)w=nearWalk([Math.round(tx/CELL),Math.round((MAPW?MAPW.h:300)-ty/CELL)]);
+  placed.push({x:w.x,y:w.y});
   return{...d,x:w.x,y:w.y}});
  calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
  running=true;paused=false;last=performance.now();
