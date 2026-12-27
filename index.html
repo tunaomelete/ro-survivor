@@ -217,7 +217,7 @@ button{font:inherit;cursor:pointer}
   <div class="slot" style="margin-top:10px">
     <h4>RO 素材（選用）</h4>
     <p class="note" style="margin:0 0 8px">選你電腦裡 RO 安裝資料夾的 <b>data.grf</b>（可以多選，例如 rdata.grf）。檔案只在你的瀏覽器裡讀取，不會上傳；讀到的圖會記在這個瀏覽器，下次不用再選。</p>
-    <div class="row" style="margin:0"><button class="btn alt" id="grfPick">選擇 .grf 檔</button><input id="grfIn" type="file" accept=".grf" multiple style="display:none"><button class="btn alt" id="grfClear">清除素材</button><button class="btn alt" id="backLogin">回登入畫面</button></div>
+    <div class="row" style="margin:0"><button class="btn alt" id="grfPick">選擇 .grf 檔</button><input id="grfIn" type="file" accept=".grf" multiple style="display:none"><button class="btn alt" id="grfClear">清除素材</button><button class="btn alt" id="backLogin">回登入畫面</button><button class="btn alt" id="switchAcct">切換帳號</button></div>
     <p class="note" id="grfMsg" style="margin:8px 0 0"></p>
     <div class="row" style="margin:8px 0 0"><button class="btn alt" id="bgmPick">選擇 RO 音樂（BGM 資料夾的 mp3，可多選）</button><input id="bgmIn" type="file" accept="audio/*,.mp3" multiple style="display:none"></div>
     <p class="note" id="bgmMsg" style="margin:8px 0 0">選你 RO 資料夾裡 BGM 的 mp3（全選就好），只會存用到的 13 首在這個瀏覽器，不會上傳。沒選就用合成旋律。</p>
@@ -1510,7 +1510,7 @@ function fixMeta(){
  {const P=meta.pet&&typeof meta.pet==='object'?meta.pet:{},eggs={},owned={};
   for(const k in PETS){eggs[k]=Math.max(0,(P.eggs||{})[k]|0);const o=(P.owned||{})[k];if(o)owned[k]={lv:Math.max(1,Math.min(99,o.lv|0||1)),xp:Math.max(0,+o.xp||0),intimacy:Math.max(0,Math.min(1000,o.intimacy|0)),acc:PET_ACC[o.acc]?o.acc:null}}
   meta.pet={eggs,owned,active:owned[P.active]?P.active:null}}
- {const L=meta.look&&typeof meta.look==='object'?meta.look:{};meta.look={sex:L.sex==='f'?'f':'m',hair:Math.max(1,Math.min(20,L.hair|0||0)),hairColor:Math.max(0,Math.min(9,L.hairColor|0||0)),color:/^#[0-9a-f]{6}$/i.test(L.color||'')?L.color:''}} // hair 0＝照職業預設
+ {const L=meta.look&&typeof meta.look==='object'?meta.look:{};meta.look={sex:L.sex==='f'?'f':'m',hair:Math.max(0,Math.min(20,L.hair|0||0)),hairColor:Math.max(0,Math.min(9,L.hairColor|0||0)),color:/^#[0-9a-f]{6}$/i.test(L.color||'')?L.color:''}} // hair 0＝照職業預設
  if(typeof meta.sound!=='boolean')meta.sound=true;
  if(typeof meta.endless!=='boolean')meta.endless=false;
  if(!['none','fast','horde','noheal'].includes(meta.challenge))meta.challenge='none';
@@ -1535,7 +1535,7 @@ function normChar(o,line){
  return ch;
 }
 fixMeta();
-const saveMeta=()=>{try{localStorage.setItem(KEY,JSON.stringify(meta))}catch(e){}};
+const saveMeta=()=>{try{localStorage.setItem(KEY,JSON.stringify(meta))}catch(e){if(!window.__saveWarn){window.__saveWarn=1;setTimeout(()=>toast('⚠ 存檔空間不足，進度可能沒存到，請清理背包/倉庫'),500)}}};
 saveMeta();
 window.claude?.hot?.snapshot?.(()=>meta);
 if(window.claude?.hot?.ready)window.claude.hot.ready(d=>{if(d&&d.cards&&!meta.cards.length){meta=d;fixMeta();}});
@@ -3994,6 +3994,7 @@ async function updateAssets(fromLogin){
 $('grfPick').onclick=async()=>{const f=await pickFiles('grf');if(f&&f.length){await loadGrfs(f);meta.assetVer=BUILD;saveMeta()}};
 $('bgmPick').onclick=async()=>{const f=await pickFiles('bgm');if(f&&f.length)await loadBgmFiles(f)};
 $('updateBtn').onclick=()=>updateAssets(false);
+$('switchAcct')&&($('switchAcct').onclick=()=>{localStorage.removeItem('rolike-last-acct');sessionStorage.removeItem('rolike-acct');sessionStorage.setItem('rolike-skipauto','1');location.reload()});
 $('backLogin').onclick=()=>{$('start').classList.remove('on');$('login').classList.add('on')};
 $('loginId').value=meta.loginId||'';
 // 帳號系統（本機）：帳號清單存 localStorage，密碼存雜湊，每個帳號一份存檔
@@ -4035,7 +4036,7 @@ $('tabReg').onclick=()=>setMode('reg');
 $('tabLogin').onclick=()=>setMode('login');
 if(ACCT)$('loginId').value=ACCT;
 if(sessionStorage.getItem('rolike-auto')){sessionStorage.removeItem('rolike-auto');window.__remembered=1;doLogin()}
-else if(ACCT&&acctList()[ACCT]){window.__remembered=1;$('loginMsg').textContent='已記住帳號 '+ACCT+'，自動登入中…（要切換帳號請回登入畫面）';doLogin()}
+else if(ACCT&&acctList()[ACCT]&&!sessionStorage.getItem('rolike-skipauto')){window.__remembered=1;$('loginMsg').textContent='已記住帳號 '+ACCT+'，自動登入中…（要切換帳號請回登入畫面）';doLogin()}
 $('loginPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginPw').focus()});
 (async()=>{try{const cur=await MAPDB.get('handles');
