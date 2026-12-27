@@ -647,7 +647,7 @@ sk('guillotine',[['guillotine_x2','劇毒武器',10,'p',{crit:.02},[['guillotine
 sk('shadow_chaser',[['shadow_chaser_x1','自動魅影念咒',10,'p',{cdr:.025},[['triangle_shot',3]]]]);
 sk('shadow_chaser',[['shadow_chaser_x2','人體彩繪',10,'a',{pat:'nova',cd:[4,-.1],dmg:[105,24],r:[140,6],c:'#b07aff'},[['shadow_chaser_x1',3]]]]);
 sk('mage',[['mage_x1','石化術',10,'a',{pat:'nova',cd:[4,-.1],dmg:[20,6],r:[140,6],c:'#c8a060'},[['fire_bolt',3]]]]);
-sk('mage',[['mage_x2','火牆',10,'a',{pat:'zone',cd:[5,-.12],dmg:[6,2],r:[130,6],dur:3,c:'#ff8a3a'},[['mage_x1',3]]]]);
+sk('mage',[['mage_x2','火牆',10,'a',{pat:'zone',wall:1,cd:[5,-.12],dmg:[8,3],r:[80,4],dur:4,c:'#ff8a3a'},[['mage_x1',3]]]]);
 sk('wizard',[['wizard_x1','火柱攻擊',10,'a',{pat:'strike',cd:[3.2,-.08],dmg:[49,12],n:[2,.3],r:90,c:'#ff8a3a'},[['meteor_storm',3]]]]);
 sk('wizard',[['wizard_x2','冰刃之牆',10,'a',{pat:'line',cd:[2.8,-.07],dmg:[54,13],r:300,w:70,c:'#9fe0ff'},[['wizard_x1',3]]]]);
 sk('sage',[['sage_x1','水球術',10,'a',{pat:'bolt',cd:[2.2,-.05],dmg:[45,11],n:[2,.3],pierce:2,sp:11,c:'#9fe0ff'},[['auto_spell',3]]]]);
@@ -2223,7 +2223,10 @@ function castSkill(S,lv){
   for(let i=0;i<n;i++)G.delayFx.push({t:.3+i*.16,S,m:tg,dmg,stun,el,c:a.c})}
  else if(a.pat==='strike'){const vis=G.mobs.filter(m=>!m.dead&&Math.abs(m.x-p.x)<W/2&&Math.abs(m.y-p.y)<H/2);if(!vis.length)return false;
   for(let i=0;i<n;i++){const m=vis[Math.floor(Math.random()*vis.length)];area(m.x,m.y,r||40,2);skFx(S,m.x,foot(m),r||40,'strike')}}
- else if(a.pat==='zone'){const tg=nearest(p.x,p.y,500);if(!tg)return false;zoneFx(S,G.zones[G.zones.push({x:tg.x,y:tg.y,r,t:dur,L:dur,tick:0,dmg,c,stun:stun*.25,el,sid:S.id})-1])}
+ else if(a.pat==='zone'){const tg=nearest(p.x,p.y,500);if(!tg)return false;
+  if(a.wall){const ang=Math.atan2(tg.y-p.y,tg.x-p.x),cxp=p.x+Math.cos(ang)*120,cyp=p.y+Math.sin(ang)*120;
+   G.zones.push({x:cxp,y:cyp,r:34,t:dur,L:dur,tick:0,dmg,c,el,sid:S.id,wall:1,ang:ang+Math.PI/2,len:r*2});return true}
+  zoneFx(S,G.zones[G.zones.push({x:tg.x,y:tg.y,r,t:dur,L:dur,tick:0,dmg,c,stun:stun*.25,el,sid:S.id})-1])}
  else if(a.pat==='aura'){if(!a.heal&&!nearest(p.x,p.y,r+60))return false;zoneFx(S,G.zones[G.zones.push({x:p.x,y:p.y,r,t:dur,L:dur,tick:0,dmg,c,follow:1,heal:a.heal?skv(a.heal,lv):0,stun:stun*.25,el,sid:S.id})-1])}
  else if(a.pat==='heal'){if(p.hp>=s.maxHp*.9)return false;const h=Math.round(s.maxHp*skv(a.heal,lv)*(1+(G.stat.int-1)*.01));p.hp=Math.min(s.maxHp,p.hp+h);G.nums.push({x:p.x,y:p.y-34,v:'+'+h,c:0,t:.8,heal:1});skFx(S,p.x,p.y+14,40,'heal',14,false,{follow:1})}
  else if(a.pat==='trap'){if(G.zones.filter(z=>z.trap).length>=5)return false;G.zones.push({x:p.x,y:p.y,r:r||60,t:30,tick:0,dmg,c,trap:1,stun,el,sid:S.id})}
@@ -2444,7 +2447,7 @@ function update(dt){
    continue}
   if(z.turret){z.tick-=dt;if(z.tick<=0){const m=nearest(z.x,z.y,420);z.tick=m?z.rate:.2;if(m){const a=Math.atan2(m.y-z.y,m.x-z.x);G.shots.push({x:z.x,y:z.y,vx:Math.cos(a)*8,vy:Math.sin(a)*8,dmg:z.dmg,life:1,r:6,c:z.c,pierce:1,hitSet:new Set(),el:z.el})}}continue}
   if(z.el)zoneAmb(z,dt);
-  z.tick-=dt;if(z.tick<=0){z.tick=.25;for(const m of G.mobs)if((m.x-z.x)**2+(m.y-z.y)**2<(z.r+m.def.r)**2){hurt(m,z.dmg,undefined,undefined,z.src);if(z.stun&&!m.boss&&Math.random()<z.stun)m.stun=Math.max(m.stun,.6)}
+  z.tick-=dt;if(z.tick<=0){z.tick=.25;for(const m of G.mobs)if(z.wall?(()=>{const dx=Math.cos(z.ang),dy=Math.sin(z.ang),t=Math.max(-z.len/2,Math.min(z.len/2,(m.x-z.x)*dx+(m.y-z.y)*dy));return (m.x-(z.x+dx*t))**2+(m.y-(z.y+dy*t))**2<(34+m.def.r)**2})():(m.x-z.x)**2+(m.y-z.y)**2<(z.r+m.def.r)**2){hurt(m,z.dmg,undefined,undefined,z.src);if(z.stun&&!m.boss&&Math.random()<z.stun)m.stun=Math.max(m.stun,.6)}
    if(z.heal)p.hp=Math.min(s.maxHp,p.hp+s.maxHp*z.heal)}
  }
  G.zones=G.zones.filter(z=>z.t>0);
@@ -2743,6 +2746,11 @@ function draw(){
  for(const z of G.zones){if(!inView(z.x,z.y))continue;const c=z.c||'#fff3b0';
   if(z.trap){cx.fillStyle=c;cx.globalAlpha=.8;cx.beginPath();cx.moveTo(z.x,z.y-8);cx.lineTo(z.x+8,z.y);cx.lineTo(z.x,z.y+8);cx.lineTo(z.x-8,z.y);cx.closePath();cx.fill();cx.globalAlpha=.15;cx.beginPath();cx.arc(z.x,z.y,z.r,0,7);cx.fill()}
   else if(z.turret){cx.globalAlpha=1;cx.fillStyle=c;cx.beginPath();cx.arc(z.x,z.y-6,10,0,7);cx.fill();cx.strokeStyle='#234a14';cx.lineWidth=2;cx.stroke();cx.fillStyle='#ff5a7a';cx.beginPath();cx.arc(z.x,z.y-10,4,0,7);cx.fill()}
+  else if(z.wall){const dx=Math.cos(z.ang),dy=Math.sin(z.ang),n=Math.max(3,Math.round(z.len/36));
+   for(let i=0;i<n;i++){const t=n===1?0:-z.len/2+z.len*i/(n-1),fx=z.x+dx*t,fy=z.y+dy*t,fl=1+Math.sin(G.t*14+i*1.7)*.18;
+    const gr=cx.createRadialGradient(fx,fy,2,fx,fy,30*fl);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.45,'#ff8a3a');gr.addColorStop(1,'#ff3b0000');
+    cx.globalAlpha=.9;cx.fillStyle=gr;cx.beginPath();cx.ellipse(fx,fy-14*fl,17,30*fl,0,0,7);cx.fill()}
+   cx.globalAlpha=1}
   else drawZone(z)}
  cx.globalAlpha=1;
  // 經驗寶石：兩種顏色各一次 fill
