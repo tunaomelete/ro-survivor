@@ -4161,7 +4161,7 @@ $('tabReg').onclick=()=>setMode('reg');
 $('tabLogin').onclick=()=>setMode('login');
 if(ACCT)$('loginId').value=ACCT;
 if(sessionStorage.getItem('rolike-auto')){sessionStorage.removeItem('rolike-auto');window.__remembered=1;doLogin()}
-else if(ACCT&&acctList()[ACCT]&&!sessionStorage.getItem('rolike-skipauto')){window.__remembered=1;$('loginMsg').textContent='已記住帳號 '+ACCT+'，自動登入中…（要切換帳號請回登入畫面）';doLogin()}
+else if(ACCT&&acctList()[ACCT]){window.__remembered=1;$('loginPw').placeholder='已記住密碼，直接按登入';$('loginMsg').textContent='已記住帳號 '+ACCT+'，直接按登入就好。要切換帳號改打別的帳號密碼。'}
 $('loginPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginPw').focus()});
 (async()=>{try{const cur=await MAPDB.get('handles');
