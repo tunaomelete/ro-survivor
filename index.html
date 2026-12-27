@@ -1825,32 +1825,35 @@ function newHub(cls){
  const T=townDef();
  G=makeG(cls,{id:T.id,name:T.name,mul:{hp:1,dmg:1,xp:1}},0,true);
  setWorld(WORLD[T.id]||null);placePlayer((MAPW&&MAPW.spawnRc)||T.spawn);
- const n=nearWalk((MAPW&&MAPW.npcRc)||[T.spawn[0]-6,T.spawn[1]+10]);G.npc={x:n.x,y:n.y};
- // NPC 固定地點：以出生點為中心，固定格子偏移（單位：格）
- const NPC_SPOTS=[[0,-5],[-12,-10],[-6,-10],[0,-10],[6,-10],[12,-10],
-  [-12,-4],[-6,-4],[6,-4],[12,-4],
-  [-12,2],[-6,2],[6,2],[12,2],
-  [-12,8],[-6,8],[0,8],[6,8],[12,8],
-  [-9,14],[-3,14],[3,14],[9,14],[-15,2],[15,2]];
- const placed=[{x:G.npc.x,y:G.npc.y}];
- const openAt=(x,y)=>{let n=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])
-  if(walkAt(x+dx*CELL,y+dy*CELL))n++;return n};
+ // NPC 排位：放在「街道」上——周圍 5×5 格大多可走（寬敞）、不被樹或房子的模型蓋住、彼此保持距離。
+ // 遮擋判斷：模型畫出來的範圍（x0..x1, y0..sy）裡、而且模型有高度的，NPC 站那裡會被擋（或像站在屋頂上）。
+ const tall=(MAPW&&MAPW.objs||[]).filter(o=>!o.flat&&o.hmax>6*SC&&Math.abs((o.x0+o.x1)/2-G.p.x)<60*CELL+(o.x1-o.x0)&&Math.abs(o.sy-G.p.y)<60*CELL+(o.y1-o.y0));
+ const hidden=(x,y)=>{for(const o of tall)if(x>o.x0-24&&x<o.x1+24&&y>o.y0&&y<o.sy+40)return true;return false};
+ const openAt=(x,y,R)=>{let n=0;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++)if(walkAt(x+dx*CELL,y+dy*CELL))n++;return n};
+ const snap=v=>(Math.floor(v/CELL)+.5)*CELL;
+ const placed=[];
+ function pick(cx,cy,minGap,need){
+  let best=null,bestScore=-1e9;
+  for(let rad=0;rad<45;rad++){
+   const nA=Math.max(8,Math.round(rad*6.283/1.5));
+   for(let a=0;a<nA;a++){
+    const px=snap(cx+Math.cos(a/nA*6.283)*rad*CELL),py=snap(cy+Math.sin(a/nA*6.283)*rad*CELL);
+    if(!walkAt(px,py))continue;
+    if(Math.hypot(px-G.p.x,py-G.p.y)<2.5*CELL)continue; // 不要疊在出生點上
+    const open=openAt(px,py,2);if(open<need)continue;   // 5×5 至少 need 格可走＝街道
+    if(hidden(px,py))continue;
+    const minD=placed.length?Math.min(...placed.map(q=>Math.hypot(q.x-px,q.y-py))):999;
+    if(minD<minGap)continue;
+    const score=open*30+Math.min(minD,320)*.5-rad*CELL*.35;
+    if(score>bestScore){bestScore=score;best={x:px,y:py}}}
+   if(best&&rad>14)break}
+  return best}
+ const place=(cx,cy)=>{const p=pick(cx,cy,200,23)||pick(cx,cy,170,20)||pick(cx,cy,140,16)||pick(cx,cy,100,9)||{x:G.p.x+placed.length*40,y:G.p.y+120};placed.push(p);return p};
+ const n0=(MAPW&&MAPW.npcRc)?nearWalk(MAPW.npcRc):nearWalk([T.spawn[0],T.spawn[1]+4]);
+ G.npc=place(n0.x,n0.y);
  G.npcs=HUB_NPCS.map((d,i)=>{
   if(i===0)return{...d,x:G.npc.x,y:G.npc.y};
-  let best=null,bestScore=-1e9;
-  for(let rad=3;rad<40;rad++){
-   for(let a=0;a<24;a++){
-    const px=G.p.x+Math.cos(a/24*6.283)*rad*CELL,py=G.p.y+Math.sin(a/24*6.283)*rad*CELL;
-    if(!walkAt(px,py))continue;
-    const open=openAt(px,py);if(open<6)continue;
-    const minD=Math.min(...placed.map(q=>Math.hypot(q.x-px,q.y-py)));
-    if(minD<170)continue;
-    const score=open*50+Math.min(minD,400)-rad*8;
-    if(score>bestScore){bestScore=score;best={x:px,y:py}}}
-   if(best&&rad>10)break}
-  if(!best)best={x:G.p.x+i*40,y:G.p.y+120};
-  placed.push(best);
-  return{...d,x:best.x,y:best.y}});
+  const p=place(G.p.x,G.p.y);return{...d,x:p.x,y:p.y}});
  calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
  running=true;paused=false;last=performance.now();
  ['start','over','menu','lvup','maps'].forEach(i=>$(i).classList.remove('on'));
@@ -2023,10 +2026,13 @@ function parseGnd(b){
 }
 function parseGat(b){
  if(b.length<14||b[0]!==71||b[1]!==82||b[2]!==65||b[3]!==84)return null; // GRAT
- const w=u32(b,6),h=u32(b,10),walk=new Uint8Array(w*h),shoot=new Uint8Array(w*h);
+ const w=u32(b,6),h=u32(b,10),walk=new Uint8Array(w*h),shoot=new Uint8Array(w*h),gh=new Float32Array(w*h),rw=new Uint8Array(w*h);
+ const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
  // walk：類型 0、3 可走；shoot：投射物能不能飛過（只有 1 是牆，5 懸崖、水這些可以飛過）
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=14+(y*w+x)*20+16;if(o>=b.length)break;const t=b[o],i=(h-1-y)*w+x;walk[i]=t===0||t===3?1:0;shoot[i]=t===1?0:1}
- return{w,h,walk,shoot};
+ // gh／rw：走路面高度（4 角平均，RO 往下是正）和原始可走，照檔案順序（列＝RO 的 y），給模型對齊橋面用
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=14+(y*w+x)*20;if(o+17>b.length)break;const t=b[o+16],i=(h-1-y)*w+x,j=y*w+x;walk[i]=t===0||t===3?1:0;shoot[i]=t===1?0:1;
+  rw[j]=walk[i];gh[j]=(dv.getFloat32(o,true)+dv.getFloat32(o+4,true)+dv.getFloat32(o+8,true)+dv.getFloat32(o+12,true))/4}
+ return{w,h,walk,shoot,gh,rw};
 }
 // 起點：最大一片相連可走區域裡、離地圖中心最近的格子；其他走不到的小區塊當成不能走
 function findStart(w){
@@ -2040,7 +2046,7 @@ function findStart(w){
 }
 async function buildWorld(rec){
  const N=parseGnd(rec.gnd),A=parseGat(rec.gat);if(!N||!A)return null;
- const w={w:A.w,h:A.h,walk:A.walk,shoot:A.shoot,gnd:N,tex:[],chunks:new Map(),keepAll:!!rec.hub};
+ const w={w:A.w,h:A.h,walk:A.walk,shoot:A.shoot,gath:A.gh,gatw:A.rw,gnd:N,tex:[],chunks:new Map(),keepAll:!!rec.hub};
  for(const name of N.tex){const b=rec.tex[name];let im=null;if(b){try{im=await createImageBitmap(new Blob([b],{type:'image/bmp'}))}catch(e){}}w.tex.push(im)}
  // RO 的小地圖：洋紅色去背；大半是洋紅或幾乎單一顏色（沒做小地圖的圖，例如金字塔是灰底）就不用，改用可走格子畫
  if(rec.mini){try{const c=await keyedTexture(rec.mini),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,hist=new Map();let n=0,top=0;
@@ -2144,9 +2150,15 @@ async function buildObjects(w,rec){
   let M=M4.T(o.pos[0]+N.w*5,o.pos[1],o.pos[2]+N.h*5);
   M=M4.mul(M,M4.R(o.rot[2]*Math.PI/180,0,0,1));M=M4.mul(M,M4.R(o.rot[0]*Math.PI/180,1,0,0));M=M4.mul(M,M4.R(o.rot[1]*Math.PI/180,0,1,0));M=M4.mul(M,M4.S(...o.scale));
   // 這個位置的地面高度（RO 的高度往下是正）
-  const gx=Math.max(0,Math.min(N.w-1,Math.floor((o.pos[0]+N.w*5)/10))),gz=Math.max(0,Math.min(N.h-1,Math.floor((o.pos[2]+N.h*5)/10))),g0=N.hgt[gz*N.w+gx];
-  const inst={m,M,g0,x0:1e9,y0:1e9,x1:-1e9,y1:-1e9,sy:-1e9,hmax:0,cv:null};
+  const gx=Math.max(0,Math.min(N.w-1,Math.floor((o.pos[0]+N.w*5)/10))),gz=Math.max(0,Math.min(N.h-1,Math.floor((o.pos[2]+N.h*5)/10)));let g0=N.hgt[gz*N.w+gx];
   const P=m.pos;let base=-1e9;
+  // 橋、碼頭：模型底下的可走格（.gat 走路面）比地形（.gnd，橋下是海底）高很多時，用走路面當地面高度，
+  // 不然整座橋會被當成離地很高、往上偏好幾百 px（伊斯魯得島），跟角色走的位置對不起來
+  if(w.gath){let cnt=0,el=0,sum=0;const step=Math.max(3,Math.floor(P.length/3/400))*3;
+   for(let i=0;i<P.length;i+=step){const x=M[0]*P[i]+M[1]*P[i+1]+M[2]*P[i+2]+M[3],z=M[8]*P[i]+M[9]*P[i+1]+M[10]*P[i+2]+M[11],c=Math.floor(x/5),r=Math.floor(z/5);
+    if(c<0||r<0||c>=w.w||r>=w.h||!w.gatw[r*w.w+c])continue;const gh=w.gath[r*w.w+c],nd=N.hgt[Math.min(N.h-1,r>>1)*N.w+Math.min(N.w-1,c>>1)];cnt++;sum+=gh;if(nd-gh>5)el++}
+   if(cnt>=3&&el>cnt*.3)g0=sum/cnt}
+  const inst={m,M,g0,x0:1e9,y0:1e9,x1:-1e9,y1:-1e9,sy:-1e9,hmax:0,cv:null};
   for(let i=0;i<P.length;i+=3){const x=M[0]*P[i]+M[1]*P[i+1]+M[2]*P[i+2]+M[3],y=M[4]*P[i]+M[5]*P[i+1]+M[6]*P[i+2]+M[7],z=M[8]*P[i]+M[9]*P[i+1]+M[10]*P[i+2]+M[11];
    const X=x*SC,GY=(LIM-z)*SC,Hh=(g0-y)*SC,Y=GY-Hh*OBJ_K;
    if(X<inst.x0)inst.x0=X;if(X>inst.x1)inst.x1=X;if(Y<inst.y0)inst.y0=Y;if(Y>inst.y1)inst.y1=Y;if(Hh>inst.hmax)inst.hmax=Hh;if(Hh<3*SC&&GY>base)base=GY;if(GY>inst.sy)inst.sy=GY}
@@ -3629,7 +3641,8 @@ function hud(){
    $('skillBar').innerHTML=ids.map(id=>`<span style="position:relative;background:#101828cc;border:2px solid #3b4a6b;border-radius:10px;padding:3px">${skIcon(SK[id])}<b style="position:absolute;right:2px;bottom:0;color:#fff;text-shadow:0 1px 2px #000;font-size:11px">${Math.max(G.ch.sk[id]||0,1)}</b></span>`).join('');
   }}
  {const c=$('coord');if(c&&G)c.textContent=(G.hub?townDef().name:G.map.name)+' ('+Math.round(G.p.x/CELL)+', '+Math.round(G.p.y/CELL)+')';
-  const sb=$('spdBtn');if(sb)sb.textContent=(meta.speed||1)+'x';const mb=$('magnetBtn');if(mb)mb.textContent='🧲 磁鐵 ×'+(G.magnetN??3)}
+  const sb=$('spdBtn');if(sb)sb.textContent=(meta.speed||1)+'x';const mb=$('magnetBtn');if(mb)mb.textContent='🧲 磁鐵 ×'+((G&&G.magnetN)??3)}
+ if(!G)return; // 登入畫面還沒開局：每 1.5 秒的 hud() 不要報錯
  const s=G.st;
  const ch=G.ch,jt=ch?`${G.cls.name} B${ch.blv}/J${ch.jlv}`:G.cls.name;
  $('lv').textContent=G.hub?jt:G.map.name+'・'+LAPS[G.lap].name+'・Lv '+G.lv+'・'+jt;
