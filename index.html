@@ -2737,7 +2737,7 @@ function upgradeOptions(){
  const pool=all.filter(o=>!(o.k==='skill'&&(u.skill>=6||!learned)));
  const pick=[];const ev=evoCandidate();
  // 本職業主動技能：解鎖或專屬強化（依技能型態給不同項目）
- const jobIds=Object.values(JOB).filter(j=>j.line===c.line&&j.tier<=c.tier).map(j=>j.id);
+ const jobIds=[];{let cur=G.ch.job;while(cur){jobIds.push(cur);cur=JOB[cur].from}}
  const actives=Object.values(SK).filter(x=>x.t==='a'&&jobIds.includes(x.job)&&!(G.banished&&G.banished[x.id]));
  const skOpt=()=>{if(!actives.length)return null;const S=actives[Math.random()*actives.length|0],a=S.a;
   const has=(G.ch.sk[S.id]>0)||G.runSk[S.id];
