@@ -2797,10 +2797,10 @@ function renderMaps(){
  $('mapList').querySelectorAll('[data-curse]').forEach(b=>b.onclick=()=>{const[id,l]=b.dataset.curse.split(':');meta.curses=meta.curses||{};meta.curses[id]=+l;saveMeta();renderMaps()});
  const eb=$('endlessBtn');if(eb)eb.onclick=()=>{meta.endless=!meta.endless;saveMeta();renderMaps()};
  const cs=$('chalSel');if(cs)cs.onchange=()=>{meta.challenge=cs.value;saveMeta();toast('挑戰模式：'+CHALLENGES[cs.value].name)};
- $('mapList').innerHTML+='<h3 style="margin:14px 0 6px">遠征副本</h3>'+DUNGEONS.map(d=>{
+ $('mapList').insertAdjacentHTML('beforeend','<h3 style="margin:14px 0 6px">遠征副本</h3>'+DUNGEONS.map(d=>{
   const ok=gs>=d.req;return `<div class="slot"><h4>${d.name} <span class="note">王 ${d.boss}・裝備分數 ${d.req}</span></h4>
   <div class="note">普通：怪 HP ×1.6／噩夢 ×2.5／地獄 ×4，獎勵隨難度提高（勳章、點數、高品質裝備）</div>
-  <div class="row" style="margin:6px 0 0">${DUN_DIFF.map((df,i)=>`<button class="btn${i?' alt':''}" data-dun="${d.id}|${i}" ${ok?'':'disabled'}>${df.name}</button>`).join('')}</div></div>`}).join('');
+  <div class="row" style="margin:6px 0 0">${DUN_DIFF.map((df,i)=>`<button class="btn${i?' alt':''}" data-dun="${d.id}|${i}" ${ok?'':'disabled'}>${df.name}</button>`).join('')}</div></div>`}).join(''));
  $('mapList').querySelectorAll('[data-dun]').forEach(b=>b.onclick=()=>{const[id,i]=b.dataset.dun.split('|');
   const d=DUNGEONS.find(x=>x.id===id);meta.dungeonSel={id,diff:+i};meta.mapSel=d.map;saveMeta();
   $('maps').classList.remove('on');goMap(G.cls,d.map)});
