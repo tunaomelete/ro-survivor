@@ -1025,7 +1025,9 @@ const HUB_NPCS=[
  {name:'卡片回收員',dx:-220,dy:-60,c:'#3fa9ff',act:'recycle',hint:'回收重複卡'},
  {name:'裝備商人',dx:220,dy:-60,c:'#ffc93f',act:'shop',hint:'買賣裝備'},
  {name:'寵物飼育員',dx:-220,dy:120,c:'#3fe08a',act:'pet',hint:'寵物'},
- {name:'遠征副本管理員',dx:220,dy:120,c:'#ff5fd2',act:'maps',hint:'遠征副本'},
+ {name:'遠征副本管理員',dx:220,dy:120,c:'#ff5fd2',act:'dungeon',hint:'遠征副本'},
+ {name:'冒險船長',dx:0,dy:0,c:'#3fa9ff',act:'maps',hint:'一般關卡',spr:'4_m_09'},
+ {name:'無盡之塔管理員',dx:0,dy:0,c:'#8a5aff',act:'tower',hint:'無盡之塔',spr:'4_f_09'},
  {name:'傭兵團長',dx:-120,dy:220,c:'#b08aff',act:'merc',hint:'傭兵'},
  {name:'造型師',dx:120,dy:220,c:'#ff8a3a',act:'look',hint:'改外觀'},
  {name:'卡片合成師',dx:-340,dy:-160,c:'#ff9ecb',act:'fuse',hint:'合成卡片',spr:'4_f_04'},
@@ -1563,7 +1565,13 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;
  if(e.key==='c'||e.key==='C'){openChar();return}
  if(e.key==='g'||e.key==='G'){useMagnet();return}
  if((e.key==='h'||e.key==='H')&&G&&!G.hub&&!paused&&G.keptChests>0){G.keptChests--;openChest();return}
- if(e.key==='m'||e.key==='M'){meta.mini=!meta.mini;saveMeta();return}
+ if((e.key==='n'||e.key==='N')&&G&&G.hub&&!paused){paused=true;
+   $('shopTitle').textContent='NPC 導航';$('shopInfo').textContent='點名字自動走過去';
+   $('shopList').innerHTML=(G.npcs||[]).map((n,i)=>`<div class="card"><span><span class="nm">${n.name}</span><br><span class="ef">${n.hint}</span></span><button class="btn alt" data-nav="${i}">前往</button></div>`).join('');
+   $('shop').classList.add('on');
+   $('shopList').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{G.navTarget=G.npcs[+b.dataset.nav];
+    $('shop').classList.remove('on');paused=false;toast('前往 '+G.navTarget.name)});return}
+  if(e.key==='m'||e.key==='M'){meta.mini=!meta.mini;saveMeta();return}
  if(e.key==='f'||e.key==='F'){useFlyWing();return}
  if(e.key==='b'||e.key==='B'){useButterflyWing();return}
  if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();toggleMenu()}
@@ -1608,7 +1616,9 @@ const CHAPTERS=[
  {name:'第二章',maps:['pay_dun02','gef_fild14','alb2trea','iz_dun00']},
  {name:'第三章',maps:['prt_maze03','moc_fild17','moc_pryd04','gl_church']},
 ];
-const diffOf=()=>Object.assign({count:1,dmg:1,hp:1,speed:1,event:1,lv:1},meta.diff||{});
+const diffLvOf=()=>Object.assign({count:5,dmg:5,hp:5,speed:5,event:5,lv:1},meta.diffLv||{});
+const diffMul=lv=>0.5+(lv-1)*0.15;
+const diffOf=()=>{const L=diffLvOf();return{count:diffMul(L.count),dmg:diffMul(L.dmg),hp:diffMul(L.hp),speed:0.7+(L.speed-1)*0.1,event:diffMul(L.event),lv:L.lv}};
 const CURSES=[
  {id:'horde',name:'怪物潮',desc:'生怪 +25／50／80%',v:[.25,.5,.8],score:[.10,.20,.32]},
  {id:'skin',name:'岩石之膚',desc:'一般怪 HP +30／60／100%',v:[.3,.6,1],score:[.10,.20,.32]},
@@ -1806,11 +1816,11 @@ function newHub(cls){
  setWorld(WORLD[T.id]||null);placePlayer((MAPW&&MAPW.spawnRc)||T.spawn);
  const n=nearWalk((MAPW&&MAPW.npcRc)||[T.spawn[0]-6,T.spawn[1]+10]);G.npc={x:n.x,y:n.y};
  // NPC 固定地點：以出生點為中心，固定格子偏移（單位：格）
- const NPC_SPOTS=[[0,-5],[-8,-8],[-4,-8],[0,-8],[4,-8],[8,-8],
-  [-8,-3],[-4,-3],[4,-3],[8,-3],
-  [-8,2],[-4,2],[4,2],[8,2],
-  [-8,7],[-4,7],[0,7],[4,7],[8,7],
-  [-6,12],[-2,12],[2,12],[6,12]];
+ const NPC_SPOTS=[[0,-5],[-12,-10],[-6,-10],[0,-10],[6,-10],[12,-10],
+  [-12,-4],[-6,-4],[6,-4],[12,-4],
+  [-12,2],[-6,2],[6,2],[12,2],
+  [-12,8],[-6,8],[0,8],[6,8],[12,8],
+  [-9,14],[-3,14],[3,14],[9,14],[-15,2],[15,2]];
  G.npcs=HUB_NPCS.map((d,i)=>{
   if(i===0)return{...d,x:G.npc.x,y:G.npc.y};
   const[dc,dr]=NPC_SPOTS[i]||[i*3,15];
@@ -2205,6 +2215,8 @@ function hubUpdate(dt){
  const p=G.p,s=G.st;
  let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  if(joy){mx=joy.dx;my=joy.dy}
+ if(!mx&&!my&&G.navTarget){const dx=G.navTarget.x-p.x,dy=G.navTarget.y-p.y,d=Math.hypot(dx,dy);
+  if(d<70){G.navTarget=null;toast('到了')}else{mx=dx/d;my=dy/d}}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
  moveBy(p,mx*s.spd*60*dt,my*s.spd*60*dt);
  p.moving=ml>.15;p.at+=dt;if(p.moving)p.dir=DIR(mx,my);
@@ -2405,29 +2417,55 @@ function renderRebirth(){
   meta.rebirth=(meta.rebirth||0)+1;saveMeta();calcStats();sfx('god');
   toast('轉生成功！第 '+meta.rebirth+' 轉');renderRebirth()};
 }
+let lottoPick=[];
+function lottoState(){
+ const hour=Math.floor(Date.now()/3600000);
+ meta.lotto=meta.lotto||{hour,jackpot:100000,bets:[],lastWin:null};
+ if(meta.lotto.hour!==hour){
+  // 開獎上一小時
+  const win=new Set();let seed=meta.lotto.hour*2654435761>>>0;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  while(win.size<6)win.add(1+Math.floor(rnd()*52));
+  let prize=0,hitMax=0;
+  for(const bet of meta.lotto.bets){const hit=bet.filter(x=>win.has(x)).length;hitMax=Math.max(hitMax,hit);
+   prize+=[0,0,0,1000,5000,30000,0][hit];if(hit===6)prize+=meta.lotto.jackpot}
+  const wonJackpot=meta.lotto.bets.some(b=>b.filter(x=>win.has(x)).length===6);
+  meta.zeny+=prize;
+  meta.lotto={hour,jackpot:wonJackpot?100000:meta.lotto.jackpot+50000,bets:[],
+   lastWin:{nums:[...win].sort((a,b)=>a-b),prize,hitMax}};
+  saveMeta();
+ }
+ return meta.lotto;
+}
 function renderLucky(){
+ const L=lottoState(),mins=60-new Date().getMinutes();
  $('shopTitle').textContent='幸運商人';
- $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString();
+ $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・樂透獎金累積 '+L.jackpot.toLocaleString()+' 點・約 '+mins+' 分鐘後開獎';
  $('shopList').innerHTML=`<div class="row" style="justify-content:center">
-  <button class="btn" id="guessBtn">猜拳（100 點，贏 250）</button>
-  <button class="btn" id="lottoBtn">樂透隨機選號（500 點）</button></div>
-  <div id="luckyResult" style="text-align:center;font-weight:800;margin-top:10px;line-height:1.8"></div>
-  <div class="note">樂透：選 6 個號碼（1～52），中 3 個以上有獎，頭獎 100,000 點。</div>`;
+  <button class="btn" id="guessBtn">猜拳（100 點，贏 190）</button></div>
+  <p class="note">樂透：選 6 個號碼（1～52）下注 500 點，每小時開獎，最多 10 注（已下 ${L.bets.length} 注）。中 3/4/5 個獎 1,000/5,000/30,000，6 個全中拿累積獎金，沒人中獎金每小時 +50,000 累積。</p>
+  ${L.lastWin?`<p class="note">上期開獎：${L.lastWin.nums.join(' ')}${L.lastWin.prize?'，你中了 '+L.lastWin.prize.toLocaleString()+' 點':''}</p>`:''}
+  <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">
+  ${Array.from({length:52},(_,i)=>i+1).map(n=>`<button class="btn${lottoPick.includes(n)?'':' alt'}" data-lotto="${n}" style="padding:4px 0;width:40px">${n}</button>`).join('')}
+  </div>
+  <div class="row" style="justify-content:center;margin-top:8px">
+   <button class="btn alt" id="lottoRandom">隨機選號</button>
+   <button class="btn" id="lottoBet" ${lottoPick.length===6&&L.bets.length<10?'':'disabled'}>下注（500 點）已選 ${lottoPick.length}/6</button></div>
+  ${L.bets.length?'<p class="note">本期注單：'+L.bets.map(b=>b.join(' ')).join('；')+'</p>':''}
+  <div id="luckyResult" style="text-align:center;font-weight:800;margin-top:10px;line-height:1.8"></div>`;
  $('guessBtn').onclick=()=>{if(meta.zeny<100){$('luckyResult').textContent='點數不夠';return}
   meta.zeny-=100;const mine=['✊','✌️','✋'][Math.random()*3|0],cpu=['✊','✌️','✋'][Math.random()*3|0];
   const win=(mine==='✊'&&cpu==='✌️')||(mine==='✌️'&&cpu==='✋')||(mine==='✋'&&cpu==='✊');
   if(win)meta.zeny+=190;else if(mine===cpu)meta.zeny+=100;
-  $('luckyResult').innerHTML='你 '+mine+' vs 商人 '+cpu+'<br>'+(win?'贏了！+250 點':mine===cpu?'平手，退回 100 點':'輸了');
-  saveMeta();$('shopInfo').textContent='點數 '+meta.zeny.toLocaleString();hubUi()};
- $('lottoBtn').onclick=()=>{if(meta.zeny<500){$('luckyResult').textContent='點數不夠';return}
-  meta.zeny-=500;const pick=new Set(),win=new Set();
-  while(pick.size<6)pick.add(1+Math.random()*52|0);
-  while(win.size<6)win.add(1+Math.random()*52|0);
-  const hit=[...pick].filter(x=>win.has(x)).length;
-  const prize=[0,0,0,1000,5000,30000,100000][hit];meta.zeny+=prize;
-  $('luckyResult').innerHTML='你的號碼 '+[...pick].sort((a,b)=>a-b).join(' ')+'<br>開獎 '+[...win].sort((a,b)=>a-b).join(' ')
-   +'<br>中 '+hit+' 個'+(prize?'，獎金 '+prize.toLocaleString()+' 點':'，沒中獎');
-  saveMeta();$('shopInfo').textContent='點數 '+meta.zeny.toLocaleString();hubUi()};
+  saveMeta();renderLucky();
+  $('luckyResult').innerHTML='你 '+mine+' vs 商人 '+cpu+'<br>'+(win?'贏了！+190 點':mine===cpu?'平手，退回 100 點':'輸了');hubUi()};
+ $('shopList').querySelectorAll('[data-lotto]').forEach(b=>b.onclick=()=>{const n=+b.dataset.lotto;
+  lottoPick=lottoPick.includes(n)?lottoPick.filter(x=>x!==n):lottoPick.length<6?[...lottoPick,n]:lottoPick;
+  renderLucky()});
+ $('lottoRandom').onclick=()=>{const s=new Set();while(s.size<6)s.add(1+Math.random()*52|0);
+  lottoPick=[...s].sort((a,b)=>a-b);renderLucky()};
+ const bet=$('lottoBet');if(bet)bet.onclick=()=>{if(meta.zeny<500||lottoPick.length!==6||L.bets.length>=10)return;
+  meta.zeny-=500;L.bets.push([...lottoPick].sort((a,b)=>a-b));lottoPick=[];saveMeta();renderLucky();hubUi()};
 }
 function renderIdle(){
  const now=Date.now(),idle=meta.idle;
@@ -2555,6 +2593,47 @@ function renderRecyclePanel(){
  const d1=$('rcDraw1');if(d1)d1.onclick=()=>draw(1);
  const d10=$('rcDraw10');if(d10)d10.onclick=()=>draw(10);
 }
+function renderDungeonPanel(){
+ const gs=gearScore();
+ $('shopTitle').textContent='遠征副本管理員';
+ $('shopInfo').textContent='裝備分數 '+gs+'・選副本與難度直接出發';
+ $('shopList').innerHTML=DUNGEONS.map(d=>{const ok=gs>=d.req;
+  return `<div class="slot"><h4>${d.name} <span class="note">王 ${d.boss}・裝備分數 ${d.req}</span></h4>
+  <div class="note">普通怪 HP ×1.6／噩夢 ×2.5／地獄 ×4，獎勵隨難度提高</div>
+  <div class="row" style="margin:6px 0 0">${DUN_DIFF.map((df,i)=>`<button class="btn${i?' alt':''}" data-dun2="${d.id}|${i}" ${ok?'':'disabled'}>${df.name}</button>`).join('')}</div></div>`}).join('');
+ $('shopList').querySelectorAll('[data-dun2]').forEach(b=>b.onclick=()=>{const[id,i]=b.dataset.dun2.split('|');
+  const d=DUNGEONS.find(x=>x.id===id);meta.dungeonSel={id,diff:+i};meta.mapSel=d.map;saveMeta();
+  $('shop').classList.remove('on');goMap(G.cls,d.map)});
+}
+function renderTowerPanel(){
+ $('shopTitle').textContent='無盡之塔管理員';
+ $('shopInfo').textContent='無盡模式與詛咒在這裡設定，出發找冒險船長';
+ $('shopList').innerHTML=
+  `<div class="row"><button class="btn ${meta.endless?'':'alt'}" id="towerEndless">♾ 無盡模式：${meta.endless?'開':'關'}</button></div>`+
+  CURSES.map(c=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
+   <span style="flex:1"><b>${c.name}</b> <span class="note">${c.desc}</span></span>
+   ${[0,1,2,3].map(l=>`<button class="btn${curseLv(c.id)===l?'':' alt'}" data-tcurse="${c.id}:${l}" style="padding:2px 8px">${l===0?'關':'I II III'.split(' ')[l-1]}</button>`).join('')}
+  </div>`).join('')+
+  `<p class="note">詛咒點數倍率 ×${curseScore().toFixed(2)}</p>`;
+ $('towerEndless').onclick=()=>{meta.endless=!meta.endless;saveMeta();renderTowerPanel()};
+ $('shopList').querySelectorAll('[data-tcurse]').forEach(b=>b.onclick=()=>{const[id,l]=b.dataset.tcurse.split(':');
+  meta.curses=meta.curses||{};meta.curses[id]=+l;saveMeta();renderTowerPanel()});
+}
+function renderLookPanel(){
+ $('shopTitle').textContent='造型師';
+ $('shopInfo').textContent='隨時免費更換性別、髮型、髮色';
+ renderLookTab();
+ $('shopList').innerHTML=$('lookBox').innerHTML;
+ const bind=(id,fn)=>{const el=$(id);if(el)fn(el)};
+ // lookBox 的元素被複製後 id 重複，改在 shopList 內找
+ const q=sel=>$('shopList').querySelector(sel);
+ const sex=q('#lookSex2'),hair=q('#lookHair2'),hc=q('#lookHairColor2');
+ if(hair)hair.value=String(meta.look.hair);
+ if(hc)hc.value=String(meta.look.hairColor||0);
+ if(sex)sex.onclick=async()=>{meta.look.sex=meta.look.sex==='f'?'m':'f';saveMeta();renderLookPanel();await updateAssets(false);renderLookPanel()};
+ if(hair)hair.onchange=async e=>{e.target.blur();meta.look.hair=+e.target.value;saveMeta();renderLookPanel();await updateAssets(false);renderLookPanel()};
+ if(hc)hc.onchange=async e=>{e.target.blur();meta.look.hairColor=+e.target.value;saveMeta();renderLookPanel();await updateAssets(false);renderLookPanel()};
+}
 function renderPetPanel(){
  $('shopTitle').textContent='寵物飼育員';
  $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・買蛋、孵化、餵食、帶出門都在這裡';
@@ -2585,7 +2664,9 @@ function npcAct(){
  const n=G.nearNpcObj;if(!n){openMaps();return}
  if(n.act==='kafra')openKafra();
  else if(n.act==='maps')openMaps();
- else if(n.act==='look'){paused=true;menuTab='look';renderMenu();$('menu').classList.add('on')}
+ else if(n.act==='look'){paused=true;renderLookPanel();$('shop').classList.add('on')}
+ else if(n.act==='dungeon'){paused=true;renderDungeonPanel();$('shop').classList.add('on')}
+ else if(n.act==='tower'){paused=true;renderTowerPanel();$('shop').classList.add('on')}
  else if(n.act==='recycle'){paused=true;renderRecyclePanel();$('shop').classList.add('on')}
  else if(n.act==='pet'){paused=true;renderPetPanel();$('shop').classList.add('on')}
  else if(n.act==='smith'){paused=true;renderSmith();$('shop').classList.add('on')}
@@ -2635,16 +2716,16 @@ function renderMaps(){
   <button class="btn ${meta.endless?'':'alt'}" id="endlessBtn">♾ 無盡模式：${meta.endless?'開':'關'}</button>
   <label class="note">挑戰 <select id="chalSel">${Object.entries(CHALLENGES).map(([k,v])=>`<option value="${k}" ${meta.challenge===k?'selected':''}>${v.name}（${v.desc}，點數 ×${v.zeny}）</option>`).join('')}</select></label>
   <span class="note">🏆 成就 ${Object.keys(meta.ach).length}／${ACHS.length}</span></div>`;
- const chIdx=meta.chapter||0,d=diffOf();
+ const chIdx=meta.chapter||0,d=diffLvOf();
  const slider=(k,label,min,max,step,fmt)=>`<label class="note" style="display:flex;align-items:center;gap:8px">${label}
   <input type="range" data-diff="${k}" min="${min}" max="${max}" step="${step}" value="${d[k]}" style="flex:1">
   <b style="min-width:52px;text-align:right">${fmt(d[k])}</b></label>`;
- const diffBar=`<div class="slot" style="margin-bottom:10px"><h4>修煉場・難度調整 <span class="note">掉寶／點數 ×${diffReward().toFixed(2)}</span></h4>
-  ${slider('count','敵人數量',.5,3,.1,v=>Math.round(v*100)+'%')}
-  ${slider('dmg','敵人傷害',.5,3,.1,v=>Math.round(v*100)+'%')}
-  ${slider('hp','敵人 HP',.5,3,.1,v=>Math.round(v*100)+'%')}
-  ${slider('speed','敵方速度',.5,2,.1,v=>Math.round(v*100)+'%')}
-  ${slider('event','事件數量（精英）',.5,3,.1,v=>Math.round(v*100)+'%')}
+ const diffBar=`<div class="slot" style="margin-bottom:10px"><h4>冒險難度 <span class="note">掉寶／點數 ×${diffReward().toFixed(2)}</span></h4>
+  ${slider('count','敵人數量',1,10,1,v=>'Lv '+v)}
+  ${slider('dmg','敵人傷害',1,10,1,v=>'Lv '+v)}
+  ${slider('hp','敵人 HP',1,10,1,v=>'Lv '+v)}
+  ${slider('speed','敵方速度',1,10,1,v=>'Lv '+v)}
+  ${slider('event','事件數量（精英）',1,10,1,v=>'Lv '+v)}
   ${slider('lv','刷關等級',1,20,1,v=>'Lv '+v)}</div>`;
  const curseBar=`<div class="slot" style="margin-bottom:10px"><h4>無限之塔・詛咒 <span class="note">點數倍率 ×${curseScore().toFixed(2)}</span></h4>
   ${CURSES.map(c=>`<div style="display:flex;align-items:center;gap:8px;margin:2px 0">
@@ -2658,7 +2739,7 @@ function renderMaps(){
   <div class="note">怪物：${m.mobs.map(i=>MOBDEF[i].name).join('、')}<br>頭目：${m.bosses.map(([i,t])=>MOBDEF[i].name+'（'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'）').join('、')}，MVP 是 <b>${mvp.name}</b><br>地圖倍率：HP ×${m.mul.hp}、傷害 ×${m.mul.dmg}、經驗 ×${m.mul.xp}；${L.name} 再乘 HP ×${L.hp}、傷害 ×${L.dmg}，掉 ${GRADES[P.lap]} 卡<br>裝備分數門檻：<b style="color:${ok?'#3f8f3a':'#c0392b'}">${req}</b>${ok?'':'（還差 '+(req-gs)+'，先精煉／升星／插卡）'}${meta.records[m.id+'|'+P.lap]?'｜紀錄：擊殺 '+meta.records[m.id+'|'+P.lap].kills+(meta.records[m.id+'|'+P.lap].win?'・已通關':''):''}</div>
   <div class="row" style="margin:6px 0 0">${LAPS.map((l,i)=>`<button class="btn${i===P.lap?'':' alt'}" style="padding:6px 10px;min-height:36px" data-ml="${m.id}|${i}" ${i>P.open?'disabled':''} aria-pressed="${i===P.lap}">${l.name}${i>P.open?' 🔒':''}</button>`).join('')}<button class="btn" style="margin-left:auto" data-go="${m.id}" ${ok?'':'disabled'}>出發</button></div></div>`}).join('');
  $('mapList').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{meta.chapter=+b.dataset.ch;saveMeta();renderMaps()});
- $('mapList').querySelectorAll('[data-diff]').forEach(r=>{r.oninput=()=>{r.nextElementSibling.textContent=r.dataset.diff==='lv'?'Lv '+r.value:Math.round(r.value*100)+'%'};r.onchange=()=>{meta.diff=diffOf();meta.diff[r.dataset.diff]=+r.value;saveMeta();renderMaps()}});
+ $('mapList').querySelectorAll('[data-diff]').forEach(r=>{r.oninput=()=>{r.nextElementSibling.textContent='Lv '+r.value};r.onchange=()=>{meta.diffLv=diffLvOf();meta.diffLv[r.dataset.diff]=+r.value;saveMeta();renderMaps()}});
  $('mapList').querySelectorAll('[data-curse]').forEach(b=>b.onclick=()=>{const[id,l]=b.dataset.curse.split(':');meta.curses=meta.curses||{};meta.curses[id]=+l;saveMeta();renderMaps()});
  const eb=$('endlessBtn');if(eb)eb.onclick=()=>{meta.endless=!meta.endless;saveMeta();renderMaps()};
  const cs=$('chalSel');if(cs)cs.onchange=()=>{meta.challenge=cs.value;saveMeta();toast('挑戰模式：'+CHALLENGES[cs.value].name)};
@@ -2699,7 +2780,7 @@ function kill(m){
  if(m.boss){meta.fest=(meta.fest||0)+1;const got=mvpMats(G.lap),txt=[],md=mvpMedal(G.lap);meta.medal+=md;G.medal+=md;txt.push('遠征勳章 ×'+md);for(const[k,n]of Object.entries(got))if(n>0){meta.mats[k]=(meta.mats[k]||0)+n;G.mats[k]=(G.mats[k]||0)+n;txt.push(k+' ×'+n)}{const it=rollGear(G.lap);if(meta.bag.length<BAG_MAX){meta.bag.push(it);G.gear.push(it);txt.push(QUALITY[it.q]+'・'+it.sl)}else txt.push('裝備背包滿了')}if(Math.random()<.25){const ids=Object.keys(PETS),id=ids[Math.random()*ids.length|0];meta.pet.eggs[id]++;txt.push(PETS[id].egg+'（在選單孵化）')}saveMeta();setTimeout(()=>toast('獲得 '+txt.join('、')),2300)}
  if(!m.boss&&Math.random()<(m.elite?.3:.008)*(G.st.drop||1)){const it=rollGear(G.lap);
   if(meta.bag.length<BAG_MAX){meta.bag.push(it);saveMeta();toast('掉落裝備：'+(gearDisplayName(it)+'・'+QUALITY[it.q])+'（選單可換上或賣出）')}else toast('掉落裝備但背包滿了')}
- const chance=m.boss||m.elite?1:.012*(G.st.drop||1); // LUK 提高掉卡率
+ const chance=m.boss||m.elite?1:.012*(G.st.drop||1)*diffReward(); // LUK 提高掉卡率
  if(Math.random()<chance){const g=G.lap;const c={id:(!m.boss&&!m.elite&&Math.random()<.35)?'extra'+Math.floor(Math.random()*128):m.def.card,g};meta.cards.push(c);G.drops.push(c);meta.seen[c.id]=1;dailyProg('card');saveMeta();sfx('card');toast('獲得 '+CARDS[c.id].name+(g?'・'+GRADES[g]:''))}
 }
 function attack(){G.curSrc='普攻';
