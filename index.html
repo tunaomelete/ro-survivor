@@ -2749,16 +2749,16 @@ function openKafra(){
  paused=true;const T=townDef();
  $('mapList').innerHTML='<h3 style="margin:0 0 8px">卡普拉傳送（目前在 '+T.name+'）</h3>'+
   '<div class="row" style="margin:0 0 12px"><button class="btn" id="kafraGo">出發探險（選地圖）</button></div>'+
-  TOWNS.map(t=>`<div class="slot"><h4>${t.name}${t.id===T.id?'（目前位置）':''}${meta.homeTown===t.id?' 🏠 我的主城':''}</h4>
+  TOWNS.map(t=>`<div class="slot"><h4>${t.name}${t.id===T.id?'（目前位置）':''}${meta.homeTown===t.id?' 🏠 紀錄存檔點':''}</h4>
    <div class="row" style="margin:6px 0 0"><button class="btn" data-town="${t.id}" ${t.id===T.id?'disabled':''}>傳送到${t.name}</button>
-   <button class="btn alt" data-home="${t.id}">設為我的主城</button></div></div>`).join('');
+   <button class="btn alt" data-home="${t.id}">紀錄存檔點</button></div></div>`).join('');
  $('maps').classList.add('on');
  $('kafraGo').onclick=()=>openMaps();
  $('mapList').querySelectorAll('[data-town]').forEach(b=>b.onclick=async()=>{
   meta.town=b.dataset.town;saveMeta();$('maps').classList.remove('on');paused=false;
   toast('傳送到 '+townDef().name+'…');await goHub(G.cls)});
  $('mapList').querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{
-  meta.homeTown=b.dataset.home;saveMeta();toast('主城設為 '+(TOWNS.find(t=>t.id===meta.homeTown)||{}).name);openKafra()});
+  meta.homeTown=b.dataset.home;saveMeta();toast('紀錄存檔點設為 '+(TOWNS.find(t=>t.id===meta.homeTown)||{}).name);openKafra()});
 }
 function openMaps(){
  if(!G||!G.hub)return;paused=true;renderMaps();$('maps').classList.add('on');
@@ -3683,11 +3683,12 @@ function useFlyWing(){
 }
 function useButterflyWing(){
  if(!G||!running||paused||G.dead)return;
- if(G.hub){toast('已經在普隆德拉了');return}
+ if(G.hub&&(meta.town||'prontera')===(meta.homeTown||'prontera')){toast('已經在紀錄的主城了');return}
  if(meta.items.bfly<=0){toast('沒有蝴蝶翅膀了，在「裝備・卡片」選單買（'+WINGS.bfly.price+' 點）');return}
  meta.items.bfly--;saveMeta();wingUi();sfx('wing');
  const cls=G.cls;saveMeta(); // 這局的點數、卡片、裝備在拿到時就已入帳，這裡只是存檔
- toast('蝴蝶翅膀：回到普隆德拉');
+ meta.town=meta.homeTown||'prontera';saveMeta();
+ toast('蝴蝶翅膀：回到'+townDef().name);
  goHub(cls);
 }
 $('flyBtn').onclick=useFlyWing;$('bflyBtn').onclick=useButterflyWing;
