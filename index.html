@@ -1566,9 +1566,9 @@ const joyEl=document.getElementById('joy'),joyKnob=joyEl.querySelector('i');
 let joy=null;
 cv.addEventListener('pointerdown',e=>{
  if(G&&G.hub&&!paused){const r=cv.getBoundingClientRect();
-  const sx=(e.clientX-r.left)*(cv.width/r.width),sy=(e.clientY-r.top)*(cv.height/r.height);
-  if(Math.hypot(sx-cv.width/2,sy-(cv.height/2-20))<52){toggleMenu();return}
-  const wx=G.p.x+(sx-cv.width/2),wy=G.p.y+(sy-cv.height/2);
+  const sx=e.clientX-r.left,sy=e.clientY-r.top;
+  if(Math.hypot(sx-W/2,sy-(H/2-20))<52){toggleMenu();return}
+  const wx=G.p.x+(sx-W/2),wy=G.p.y+(sy-H/2);
   const npc=(G.npcs||[]).find(n=>Math.hypot(n.x-wx,n.y-wy)<70);
   if(npc){G.nearNpcObj=npc;G.nearNpc=true;npcAct();return}}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};joyEl.style.display='block';joyEl.style.left=(e.clientX-60)+'px';joyEl.style.top=(e.clientY-60)+'px';joyKnob.style.transform='';});
 addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;joyKnob.style.transform=`translate(${dx}px,${dy}px)`});
@@ -1796,11 +1796,23 @@ function newHub(cls){
  G=makeG(cls,{id:T.id,name:T.name,mul:{hp:1,dmg:1,xp:1}},0,true);
  setWorld(WORLD[T.id]||null);placePlayer((MAPW&&MAPW.spawnRc)||T.spawn);
  const n=nearWalk((MAPW&&MAPW.npcRc)||[T.spawn[0]-6,T.spawn[1]+10]);G.npc={x:n.x,y:n.y};
- G.npcs=HUB_NPCS.map((d,i)=>{
-  const col=i%6,row=Math.floor(i/6);
-  const dx=(col-2.5)*150,dy=(row-1.5)*170+(row>=2?90:-90);
-  const w=nearWalk([Math.round((G.p.x+dx)/CELL),Math.round((MAPW?MAPW.h:300)-(G.p.y+dy)/CELL)]);
-  return{...d,x:w.x,y:w.y}});
+ G.npcs=[];const placed=[{x:G.p.x,y:G.p.y},{x:G.npc.x,y:G.npc.y}];
+ HUB_NPCS.forEach((d,i)=>{
+  if(i===0){G.npcs.push({...d,x:G.npc.x,y:G.npc.y});return}
+  const col=i%5,row=Math.floor(i/5);
+  const tx=G.p.x+(col-2)*170,ty=G.p.y+(row-2)*190+(row>=2?110:-110);
+  let best=null,bestScore=1e18;
+  for(let rad=0;rad<40&&!best;rad+=2)
+   for(let a=0;a<16;a++){
+    const x=tx+Math.cos(a/16*6.283)*rad*CELL,y=ty+Math.sin(a/16*6.283)*rad*CELL;
+    if(!walkAt(x,y))continue;
+    const minD=Math.min(...placed.map(q=>Math.hypot(q.x-x,q.y-y)));
+    if(minD<110)continue;
+    const score=Math.hypot(x-tx,y-ty);
+    if(score<bestScore){bestScore=score;best={x,y}}
+   }
+  if(!best)best=nearWalk([Math.round(tx/CELL),Math.round((MAPW?MAPW.h:300)-ty/CELL)]);
+  placed.push(best);G.npcs.push({...d,x:best.x,y:best.y})});
  G.npcs[0].x=G.npc.x;G.npcs[0].y=G.npc.y;
  calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
  running=true;paused=false;last=performance.now();
