@@ -1761,7 +1761,7 @@ function newHub(cls){
  setWorld(WORLD[T.id]||null);placePlayer((MAPW&&MAPW.spawnRc)||T.spawn);
  const n=nearWalk((MAPW&&MAPW.npcRc)||[T.spawn[0]-6,T.spawn[1]+10]);G.npc={x:n.x,y:n.y};
  G.npcs=HUB_NPCS.map(d=>{const w=nearWalk([Math.round((G.p.x+d.dx)/CELL),Math.round((MAPW?MAPW.h:300)-(G.p.y+d.dy)/CELL)]);
-  return{...d,x:G.p.x+d.dx,y:G.p.y+d.dy}});
+  return{...d,x:w.x,y:w.y}});
  G.npcs[0].x=G.npc.x;G.npcs[0].y=G.npc.y;
  calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
  running=true;paused=false;last=performance.now();
@@ -3523,7 +3523,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-27-npcs1'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-27-npcs2'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -3937,10 +3937,15 @@ async function loadGrfs(fileList,onlyMissing){
  }
  // 傳送員（NPC）
  try{if(!(onlyMissing&&ANIM.npc_kafra)){const p='data\\sprite\\npc\\4_f_kafra1',spr=await getExact(p+'.spr'),act=await getExact(p+'.act');if(spr&&act)await save('npc_kafra','傳送員',{spr,act,scale:1.2})}}catch(e){}
- for(let i=1;i<HUB_NPCS.length;i++){const d=HUB_NPCS[i];if(!d.spr)continue;
-  if(onlyMissing&&ANIM['npc_'+i])continue;
-  try{const pp='data\\sprite\\npc\\'+d.spr,spr=await getExact(pp+'.spr'),act=await getExact(pp+'.act');
-   if(spr&&act)await save('npc_'+i,d.name,{spr,act,scale:1.2})}catch(e){}}
+ {const npcFiles=[];for(const g of grfs)for(const[n]of g.files)
+   if(n.includes('sprite\\npc\\')&&n.endsWith('.spr'))npcFiles.push(n.split('\\').pop().slice(0,-4));
+  const used=new Set(HUB_NPCS.map(d=>d.spr).filter(Boolean));
+  for(let i=1;i<HUB_NPCS.length;i++){const d=HUB_NPCS[i];
+   if(onlyMissing&&ANIM['npc_'+i])continue;
+   const cands=[d.spr,...npcFiles.filter(x=>!used.has(x))].filter(Boolean);
+   for(const name of cands){try{const pp='data\\sprite\\npc\\'+name,
+     spr=await getExact(pp+'.spr'),act=await getExact(pp+'.act');
+    if(spr&&act){await save('npc_'+i,d.name,{spr,act,scale:1.2});used.add(name);break}}catch(e){}}}}
  // 地圖：.gnd、.gat 和地面貼圖
  const mapGot=[],mapMiss=[];
  for(const id of [...TOWNS.map(t=>t.id),...MAPS.map(m=>m.id)]){
