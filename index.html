@@ -225,8 +225,9 @@ button{font:inherit;cursor:pointer}
 </div></div>
 
 <div class="ov" id="lvup"><div class="pn">
-  <h2>升級！</h2><p>選一個強化</p>
+  <h2>升級！</h2><p>選一個強化（技能選項是本職業的主動技能）</p>
   <div class="grid" id="lvOpts"></div>
+  <div class="row"><button class="btn alt" id="lvReroll">🎲 重抽</button><button class="btn alt" id="lvSkip">放棄（+300 點）</button></div>
 </div></div>
 
 <div class="ov" id="menu"><div class="pn">
@@ -1489,7 +1490,7 @@ function makeG(cls,map,lap,hub){
   p:{x:0,y:0,hp:cls.hp,face:0,inv:0,dir:0,at:0,atk:0,atkLen:0,moving:false,hurt:0},
   up:{hp:0,spd:0,dmg:0,as:0,area:0,crit:0,regen:0,armor:0,proj:0,pierce:0,steal:0,magnet:0,skill:0},
   mobs:[],shots:[],gems:[],fx:[],parts:[],sfx:[],nums:[],zones:[],corpses:[],ants:[],antT:3,dead:0,deadT:0,
-  atkT:0,skT:{},spawnT:0,bossIdx:0,drops:[],st:null,stat:null,zeny:0,mats:{},medal:0,gear:[],merc:null,mst:null,mercXp:0,flow:null,npc:null,bxp0:0,pet:null,delayFx:[],chests:[],evo:{}};
+  atkT:0,skT:{},spawnT:0,bossIdx:0,drops:[],st:null,stat:null,zeny:0,mats:{},medal:0,gear:[],merc:null,mst:null,mercXp:0,flow:null,npc:null,bxp0:0,pet:null,delayFx:[],chests:[],evo:{},enh:{},runSk:{},reroll:3};
 }
 // 出發探險：mapId 不給就用上次選的地圖
 function newRun(cls,mapId){
@@ -1994,14 +1995,19 @@ function evoCandidate(){
 }
 function skillTick(dt){
  const ch=G.ch;if(!ch)return;
- for(const id in ch.sk){const S=SK[id],lv=ch.sk[id];if(!S||S.t!=='a'||lv<=0)continue;
+ const ids=new Set([...Object.keys(ch.sk),...Object.keys(G.runSk||{})]);
+ for(const id of ids){const S=SK[id],lv=Math.max(ch.sk[id]||0,G.runSk[id]?1:0);if(!S||S.t!=='a'||lv<=0)continue;
   if(Object.values(G.evo).includes(id))continue; // 被進化吸收的技能不再施放
+  const enh=(G.enh||{})[id]||{};
   let t=G.skT[id];if(t===undefined)t=Math.random()*.8;t-=dt*G.st.cdSpd;
-  if(t<=0)t=castSkill(S,lv)?Math.max(.3,skv(S.a.cd,lv)*(G.evo[id]?.7:1)):.3;G.skT[id]=t}
+  if(t<=0){const ok=castSkill(S,lv);
+   if(ok&&enh.double&&Math.random()<enh.double*.15)castSkill(S,lv); // 雙倍施放
+   t=ok?Math.max(.3,skv(S.a.cd,lv)*(G.evo[id]?.7:1)*Math.pow(.88,enh.cd||0)):.3}
+  G.skT[id]=t}
 }
 function castSkill(S,lv){
- const a=S.a,p=G.p,s=G.st,evo=G.evo[S.id]?1:0,k=(1+s.skDmg)*(evo?2.5:1),dmg=skv(a.dmg||0,lv)*k,r=(a.r!==undefined?skv(a.r,lv):0)*s.area*(evo?1.4:1),c=a.c||'#fff';
- const stun=a.stun!==undefined?skv(a.stun,lv):0,many=a.pat==='bolt'||a.pat==='fan'?s.proj:0,n=Math.max(1,Math.floor(skv(a.n===undefined?1:a.n,lv)+1e-9)+many+(evo?2:0));
+ const a=S.a,p=G.p,s=G.st,evo=G.evo[S.id]?1:0,enh=(G.enh||{})[S.id]||{},k=(1+s.skDmg)*(evo?2.5:1)*(1+.2*(enh.dmg||0)),dmg=skv(a.dmg||0,lv)*k,r=(a.r!==undefined?skv(a.r,lv):0)*s.area*(evo?1.4:1)*(1+.2*(enh.area||0)),c=a.c||'#fff',dur=(a.dur||2)*(1+.3*(enh.dur||0));
+ const stun=a.stun!==undefined?skv(a.stun,lv):0,many=a.pat==='bolt'||a.pat==='fan'?s.proj:0,n=Math.max(1,Math.floor(skv(a.n===undefined?1:a.n,lv)+1e-9)+many+(evo?2:0)+(enh.n||0));
  const hit=(m,kx,ky)=>{hurt(m,dmg,kx,ky);if(stun&&!m.boss&&Math.random()<stun)m.stun=Math.max(m.stun,1)};
  const area=(x,y,rr,kb)=>{for(const m of G.mobs){if(m.dead)continue;const dx=m.x-x,dy=m.y-y,d=Math.hypot(dx,dy)||1;if(d<rr+m.def.r)hit(m,kb?dx/d*kb:undefined,kb?dy/d*kb:undefined)}};
  const F=SKFX[S.id]||{},el=F.el||'phys',foot=m=>m.y+m.def.r*.8; // 特效放在腳底（RO 特效的原點是地面）
@@ -2021,8 +2027,8 @@ function castSkill(S,lv){
   for(let i=0;i<n;i++)G.delayFx.push({t:.3+i*.16,S,m:tg,dmg,stun,el,c:a.c})}
  else if(a.pat==='strike'){const vis=G.mobs.filter(m=>!m.dead&&Math.abs(m.x-p.x)<W/2&&Math.abs(m.y-p.y)<H/2);if(!vis.length)return false;
   for(let i=0;i<n;i++){const m=vis[Math.floor(Math.random()*vis.length)];area(m.x,m.y,r||40,2);skFx(S,m.x,foot(m),r||40,'strike')}}
- else if(a.pat==='zone'){const tg=nearest(p.x,p.y,500);if(!tg)return false;zoneFx(S,G.zones[G.zones.push({x:tg.x,y:tg.y,r,t:a.dur||2,L:a.dur||2,tick:0,dmg,c,stun:stun*.25,el,sid:S.id})-1])}
- else if(a.pat==='aura'){if(!a.heal&&!nearest(p.x,p.y,r+60))return false;zoneFx(S,G.zones[G.zones.push({x:p.x,y:p.y,r,t:a.dur||2,L:a.dur||2,tick:0,dmg,c,follow:1,heal:a.heal?skv(a.heal,lv):0,stun:stun*.25,el,sid:S.id})-1])}
+ else if(a.pat==='zone'){const tg=nearest(p.x,p.y,500);if(!tg)return false;zoneFx(S,G.zones[G.zones.push({x:tg.x,y:tg.y,r,t:dur,L:dur,tick:0,dmg,c,stun:stun*.25,el,sid:S.id})-1])}
+ else if(a.pat==='aura'){if(!a.heal&&!nearest(p.x,p.y,r+60))return false;zoneFx(S,G.zones[G.zones.push({x:p.x,y:p.y,r,t:dur,L:dur,tick:0,dmg,c,follow:1,heal:a.heal?skv(a.heal,lv):0,stun:stun*.25,el,sid:S.id})-1])}
  else if(a.pat==='heal'){if(p.hp>=s.maxHp*.9)return false;const h=Math.round(s.maxHp*skv(a.heal,lv)*(1+(G.stat.int-1)*.01));p.hp=Math.min(s.maxHp,p.hp+h);G.nums.push({x:p.x,y:p.y-34,v:'+'+h,c:0,t:.8,heal:1});skFx(S,p.x,p.y+14,40,'heal',14,false,{follow:1})}
  else if(a.pat==='trap'){if(G.zones.filter(z=>z.trap).length>=5)return false;G.zones.push({x:p.x,y:p.y,r:r||60,t:30,tick:0,dmg,c,trap:1,stun,el,sid:S.id})}
  else if(a.pat==='turret'){if(G.zones.filter(z=>z.turret).length>=3)return false;G.zones.push({x:p.x+(Math.random()-.5)*60,y:p.y+(Math.random()-.5)*60,r:14,t:a.dur||15,tick:0,dmg,c,turret:1,rate:a.rate||1,el,sid:S.id})}
@@ -2062,10 +2068,24 @@ function upgradeOptions(){
  const learned=Object.keys(G.ch.sk).some(id=>SK[id]&&SK[id].t==='a'&&G.ch.sk[id]>0);
  const pool=all.filter(o=>!(o.k==='skill'&&(u.skill>=6||!learned)));
  const pick=[];const ev=evoCandidate();
+ // 本職業主動技能：解鎖或專屬強化（依技能型態給不同項目）
+ const jobIds=Object.values(JOB).filter(j=>j.line===c.line&&j.tier<=c.tier).map(j=>j.id);
+ const actives=Object.values(SK).filter(x=>x.t==='a'&&jobIds.includes(x.job));
+ const skOpt=()=>{if(!actives.length)return null;const S=actives[Math.random()*actives.length|0],a=S.a;
+  const has=(G.ch.sk[S.id]>0)||G.runSk[S.id];
+  if(!has)return{k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）'};
+  const attrs=[['dmg','傷害 +20%'],['cd','冷卻 -12%'],['double','雙倍施放 +15%']];
+  if(a.n!==undefined||['bolt','fan','drop','strike'].includes(a.pat))attrs.push(['n','目標／次數 +1']);
+  if(a.r!==undefined)attrs.push(['area','範圍 +20%']);
+  if(['zone','aura','turret'].includes(a.pat))attrs.push(['dur','持續時間 +30%']);
+  if(a.pat==='bolt'||a.pat==='fan')attrs.push(['n','投射物 +1']);
+  const[attr,label]=attrs[Math.random()*attrs.length|0],cur=(G.enh[S.id]||{})[attr]||0;
+  return{k:'sk',sid:S.id,attr,n:skIcon(S)+' '+S.name+'：'+label,d:'專屬強化'+(cur?'（已強化 '+cur+' 次）':'')+'，這局有效'}};
+ const so1=skOpt();if(so1)pick.push(so1);
  if(ev)pick.push({k:'evo',evo:ev,n:'⚡ 技能進化：'+ev.name,d:SK[ev.a].name+' ＋ '+SK[ev.b].name+' 合成，傷害 ×2.5、冷卻加快、次數 +2（這局有效）'});
  while(pick.length<3&&pool.length){pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
  // 神祇版：20% 機率其中一個選項變成神祇版，效果 ×3
- if(pick.length&&Math.random()<.2){const o=pick[Math.random()*pick.length|0];o.god=1;o.n='神祇・'+o.n+' ×3';o.d=o.d+'（神祇版：一次給三份）'}
+ const godPool=pick.filter(o=>o.k!=='sk'&&o.k!=='evo');if(godPool.length&&Math.random()<.2){const o=godPool[Math.random()*godPool.length|0];o.god=1;o.n='神祇・'+o.n+' ×3';o.d=o.d+'（神祇版：一次給三份）'}
  return pick;
 }
 function levelUp(){
@@ -2073,7 +2093,15 @@ function levelUp(){
  const opts=upgradeOptions();
  $('lvOpts').innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}" ${o.god?'style="outline:3px solid var(--gold);background:#fff3c4"':''}><b>${o.n}</b><small>${o.d}</small></button>`).join('');
  $('lvup').classList.add('on');
- $('lvOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(o.k==='evo'){G.evo[o.evo.a]=o.evo.b;sfx('god');toast('⚡ 技能進化：'+o.evo.name+'！')}else G.up[o.k]+=o.god?3:1;if(o.god)sfx('god');calcStats();if(o.k==='hp')G.p.hp=G.st.maxHp;$('lvup').classList.remove('on');paused=false;last=performance.now();if(G.xp>=G.need)gainXp(0)});
+ const done=()=>{calcStats();$('lvup').classList.remove('on');paused=false;last=performance.now();if(G.xp>=G.need)gainXp(0)};
+ $('lvOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];
+  if(o.k==='evo'){G.evo[o.evo.a]=o.evo.b;sfx('god');toast('⚡ 技能進化：'+o.evo.name+'！')}
+  else if(o.k==='sk'){if(o.attr==='unlock'){G.runSk[o.sid]=1;toast('解鎖技能：'+SK[o.sid].name)}else{G.enh[o.sid]=G.enh[o.sid]||{};G.enh[o.sid][o.attr]=(G.enh[o.sid][o.attr]||0)+1;toast(SK[o.sid].name+' 強化了')}sfx('card')}
+  else{G.up[o.k]+=o.god?3:1;if(o.god)sfx('god');if(o.k==='hp')G.p.hp=G.st.maxHp}
+  done()});
+ $('lvReroll').textContent='🎲 重抽（剩 '+G.reroll+' 次）';$('lvReroll').disabled=G.reroll<=0;
+ $('lvReroll').onclick=()=>{if(G.reroll<=0)return;G.reroll--;levelUp()};
+ $('lvSkip').onclick=()=>{meta.zeny+=300;G.zeny+=300;saveMeta();toast('放棄強化，+300 點');done()};
  $('lvOpts').querySelector('button').focus();
 }
 function gainXp(v){mercXp(v);petXp(v);charXp(v);G.xp+=v;if(G.xp>=G.need){G.xp-=G.need;G.lv++;G.need=Math.round(5+G.lv*4+G.lv**1.5);levelUp()}}
