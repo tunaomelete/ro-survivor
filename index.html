@@ -1076,7 +1076,7 @@ const REFINE_ADD=[.04,.04,.04,.04,.06,.06,.06,.12,.12,.12];
 const refineMul=lv=>1+REFINE_ADD.slice(0,lv).reduce((a,b)=>a+b,0);
 const SLOT_BASE={武器:{dmg:.2},頭部:{hpPct:.08},鎧甲:{hp:30,armor:2},披肩:{flee:.03},盾牌:{dr:.04},鞋子:{spd:.05},飾品:{crit:.03}};
 const BLESS_PRICE=20000; // 鐵匠的祝福（HANS 從轉蛋抽；這裡直接用點數買，價格自訂）
-const ZENY_PER_XP=3;      // 每點經驗值給幾點卡普拉點數（再乘週目經驗倍率）
+const ZENY_PER_XP=1.5;      // 每點經驗值給幾點卡普拉點數（再乘週目經驗倍率）
 const refineOre=(sl,to)=>{const o=REFINE[to-1].ore;return o==='*'?(sl==='武器'?'神之金屬':'鋁'):o};
 const refineCost=(sl,to)=>ORE_PRICE[refineOre(sl,to)]+REFINE[to-1].fee;
 // 升星：每星 ×1.05、逐星相乘（★10 ≈ ×1.63），跟精煉倍率相乘。成功率、材料、手續費照 HANS 升星表；失敗只掉 1 星。
@@ -1147,7 +1147,7 @@ const RO_GEAR=[
  {sl:'頭部',name:'天使之冠',fx:{skDmg:.08,hpPct:.05}}, {sl:'頭部',name:'惡魔之角',fx:{dmg:.08,crit:.04}},
  {sl:'頭部',name:'女武神之盔',fx:{armor:2,dmg:.05}}, {sl:'頭部',name:'幸運貓耳',fx:{crit:.04,zeny:.08}},
 ];
-const gearPrice=g=>Math.round([200,600,1500,4000,10000][g.q]*(g.lap+1)*(g.name?2:1));
+const gearPrice=g=>Math.round([400,1200,3000,8000,20000][g.q]*(g.lap+1)*(g.name?2:1));
 // 讀檔時檢查裝備資料；壞掉就回傳 null
 function normGear(it,sl){
  if(!it||typeof it!=='object')return null;sl=sl||it.sl;if(!SLOTS.includes(sl))return null;
