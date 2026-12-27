@@ -1122,10 +1122,10 @@ const REFORGE_FEE=11600,REFORGE_ORE='洗鍊礦石',REFORGE_ORE_MEDAL=400,BAG_MAX
 const affFx=(a,lap)=>{if(a.k==='skill')return{skDmg:a.v};const n=lap+2,fx={};for(const[k,v]of Object.entries(AFF[a.k].fx))fx[k]=v*n;return fx};
 const affText=(a,lap)=>a.k==='skill'?'技能傷害 +'+Math.round(a.v*100)+'%':AFF[a.k].cat==='attr'?AFF[a.k].name+' +'+(lap+2):(s=>s.startsWith(AFF[a.k].name)?s:AFF[a.k].name+'：'+s)(fmtFx(affFx(a,lap)));
 function rollAff(cat,taken){if(cat==='skill')return{k:'skill',v:(10+Math.floor(Math.random()*11))/100};const pool=AFF_POOL(cat).filter(k=>!taken.includes(k));return{k:pool[Math.floor(Math.random()*pool.length)]}}
-function rollGear(lap,sl){
+function rollGear(lap,sl,forceQ){
  sl=sl||SLOTS[Math.floor(Math.random()*SLOTS.length)];
- let q=2;const R=Q_ROLL(lap);
- for(let i=0;i<2;i++){if(q<3){if(Math.random()<R.up)q++}else if(q===3){if(Math.random()<R.leg)q++}}
+ let q=forceQ!=null?forceQ:2;const R=Q_ROLL(lap);
+ if(forceQ==null)for(let i=0;i<2;i++){if(q<3){if(Math.random()<R.up)q++}else if(q===3){if(Math.random()<R.leg)q++}}
  const aff=[];for(const cat of AFF_LAYOUT[q])aff.push(rollAff(cat,aff.map(a=>a.k)));
  const out={sl,q,lap,aff};
  if(Math.random()<.45){const pool=RO_GEAR.filter(x=>x.sl===sl);if(pool.length){const rg=pool[Math.floor(Math.random()*pool.length)];out.name=rg.name;out.fixed={...rg.fx};if(out.q<2)out.q=2}}
@@ -1495,7 +1495,8 @@ function fixMeta(){
  for(const s of Object.keys(old))for(const c of old[s]||[]){const f=fix(c);if(!f)continue;const sl=meta.equip[CARDS[f.id].slot],i=sl.indexOf(null);if(s===CARDS[f.id].slot&&i>=0)sl[i]=f;else meta.cards.push(f)}
  if(meta.seen&&meta.seen.queen){meta.seen.maya=1;delete meta.seen.queen}
  meta.zeny=Math.max(0,+meta.zeny||0);
- {const it=meta.items&&typeof meta.items==='object'?meta.items:null;meta.items=it?{fly:Math.max(0,it.fly|0),bfly:Math.max(0,it.bfly|0)}:{fly:5,bfly:1}} // 翅膀：舊存檔第一次給 5／1 個meta.refine=meta.refine||{};meta.star=meta.star||{};meta.mats=meta.mats||{};
+ {const it=meta.items&&typeof meta.items==='object'?meta.items:null;meta.items=it?{fly:Math.max(0,it.fly|0),bfly:Math.max(0,it.bfly|0)}:{fly:5,bfly:1}} // 翅膀：舊存檔第一次給 5／1 個
+ meta.refine=meta.refine||{};meta.star=meta.star||{};meta.mats=meta.mats||{};
  for(const sl of SLOTS){meta.refine[sl]=REFINABLE(sl)?Math.max(0,Math.min(10,meta.refine[sl]|0)):0;meta.star[sl]=SLOT_BASE[sl]?Math.max(0,Math.min(10,meta.star[sl]|0)):0}
  for(const k of ['濃縮礦石','高濃縮礦石',REFORGE_ORE])meta.mats[k]=Math.max(0,meta.mats[k]|0);
  // 傭兵：type＝出戰中的種類（null 是休息）、last＝上次出戰的種類、kinds＝各種類的等級
@@ -2275,9 +2276,9 @@ function gachaPull(){
  meta.gachaPity=(meta.gachaPity||0)+1;
  let r=Math.random(),out;
  if(meta.gachaPity>=50){r=0;meta.gachaPity=0}
- if(r<.01){const it=rollGear(4);if(meta.bag.length<BAG_MAX)meta.bag.push(it);out='🌟 傳說裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl)}
- else if(r<.05){const it=rollGear(3);if(meta.bag.length<BAG_MAX)meta.bag.push(it);out='💜 史詩裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl)}
- else if(r<.15){const it=rollGear(2);if(meta.bag.length<BAG_MAX)meta.bag.push(it);out='💙 稀有裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl)}
+ if(r<.01){const it=rollGear(2,null,4);if(meta.bag.length<BAG_MAX)meta.bag.push(it);out='🌟 傳說裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl)}
+ else if(r<.05){const it=rollGear(2,null,3);if(meta.bag.length<BAG_MAX)meta.bag.push(it);out='💜 史詩裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl)}
+ else if(r<.15){const it=rollGear(1,null,2);if(meta.bag.length<BAG_MAX)meta.bag.push(it);out='💙 稀有裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl)}
  else if(r<.50){const ids=Object.keys(CARDS),id=ids[Math.random()*ids.length|0];meta.cards.push({id,g:0});meta.seen[id]=1;out='🃏 '+CARDS[id].name}
  else if(r<.60){meta.items.bfly++;out='🦋 蝴蝶翅膀 ×1'}
  else if(r<.80){meta.items.fly+=3;out='🪰 蒼蠅翅膀 ×3'}
@@ -2300,19 +2301,19 @@ $('gachaClose').onclick=()=>{$('gacha').classList.remove('on');paused=false};
 function shopStock(){
  const hour=Math.floor(Date.now()/3600000);
  if(meta.shopHour!==hour){meta.shopHour=hour;meta.shopBought=0;
-  meta.shopItems=Array.from({length:8},()=>rollGear(1+Math.floor(Math.random()*3)));}
+  meta.shopItems=Array.from({length:8},()=>rollGear(0,null,1+Math.floor(Math.random()*3)));}
  return meta.shopItems||[];
 }
 function renderShop(){
  const items=shopStock();
  $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・今天還能買 '+(3-(meta.shopBought||0))+'／3 件・每小時整點換貨';
  $('shopList').innerHTML=items.map((it,i)=>{
-  const price=[300,800,2000,5000,12000][it.q];
+  const price=Math.round(gearPrice(it)*1.8);
   return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
    <span style="flex:1"><b>${it.name||QUALITY[it.q]+'・'+it.sl}</b> <span class="note">${QUALITY[it.q]}・${it.sl}・${price} 點</span></span>
    <button class="btn" data-buy="${i}" ${it.sold?'disabled':''}>${it.sold?'已售出':'購買'}</button></div>`}).join('');
  $('shopList').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
-  const it=items[+b.dataset.buy],price=[300,800,2000,5000,12000][it.q];
+  const it=items[+b.dataset.buy],price=Math.round(gearPrice(it)*1.8);
   if((meta.shopBought||0)>=3){toast('今天買滿 3 件了');return}
   if(meta.zeny<price){toast('點數不夠');return}
   if(meta.bag.length>=BAG_MAX){toast('背包滿了');return}
@@ -2332,7 +2333,7 @@ function renderFest(){
   meta.fest-=2*n;const outs=[];
   for(let i=0;i<n;i++){const r=Math.random();
    if(r<.04){const ids=Object.keys(CARDS),id=ids[Math.random()*ids.length|0];meta.cards.push({id,g:1});meta.seen[id]=1;outs.push('🃏 節慶卡 '+CARDS[id].name)}
-   else{const q=r<.51?0:r<.84?1:r<.98?2:3;const it=rollGear(q);if(meta.bag.length<BAG_MAX)meta.bag.push(it);
+   else{const q=r<.51?0:r<.84?1:r<.98?2:3;const it=rollGear(0,null,q);if(meta.bag.length<BAG_MAX)meta.bag.push(it);
     outs.push(QUALITY[q]+'裝備 '+(it.name||it.sl))}}
   $('festResult').innerHTML=outs.join('<br>');saveMeta();
   $('shopInfo').textContent='節慶點數 '+(meta.fest||0)+' 點（打倒頭目 +1）・抽一次 2 點：裝備或節慶卡'};
@@ -2388,7 +2389,7 @@ function renderRebirth(){
  $('shopList').innerHTML=`<p style="line-height:1.7">轉生之後 Base Lv 回到 1、素質重新分配，素質點 +25。
   職業、Job Lv、技能、裝備、背包都保留。</p>
   <p>${JOB[ch.job].name}：Base Lv ${ch.blv}${ch.blv>=70?'，可以轉生':'，還差 '+(70-ch.blv)+' 級'}</p>
-  <div class="row" style="justify-content:center"><button class="btn" id="rebirthBtn" ${ch.blv>=70?'':'disabled'}>轉生</button></div>`;
+  <div class="row" style="justify-content:center"><button class="btn" id="rebirthBtn" ${ch.blv>=70&&(meta.rebirth||0)<15?'':'disabled'}>轉生</button></div>`;
  const b=$('rebirthBtn');if(b)b.onclick=()=>{ch.blv=1;ch.bxp=0;ch.sp=(ch.sp||0)+25;
   meta.rebirth=(meta.rebirth||0)+1;saveMeta();calcStats();sfx('god');
   toast('轉生成功！第 '+meta.rebirth+' 轉');renderRebirth()};
@@ -2404,7 +2405,7 @@ function renderLucky(){
  $('guessBtn').onclick=()=>{if(meta.zeny<100){$('luckyResult').textContent='點數不夠';return}
   meta.zeny-=100;const mine=['✊','✌️','✋'][Math.random()*3|0],cpu=['✊','✌️','✋'][Math.random()*3|0];
   const win=(mine==='✊'&&cpu==='✌️')||(mine==='✌️'&&cpu==='✋')||(mine==='✋'&&cpu==='✊');
-  if(win)meta.zeny+=250;else if(mine===cpu)meta.zeny+=100;
+  if(win)meta.zeny+=190;else if(mine===cpu)meta.zeny+=100;
   $('luckyResult').innerHTML='你 '+mine+' vs 商人 '+cpu+'<br>'+(win?'贏了！+250 點':mine===cpu?'平手，退回 100 點':'輸了');
   saveMeta();$('shopInfo').textContent='點數 '+meta.zeny.toLocaleString();hubUi()};
  $('lottoBtn').onclick=()=>{if(meta.zeny<500){$('luckyResult').textContent='點數不夠';return}
@@ -2556,10 +2557,7 @@ function npcAct(){
  else if(n.act==='shop'){paused=true;$('shopTitle').textContent='裝備商人';renderShop();$('shop').classList.add('on')}
  else if(n.act==='fest'){paused=true;renderFest();$('shop').classList.add('on')}
  else if(n.act==='wiki')openWiki()
- else if(n.act==='pvp'){$('pvp').classList.add('on')}
- else if(n.act==='ach'){toast('成就 '+Object.keys(meta.ach).length+'／'+ACHS.length+'・總擊殺 '+meta.totalKills.toLocaleString()+'・收集卡片 '+Object.keys(meta.seen||{}).length+'／228 種')}
  else if(n.act==='daily'){paused=true;menuTab='stat';renderMenu();$('menu').classList.add('on')}
- else if(n.act==='lucky'){if(meta.zeny>=200){meta.zeny-=200;meta.items.fly++;saveMeta();toast('買了蒼蠅翅膀 ×1（剩 '+meta.items.fly+'）')}else toast('點數不夠（蒼蠅翅膀 200 點）')}
  else if(n.act==='gacha'){paused=true;renderGacha();$('gachaResult').textContent='';$('gacha').classList.add('on')}
  else if(n.act==='rebirth'){const ch=G.ch;
   if(ch.blv>=70){ch.blv=1;ch.bxp=0;ch.sp=(ch.sp||0)+25;meta.rebirth=(meta.rebirth||0)+1;saveMeta();
@@ -3607,7 +3605,7 @@ function doStar(sl){
  if(meta.zeny<R.fee){toast('卡普拉點數不夠');return}
  meta.mats[R.mat]--;meta.zeny-=R.fee;
  if(Math.random()<R.rate){meta.star[sl]=to;toast(sl+' 升星成功：★'+to)}
- else{const lost=gearName(meta.gear[sl]);meta.gear[sl]=null;meta.star[sl]=0;meta.refine[sl]=0;
+ else{const lost=gearName(meta.gear[sl]);meta.gear[sl]=baseGear(sl);meta.star[sl]=0;meta.refine[sl]=0;
   meta.equip[sl]=meta.equip[sl].map(()=>null);sfx('dead');
   toast('💥 '+sl+' 升星失敗，'+lost+' 炸掉了！插的卡也沒了')}
  saveMeta();if($('shop').classList.contains('on'))renderSmith();else renderMenu();
