@@ -1793,6 +1793,29 @@ function newHub(cls){
  G=makeG(cls,{id:T.id,name:T.name,mul:{hp:1,dmg:1,xp:1}},0,true);
  setWorld(WORLD[T.id]||null);placePlayer((MAPW&&MAPW.spawnRc)||T.spawn);
  const n=nearWalk((MAPW&&MAPW.npcRc)||[T.spawn[0]-6,T.spawn[1]+10]);G.npc={x:n.x,y:n.y};
+ // NPC 固定地點：以出生點為中心，固定格子偏移（單位：格）
+ const NPC_SPOTS=[[0,-5],[-8,-8],[-4,-8],[0,-8],[4,-8],[8,-8],
+  [-8,-3],[-4,-3],[4,-3],[8,-3],
+  [-8,2],[-4,2],[4,2],[8,2],
+  [-8,7],[-4,7],[0,7],[4,7],[8,7],
+  [-6,12],[-2,12],[2,12],[6,12]];
+ G.npcs=HUB_NPCS.map((d,i)=>{
+  if(i===0)return{...d,x:G.npc.x,y:G.npc.y};
+  const[dc,dr]=NPC_SPOTS[i]||[i*3,15];
+  const tx=G.p.x+dc*CELL,ty=G.p.y+dr*CELL;
+  const w=nearWalk([Math.round(tx/CELL),Math.round((MAPW?MAPW.h:300)-ty/CELL)]);
+  return{...d,x:w.x,y:w.y}});
+ calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
+ running=true;paused=false;last=performance.now();
+ ['start','over','menu','lvup','maps'].forEach(i=>$(i).classList.remove('on'));
+ hubUi();
+}
+// 主城普隆德拉：可以走動，找傳送員出發；沒有怪
+function newHub(cls){
+ const T=townDef();
+ G=makeG(cls,{id:T.id,name:T.name,mul:{hp:1,dmg:1,xp:1}},0,true);
+ setWorld(WORLD[T.id]||null);placePlayer((MAPW&&MAPW.spawnRc)||T.spawn);
+ const n=nearWalk((MAPW&&MAPW.npcRc)||[T.spawn[0]-6,T.spawn[1]+10]);G.npc={x:n.x,y:n.y};
  G.npcs=[];const placed=[{x:G.p.x,y:G.p.y},{x:G.npc.x,y:G.npc.y}];
  HUB_NPCS.forEach((d,i)=>{
   if(i===0){G.npcs.push({...d,x:G.npc.x,y:G.npc.y});return}
