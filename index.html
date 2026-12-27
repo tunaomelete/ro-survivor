@@ -207,6 +207,7 @@ button{font:inherit;cursor:pointer}
   <div class="slot" style="margin:0 0 10px">
     <h4>外觀</h4>
     <div class="row" style="margin:0;align-items:center">
+      <label class="note">角色名稱 <input id="charName" maxlength="12" placeholder="輸入 ID" style="padding:6px;border-radius:8px;border:2px solid var(--br)"></label>
       <button class="btn alt" id="lookSex">性別：男</button>
       <label class="note">髮型 <select id="lookHair"></select></label>
       <label class="note">服裝顏色（沒讀 GRF 時）<input type="color" id="lookColor" value="#c0392b"></label>
@@ -2343,7 +2344,7 @@ function renderWarehouse(){
 }
 function renderRank(){
  $('shopTitle').textContent='排行榜（本機角色）';
- $('shopInfo').textContent='戰力＝裝備分數・總擊殺 '+meta.totalKills.toLocaleString()+'・點數 '+meta.zeny.toLocaleString();
+ $('shopInfo').textContent=(meta.charName?meta.charName+'・':'')+'戰力＝裝備分數・總擊殺 '+meta.totalKills.toLocaleString()+'・點數 '+meta.zeny.toLocaleString();
  const rows=Object.entries(meta.chars).map(([line,ch])=>({line,ch})).sort((a,b)=>b.ch.blv-a.ch.blv);
  $('shopList').innerHTML=rows.map((r,i)=>`<div style="display:flex;gap:8px;margin:3px 0">
   <b style="width:28px">${i+1}</b><span style="flex:1">${JOB[r.ch.job].name}</span>
@@ -2889,6 +2890,9 @@ function drawMob(m,p){
   cx.fillStyle='#111';cx.beginPath();cx.arc(m.x-r*.3,m.y-r*.15,r*.13,0,7);cx.arc(m.x+r*.3,m.y-r*.15,r*.13,0,7);cx.fill()}
 }
 function drawPlayer(p){
+ if(meta.charName){cx.font='bold 13px sans-serif';cx.textAlign='center';
+  cx.strokeStyle='#000a';cx.lineWidth=3;cx.strokeText(meta.charName,G.p.x,G.p.y-52);
+  cx.fillStyle='#fff';cx.fillText(meta.charName,G.p.x,G.p.y-52)}
  cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(p.x,p.y+14,14,5,0,0,7);cx.fill();
  const PA=pAnim(),ps=SPRITES['player_'+G.cls.id];
  if(PA){if(p.inv>0&&Math.floor(p.inv*20)%2)cx.globalAlpha=.6;const atk=p.atk>0,hu=!atk&&p.hurt>0;
@@ -3599,7 +3603,9 @@ $('mapsClose').onclick=closeMaps;
 
 // ---------- 外觀 ----------
 function renderLook(){
- $('lookSex').textContent='性別：'+(meta.look.sex==='f'?'女':'男');
+ $('charName').value=meta.charName||'';
+$('charName').onchange=()=>{meta.charName=$('charName').value.trim().slice(0,12);saveMeta();toast('角色名稱：'+(meta.charName||'未設定'))};
+$('lookSex').textContent='性別：'+(meta.look.sex==='f'?'女':'男');
  const sel=$('lookHair');sel.innerHTML='<option value="0">照職業預設</option>'+Array.from({length:20},(_,i)=>`<option value="${i+1}">髮型 ${i+1}</option>`).join('');
  sel.value=String(meta.look.hair);if(meta.look.color)$('lookColor').value=meta.look.color;
 }
