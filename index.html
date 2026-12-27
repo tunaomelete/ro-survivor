@@ -210,6 +210,7 @@ button{font:inherit;cursor:pointer}
       <label class="note">角色名稱 <input id="charName" maxlength="12" placeholder="輸入 ID" style="padding:6px;border-radius:8px;border:2px solid var(--br)"></label>
       <button class="btn alt" id="lookSex">性別：男</button>
       <label class="note">髮型 <select id="lookHair"></select></label>
+      <label class="note">髮色 <select id="lookHairColor"></select></label>
       <label class="note">服裝顏色（沒讀 GRF 時）<input type="color" id="lookColor" value="#c0392b"></label>
     </div>
     <p class="note" style="margin:6px 0 0">性別和髮型改了會自動更新圖（瀏覽器可能跳讀取權限，按允許）；服裝顏色是沒讀 GRF 時色塊角色的顏色。</p>
@@ -1514,7 +1515,7 @@ function fixMeta(){
  {const P=meta.pet&&typeof meta.pet==='object'?meta.pet:{},eggs={},owned={};
   for(const k in PETS){eggs[k]=Math.max(0,(P.eggs||{})[k]|0);const o=(P.owned||{})[k];if(o)owned[k]={lv:Math.max(1,Math.min(99,o.lv|0||1)),xp:Math.max(0,+o.xp||0),intimacy:Math.max(0,Math.min(1000,o.intimacy|0)),acc:PET_ACC[o.acc]?o.acc:null}}
   meta.pet={eggs,owned,active:owned[P.active]?P.active:null}}
- {const L=meta.look&&typeof meta.look==='object'?meta.look:{};meta.look={sex:L.sex==='f'?'f':'m',hair:Math.max(1,Math.min(20,L.hair|0||0)),color:/^#[0-9a-f]{6}$/i.test(L.color||'')?L.color:''}} // hair 0＝照職業預設
+ {const L=meta.look&&typeof meta.look==='object'?meta.look:{};meta.look={sex:L.sex==='f'?'f':'m',hair:Math.max(1,Math.min(20,L.hair|0||0)),hairColor:Math.max(0,Math.min(9,L.hairColor|0||0)),color:/^#[0-9a-f]{6}$/i.test(L.color||'')?L.color:''}} // hair 0＝照職業預設
  if(typeof meta.sound!=='boolean')meta.sound=true;
  if(typeof meta.endless!=='boolean')meta.endless=false;
  if(!['none','fast','horde','noheal'].includes(meta.challenge))meta.challenge='none';
@@ -3776,10 +3777,12 @@ $('charName').onchange=()=>{meta.charName=$('charName').value.trim().slice(0,12)
 $('lookSex').textContent='性別：'+(meta.look.sex==='f'?'女':'男');
  const sel=$('lookHair');sel.innerHTML='<option value="0">照職業預設</option>'+Array.from({length:20},(_,i)=>`<option value="${i+1}">髮型 ${i+1}</option>`).join('');
  sel.value=String(meta.look.hair);if(meta.look.color)$('lookColor').value=meta.look.color;
+ const hc=$('lookHairColor');hc.innerHTML='<option value="0">原色</option>'+Array.from({length:9},(_,i)=>`<option value="${i+1}">髮色 ${i+1}</option>`).join('');hc.value=String(meta.look.hairColor||0);
 }
 $('lookSex').onclick=async()=>{meta.look.sex=meta.look.sex==='f'?'m':'f';saveMeta();renderLook();toast('性別改成'+(meta.look.sex==='f'?'女':'男')+'，更新圖中…');await updateAssets(false);renderClassList()};
 $('lookHair').onchange=async e=>{meta.look.hair=+e.target.value;saveMeta();toast('髮型改好了，更新圖中…');await updateAssets(false);renderClassList()};
 $('lookColor').oninput=e=>{meta.look.color=e.target.value;saveMeta()};
+$('lookHairColor').onchange=async e=>{meta.look.hairColor=+e.target.value;saveMeta();toast('髮色改好了，更新圖中…');await updateAssets(false);renderClassList()};
 renderLook();
 // 色塊角色用自訂服裝顏色
 const lookColor=()=>meta.look.color||null;
@@ -3908,7 +3911,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-27-npcs3'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-27-haircolor1'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -4137,11 +4140,11 @@ async function grfGet(g,ent){
  return ent.comp===ent.real&&!(ent.type&6)?raw.subarray(0,ent.real):await inflate(raw.subarray(0,ent.comp));
 }
 // SPR：先是調色盤圖（0x201 起用 RLE），再來是 RGBA 圖（上下顛倒、ABGR）
-function sprImages(b){
+function sprImages(b,palOverride){
  if(b[0]!==83||b[1]!==80)return null;
  const ver=u16(b,2),pc=u16(b,4);let o=ver>=0x200?8:6;
  const rgbaCount=ver>=0x200?u16(b,6):0;
- const pal=b.subarray(b.length-1024),imgs=[];
+ const pal=palOverride&&palOverride.length>=1024?palOverride:b.subarray(b.length-1024),imgs=[];
  for(let k=0;k<pc;k++){
   const w=u16(b,o),h=u16(b,o+2);o+=4;
   let px;
@@ -4182,8 +4185,8 @@ function parseAct(b){
  return {actions,delays};
 }
 // 一個部位（身體或頭）：SPR 每張圖轉成 canvas，加上 ACT
-function makePart(spr,act){
- const imgs=sprImages(spr),A=parseAct(act);if(!imgs||!A)return null;
+function makePart(spr,act,pal){
+ const imgs=sprImages(spr,pal),A=parseAct(act);if(!imgs||!A)return null;
  const pc=u16(spr,4);
  const cvs=imgs.map(img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').putImageData(img,0,0);return c});
  return {cvs,pc,act:A};
@@ -4269,12 +4272,12 @@ loadRoBgm();
 function buildAnim(rec){
  const body=makePart(rec.spr,rec.act);if(!body)return null;
  const opt=r=>r?makePart(r.spr,r.act):null;
- return {body,head:opt(rec.head),weapon:opt(rec.weapon),trail:opt(rec.trail),scale:rec.scale};
+ return {body,head:rec.head?makePart(rec.head.spr,rec.head.act,rec.headPal):null,weapon:opt(rec.weapon),trail:opt(rec.trail),scale:rec.scale};
 }
 function findFile(grfs,test){for(const g of grfs)for(const[n,e]of g.files)if(test(n))return [g,e,n];return null}
 async function loadGrfs(fileList,onlyMissing){
  // onlyMissing：一鍵更新時只補缺的（已快取的怪/職業/地圖/特效跳過），速度快很多；換性別髮型時職業圖強制重讀
- const lookSig=meta.look.sex+'/'+meta.look.hair,forceJobs=onlyMissing&&meta.loadedLook!==lookSig;
+ const lookSig=meta.look.sex+'/'+meta.look.hair+'/'+(meta.look.hairColor||0),forceJobs=onlyMissing&&meta.loadedLook!==lookSig;
  const msg=t=>$('grfMsg').textContent=t;
  if(!('DecompressionStream' in window)){msg('這個瀏覽器不支援解壓縮，請改用新版 Chrome、Edge 或 Safari。');return}
  const grfs=[];
@@ -4303,10 +4306,19 @@ async function loadGrfs(fileList,onlyMissing){
    const base='data\\sprite\\인간족\\',pair=async p=>{const a=await getExact(p+'.spr'),b=await getExact(p+'.act');return a&&b?{spr:a,act:b}:null};
    const sx=meta.look.sex==='f'?'여':'남';
    const body=await pair(base+'몸통\\'+sx+'\\'+J.kr+'_'+sx);if(!body){miss.push(J.name);continue}
-   const head=await pair(base+'머리통\\'+sx+'\\'+(meta.look.hair||HEADS[J.line])+'_'+sx);
+   const hairNo=meta.look.hair||HEADS[J.line];
+   const head=await pair(base+'머리통\\'+sx+'\\'+hairNo+'_'+sx);
+   let headPal=null;
+   if(meta.look.hairColor>0){
+    const cands=['data\\palette\\머리\\머리'+hairNo+'_'+meta.look.hairColor+'.pal',
+     'data\\palette\\머리\\머리'+meta.look.hairColor+'_'+hairNo+'.pal'];
+    for(const c of cands){headPal=await getExact(c);if(headPal)break}
+    if(!headPal){const hit=findFile(grfs,n=>n.includes('palette\\머리\\')&&n.endsWith('_'+meta.look.hairColor+'.pal'));
+     if(hit)headPal=await grfGet(hit[0],hit[1])}
+   }
    const wk=J.wkr||J.kr,wp=base+wk+'\\'+wk+'_'+sx+'_'+J.weapon;
    const weapon=J.weapon?await pair(wp):null,trail=weapon?await pair(wp+'_검광'):null;
-   await save('player_'+J.id,J.name+(head?'':'（沒有頭）')+(weapon||!J.weapon?'':'（沒有武器）'),{spr:body.spr,act:body.act,head,weapon,trail,scale:1.2});
+   await save('player_'+J.id,J.name+(head?'':'（沒有頭）')+(weapon||!J.weapon?'':'（沒有武器）'),{spr:body.spr,act:body.act,head,headPal,weapon,trail,scale:1.2});
   }catch(e){miss.push(J.name)}
  }
  // 傭兵：女性外觀（sprite\인간족\몸통\여\）
