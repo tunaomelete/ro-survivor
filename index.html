@@ -1018,6 +1018,17 @@ const TOWNS=[
  {id:'geffen',name:'吉芬',spawn:[120,100]},
  {id:'morroc',name:'夢羅克',spawn:[156,93]},
  {id:'izlude',name:'伊斯魯得島',spawn:[128,114]},
+ {id:'aldebaran',name:'艾爾帕蘭',spawn:[140,120]},
+ {id:'comodo',name:'克魔島',spawn:[200,160]},
+ {id:'umbala',name:'汶巴拉',spawn:[100,150]},
+ {id:'niflheim',name:'尼芙菲姆',spawn:[200,180]},
+ {id:'xmas',name:'薑餅城',spawn:[150,120]},
+ {id:'yuno',name:'朱諾',spawn:[160,180]},
+ {id:'rachel',name:'拉赫',spawn:[130,130]},
+ {id:'veins',name:'斐音斯',spawn:[220,130]},
+ {id:'hugel',name:'毀葛',spawn:[100,160]},
+ {id:'einbroch',name:'艾音布羅克',spawn:[70,200]},
+ {id:'lighthalzen',name:'里希塔樂鎮',spawn:[160,140]},
 ];
 const townDef=()=>TOWNS.find(t=>t.id===meta.town)||TOWNS[0];
 const HUB_NPCS=[
@@ -3996,7 +4007,7 @@ function bgmTick(){if(!meta.sound||!G||roBgmOn())return;const ac=audio();if(!ac)
 function bgmStart(){if(!meta.sound)return;audio();roBgmCheck();if(!bgmTimer&&!roBgmOn())bgmTick()}
 // RO 原版音樂：使用者自己選 BGM 資料夾的 mp3，只存用到的曲目（blob 存 MAPDB 'bgm'），依地圖切換、循環播放。
 // 曲目編號照 RO 的 BGM 檔名（08 普隆德拉、12 普隆德拉原野、19 地下水道、20 斐揚洞穴、11 夢羅克、13 吉芬、14 斐揚、36 斐揚原野、16 迷宮、28 廢墟、17 寶藏獵人、15 艾爾貝塔、02 高速公路賭徒）
-const MAP_BGM={login:'01',prontera:'08',payon:'14',alberta:'15',geffen:'13',morroc:'11',izlude:'08',prt_fild08:'12',prt_sewb1:'19',pay_fild04:'36',anthell02:'06',pay_dun02:'20',moc_fild17:'11',gef_fild14:'13',moc_pryd04:'17',prt_maze03:'16',gl_church:'28',alb2trea:'02',iz_dun00:'15'};
+const MAP_BGM={login:'01',prontera:'08',payon:'14',alberta:'15',geffen:'13',morroc:'11',izlude:'08',aldebaran:'26',comodo:'33',umbala:'39',niflheim:'37',xmas:'59',yuno:'47',rachel:'87',veins:'89',hugel:'82',einbroch:'63',lighthalzen:'66',prt_fild08:'12',prt_sewb1:'19',pay_fild04:'36',anthell02:'06',pay_dun02:'20',moc_fild17:'11',gef_fild14:'13',moc_pryd04:'17',prt_maze03:'16',gl_church:'28',alb2trea:'02',iz_dun00:'15'};
 const BGM_WANT=[...new Set(Object.values(MAP_BGM))];
 let roTracks={},roAudio=null,roCur='';
 const roBgmOn=()=>Object.keys(roTracks).length>0;
@@ -4104,7 +4115,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-cursor3'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-28-towns2'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
