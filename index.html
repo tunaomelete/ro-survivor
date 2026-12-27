@@ -136,7 +136,7 @@ button{font:inherit;cursor:pointer}
 .thumb canvas{width:56px;height:64px;display:block;margin:0 auto}
 .thumb.sel{outline:3px solid var(--gold);background:#ffe9a8}
 .thumb.locked{filter:grayscale(.9);opacity:.6}
-#menu,#shop{z-index:45} /* 蓋過左下聊天框（z 40），不然選單底部按鈕被擋住 */
+#menu,#shop,#char{z-index:45} /* 蓋過左下聊天框（z 40），不然選單底部按鈕被擋住 */
 #toast{z-index:60;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;font-weight:700;display:none;pointer-events:none;text-align:center}
 </style>
 <canvas id="cv"></canvas>
@@ -313,7 +313,7 @@ button{font:inherit;cursor:pointer}
 <div class="ov" id="char"><div class="pn">
   <h2 id="chTitle">角色</h2>
   <p class="note" id="chSub"></p>
-  <div class="row" id="chTabs" style="margin:6px 0 10px"><button class="btn alt" data-tab="stat">素質</button><button class="btn alt" data-tab="skill">技能樹</button><button class="btn alt" data-tab="job">轉職</button></div>
+  <div class="row" id="chTabs" style="margin:6px 0 10px;flex-wrap:wrap;justify-content:center"></div>
   <div id="chBody"></div>
   <div class="row"><button class="btn" id="chClose">關閉</button></div>
 </div></div>
@@ -438,6 +438,11 @@ sk('thief',[
  ['steal','偷竊',10,'p',{zeny:.03}],
  ['envenom','塗毒',10,'a',{pat:'smite',cd:[2.4,-.06],dmg:[22,7],c:'#8fe07a'}],
  ['sand_attack','沙礫攻擊',5,'a',{pat:'nova',cd:5,dmg:[14,5],r:[70,6],stun:[.1,.05],c:'#d8b070'},[['envenom',1]]],
+ // 參考 HANS 版盜賊一轉技能樹的玩法（刀扇、投石、毒彈、鐵蒺藜），數值是這個遊戲自己的
+ ['throw_stone','投擲石頭',10,'a',{pat:'smite',cd:[2.6,-.05],dmg:[16,6],stun:[.25,.03],c:'#b8a888'}],
+ ['fan_of_knives','刀扇',10,'a',{pat:'fan',cd:[5,-.12],dmg:[14,5],n:[8,.5],pierce:2,waves:2,c:'#dfe6f0'},[['double_attack',3]]],
+ ['poison_bomb','毒彈',10,'a',{pat:'zone',cd:[11,-.3],dmg:[5,2],r:[60,5],dur:6,c:'#7fd060'},[['envenom',3]]],
+ ['caltrops','鐵蒺藜',10,'a',{pat:'trap',cd:[9,-.2],dmg:[12,5],r:[46,3],stun:[.1,.02],c:'#a0a0a8'},[['sand_attack',1]]],
 ]);
 sk('assassin',[
  ['katar_mastery','拳刃修練',10,'p',{dmg:.025}],
@@ -786,6 +791,7 @@ sk('night_watch',[['night_watch_x2','狙擊精通',10,'p',{crit:.02},[['night_wa
 // R：RO 特效的半徑（STR 座標），不給就自動算（parseStr），用來把特效縮放成技能範圍；a：整體透明度。
 const SKFX={
  envenom:{el:'poison',str:'invenom'},sand_attack:{el:'earth',str:'sandman'},
+ fan_of_knives:{el:'phys',str:'hit'},throw_stone:{el:'earth',str:'hit'},poison_bomb:{el:'poison',str:'venomdust'},caltrops:{el:'phys'},
  sonic_blow:{el:'phys',str:'sonicblow'},venom_dust:{el:'poison',str:'venomdust'},grimtooth:{el:'dark',str:'hit'},
  back_stab:{el:'dark',str:'hit'},raid:{el:'dark',str:'bowling'},r_double_strafe:{el:'arrow'},
  cross_impact:{el:'dark',str:'jyumonjikiri'},rolling_cutter:{el:'phys',str:'brandish'},dark_claw:{el:'dark',str:'hit'},
@@ -1732,7 +1738,7 @@ const SKICON={fire_bolt:'mg_firebolt',cold_bolt:'mg_coldbolt',lightning_bolt:'mg
  double_strafe:'ac_double',arrow_shower:'ac_shower',owls_eye:'ac_owl',vultures_eye:'ac_vulture',concentration:'ac_concentration',
  blitz_beat:'ht_blitzbeat',land_mine:'ht_landmine',freezing_trap:'ht_freezingtrap',
  arrow_storm:'ra_arrowstorm',aimed_bolt:'ra_aimedbolt',warg_strike:'ra_wugstrike',fear_breeze:'ra_fearbreeze',
- double_attack:'tf_double',improve_dodge:'tf_miss',steal:'tf_steal',envenom:'tf_poison',sand_attack:'tf_sprinklesand',
+ double_attack:'tf_double',improve_dodge:'tf_miss',steal:'tf_steal',envenom:'tf_poison',sand_attack:'tf_sprinklesand',throw_stone:'tf_throwstone',fan_of_knives:'as_sonicblow',poison_bomb:'as_venomdust',caltrops:'tf_backsliding',
  sonic_blow:'as_sonicblow',grimtooth:'as_grimtooth',katar_mastery:'as_katar',
  back_stab:'rg_backstap',raid:'rg_raid',snatcher:'rg_snatcher',
  rolling_cutter:'gc_rollingcutter',cross_impact:'gc_crossimpact',
@@ -2925,8 +2931,9 @@ function castSkill(S,lv){G.curSrc=S.name;
  else if(a.pat==='bolt'||a.pat==='fan'){const tg=nearest(p.x,p.y,600);if(!tg&&a.pat==='bolt')return false;
   const base=tg?Math.atan2(tg.y-p.y,tg.x-p.x):0,sp=a.sp||8,boom=a.boom?skv(a.boom,lv)*s.area:0;
   if(a.pat==='fan')skFx(S,p.x,p.y+14,0,'hit',14,true);
-  for(let i=0;i<n;i++){const ang=a.pat==='fan'?i/n*Math.PI*2+G.t:base+(i-(n-1)/2)*.18;
-   G.shots.push({x:p.x,y:p.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,dmg,life:a.pat==='fan'?.9:1.5,r:a.arrow?5:7,home:a.home?1:0,boom,c,pierce:a.pierce||1,hitSet:new Set(),arrow:a.arrow||a.pat==='fan'?1:0,stun,el,sid:S.id,hit:F.hit})}}
+  // waves：刀扇這種連丟好幾輪的，第二輪角度錯開半格、速度慢一點，看起來是兩圈
+  for(let wv=0;wv<(a.pat==='fan'&&a.waves||1);wv++)for(let i=0;i<n;i++){const ang=a.pat==='fan'?(i+wv*.5)/n*Math.PI*2+G.t:base+(i-(n-1)/2)*.18,sv=sp*(1-wv*.28);
+   G.shots.push({x:p.x,y:p.y,vx:Math.cos(ang)*sv,vy:Math.sin(ang)*sv,dmg,life:a.pat==='fan'?.9:1.5,r:a.arrow?5:7,home:a.home?1:0,boom,c,pierce:a.pierce||1,hitSet:new Set(),arrow:a.arrow||a.pat==='fan'?1:0,stun,el,sid:S.id,hit:F.hit})}}
  else if(a.pat==='drop'){const tg=nearest(p.x,p.y,560);if(!tg)return false; // 火箭/冰箭/雷擊：直接在目標上方落下，連打同一個目標
   for(let i=0;i<n;i++)G.delayFx.push({t:.3+i*.16,S,m:tg,dmg,stun,el,c:a.c})}
  else if(a.pat==='strike'){const vis=G.mobs.filter(m=>!m.dead&&Math.abs(m.x-p.x)<W/2&&Math.abs(m.y-p.y)<H/2);if(!vis.length)return false;
@@ -2947,7 +2954,7 @@ function skillDesc(S,lv){
  const a=S.a,v=x=>x===undefined?'':num(skv(x,lv)),d=a.dmg!==undefined?'傷害 '+v(a.dmg):'',r=a.r!==undefined?'範圍 '+v(a.r):'',st=a.stun!==undefined?'暈眩 '+Math.round(skv(a.stun,lv)*100)+'%':'';
  const n=a.n!==undefined?Math.floor(skv(a.n,lv)+1e-9):1,cd='冷卻 '+num(Math.max(.3,skv(a.cd,lv)))+' 秒';
  const how={nova:'以自己為中心爆發',smite:'重擊最近的'+(n>1?' '+n+' 隻':'')+'怪'+(a.r?'（周圍也受傷）':''),line:'朝最近的怪直線攻擊（長 '+v(a.r)+'）',drop:'從最近的怪上方落下打 '+n+' 下',bolt:'射出 '+n+' 發'+(a.home?'追蹤':'')+(a.boom?'會爆炸的':'')+'彈'+(a.pierce>1?'（穿透 '+a.pierce+'）':''),
-  fan:'朝四周丟出 '+n+' 發',strike:'隨機落在畫面上的怪 '+n+' 次',zone:'在怪群放 '+a.dur+' 秒的持續範圍（每 0.25 秒一次）',aura:'在自己身邊 '+a.dur+' 秒的持續範圍（每 0.25 秒一次）'+(a.heal?'，每次回復最大 HP '+num(skv(a.heal,lv)*100)+'%':''),
+  fan:'朝四周丟出 '+n+' 發'+(a.waves>1?'，連丟 '+a.waves+' 輪':''),strike:'隨機落在畫面上的怪 '+n+' 次',zone:'在怪群放 '+a.dur+' 秒的持續範圍（每 0.25 秒一次）',aura:'在自己身邊 '+a.dur+' 秒的持續範圍（每 0.25 秒一次）'+(a.heal?'，每次回復最大 HP '+num(skv(a.heal,lv)*100)+'%':''),
 
   heal:'HP 低於 90% 時回復最大 HP '+(a.heal?num(skv(a.heal,lv)*100):'')+'%（INT 越高越多）',trap:'在腳下放陷阱（最多 5 個、30 秒），怪踩到就爆炸',turret:'召喚植物 '+a.dur+' 秒，每 '+a.rate+' 秒射最近的怪（最多 3 隻）'}[a.pat];
  return [how,a.pat==='line'?'':r,d,st,cd].filter(Boolean).join('，');
@@ -3768,11 +3775,14 @@ function gameOver(win){
 
 // ---------- 裝備・卡片選單 ----------
 function toggleMenu(){
- if(!G||!running)return;
+ if(!G||!running){toast('先選角色進入主城');return}
  if(!G.hub){toast('副本內不能開啟裝備選單');return}
- if($('lvup').classList.contains('on')||$('maps').classList.contains('on')||$('char').classList.contains('on'))return;
+ if($('lvup').classList.contains('on')){toast('先選完升級獎勵');return}
  if($('menu').classList.contains('on')){closeMenu();return}
- paused=true;renderMenu();$('menu').classList.add('on');
+ // 其他視窗（角色、地圖、NPC 商店）開著時直接切過來，不要默默沒反應
+ for(const id of ['char','maps','shop'])$(id).classList.remove('on');
+ paused=true;$('menu').classList.add('on'); // 先打開再畫：畫到一半出錯也看得到選單
+ try{renderMenu()}catch(e){console.warn(e);toast('⚠ 選單出錯：'+e.message+'（請截圖回報）')}
 }
 function closeMenu(){$('menu').classList.remove('on');calcStats();paused=false;last=performance.now()}
 function cardLine(c,extra){const d=CARDS[c.id];return `<span><span class="nm${d.tier==='mvp'?' mvp':''}">${d.name}・${GRADES[c.g]}</span><br><span class="ef">${d.slot}・${TIER_NAME[d.tier]}｜${fmtFx(cardFxAt(c.id,c.g))}</span></span>${extra||''}`}
@@ -3930,11 +3940,16 @@ function renderPets(){
 }
 let menuTab='equip';
 const MENU_TABS=[['equip','裝備'],['bag','背包'],['card','卡片'],['pet','寵物'],['merc','傭兵'],['stat','狀態'],['look','外觀'],['dex','圖鑑']];
+// 角色視窗（素質／技能樹／轉職）和裝備選單共用一排分頁，點哪個就切到哪個視窗，用起來像同一個視窗
+const UNI_TABS=[['char','stat','素質'],['char','skill','技能樹'],['char','job','轉職'],['menu','equip','裝備'],['menu','bag','背包'],['menu','card','卡片'],
+ ['menu','pet','寵物'],['menu','merc','傭兵'],['menu','stat','能力'],['menu','look','外觀'],['menu','dex','圖鑑']];
+function uniTabsHtml(win,cur){return UNI_TABS.map(([w,id,name])=>`<button class="btn ${w===win&&id===cur?'':'alt'}" style="padding:6px 12px;min-height:36px" data-uni="${w}|${id}">${name}${w==='char'&&id==='stat'&&G.ch&&G.ch.sp?' ('+G.ch.sp+')':''}${w==='char'&&id==='skill'&&G.ch&&G.ch.kp?' ('+G.ch.kp+')':''}${w==='menu'&&id==='bag'?' '+meta.bag.length:''}</button>`).join('')}
+function bindUniTabs(box){box.querySelectorAll('[data-uni]').forEach(b=>b.onclick=()=>{const[w,id]=b.dataset.uni.split('|');
+ if(w==='char'){$('menu').classList.remove('on');chTab=id;renderChar();$('char').classList.add('on')}
+ else{$('char').classList.remove('on');menuTab=id;$('menu').classList.add('on');try{renderMenu()}catch(e){console.warn(e);toast('⚠ 選單出錯：'+e.message)}}})}
 function renderMenuTabs(){
  $('menuTitle').textContent=(meta.charName||'角色')+'・'+JOB[G.ch.job].name+' Base Lv '+G.ch.blv+'／Job Lv '+G.ch.jlv;
- $('menuTabs').innerHTML=MENU_TABS.map(([id,name])=>
-  `<button class="btn ${menuTab===id?'':'alt'}" data-mtab-btn="${id}">${name}</button>`).join('');
- $('menuTabs').querySelectorAll('[data-mtab-btn]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.mtabBtn;renderMenu()});
+ $('menuTabs').innerHTML=uniTabsHtml('menu',menuTab);bindUniTabs($('menuTabs'));
  document.querySelectorAll('[data-mtab]').forEach(d=>d.style.display=d.dataset.mtab===menuTab?'':'none');
  if(menuTab==='look')renderLookTab();
  if(menuTab==='dex')renderDexTab();
@@ -3973,7 +3988,8 @@ function renderMenu(){
  $('slotList').querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>doRefine(b.dataset.rf));
  $('slotList').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>doStar(b.dataset.st));
  $('slotList').querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const[sl,i]=b.dataset.rg.split('|');doReforge(sl,+i)});
- renderDaily();renderRecycle();renderItems();renderPets();renderBag();renderMerc();
+ // 每一塊各自 try：舊存檔某一塊資料怪掉時，其他分頁照樣能用（之前一出錯整個選單就打不開）
+ for(const f of [renderDaily,renderRecycle,renderItems,renderPets,renderBag,renderMerc])try{f()}catch(e){console.warn(f.name,e);toast('⚠ '+f.name+' 出錯：'+e.message)}
  $('slotList').querySelectorAll('[data-gobag]').forEach(b=>b.onclick=()=>{bagSlot=b.dataset.gobag;menuTab='bag';renderMenu()});
  $('slotList').querySelectorAll('[data-pu]').forEach(b=>b.onclick=()=>doPunch(b.dataset.pu));
  $('slotList').querySelectorAll('[id^="bless-"]').forEach(c=>c.onchange=renderMenu);
@@ -3988,7 +4004,9 @@ const statTotal=blv=>{let n=48;for(let L=2;L<=blv;L++)n+=statGain(L);return n}; 
 function openChar(tab){
  if(!G||!running||!G.ch)return;
  if(!G.hub){toast('副本內不能開啟角色介面，回主城再調整');return}
- if(['lvup','maps','menu','over'].some(i=>$(i).classList.contains('on')))return;
+ if(['lvup','over'].some(i=>$(i).classList.contains('on')))return;
+ if($('char').classList.contains('on')&&!tab){closeChar();return}
+ for(const id of ['menu','maps','shop'])$(id).classList.remove('on'); // 從其他視窗直接切過來
  if(tab)chTab=tab;paused=true;renderChar();$('char').classList.add('on');
 }
 function closeChar(){$('char').classList.remove('on');calcStats();paused=false;last=performance.now()}
@@ -3997,7 +4015,7 @@ function renderChar(){
  $('chTitle').textContent=J.name+'（'+['一轉','二轉','三轉'][t-1]+'）';
  const bN=ch.blv<BASE_MAX(t)?baseNeed(ch.blv):0,jN=ch.jlv<JOB_MAX[t-1]?jobNeed(ch.jlv,t):0;
  $('chSub').innerHTML=`Base Lv <b>${ch.blv}</b>/${BASE_MAX(t)}${bN?'（'+Math.floor(ch.bxp)+' / '+bN+'）':'（滿級）'}<span class="xpbar"><i style="width:${bN?ch.bxp/bN*100:100}%"></i></span>Job Lv <b>${ch.jlv}</b>/${JOB_MAX[t-1]}${jN?'（'+Math.floor(ch.jxp)+' / '+jN+'）':'（滿級）'}<span class="xpbar"><i style="width:${jN?ch.jxp/jN*100:100}%"></i></span>打怪撿經驗時 Base、Job 經驗一起漲（每局都保留）。`;
- $('chTabs').querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===chTab));
+ $('chTabs').innerHTML=uniTabsHtml('char',chTab);bindUniTabs($('chTabs'));
  let h='';
  if(chTab==='stat'){
   const tot=G.stat;
@@ -4037,7 +4055,6 @@ function renderChar(){
 }
 $('charBtn').onclick=()=>openChar();
 $('chClose').onclick=closeChar;
-$('chTabs').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{chTab=b.dataset.tab;renderChar()});
 $('pauseBtn').onclick=()=>{if(G&&!G.hub){toast('背包只能在主城打開（副本內不能換裝）');return}menuTab='bag';toggleMenu()};
 $('resume').onclick=closeMenu;
 // 主城裡「換職業」回開始畫面；探險中是結束這局
@@ -4363,7 +4380,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-morocc'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-28-thief'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
