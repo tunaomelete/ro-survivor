@@ -266,6 +266,21 @@ button{font:inherit;cursor:pointer}
   <div class="row"><button class="btn" id="resume">繼續</button><button class="btn alt" id="quit">結束這局</button></div>
 </div></div>
 
+<div class="ov" id="gacha"><div class="pn" style="max-width:640px;width:94%">
+ <h2>轉蛋機</h2>
+ <div class="note" id="gachaInfo"></div>
+ <div class="row" style="justify-content:center;margin:14px 0">
+  <button class="btn" id="gacha1">轉 1 次<br><small>1000 點</small></button>
+  <button class="btn" id="gacha10">十連抽<br><small>9000 點</small></button>
+ </div>
+ <div id="gachaResult" style="min-height:44px;font-weight:800"></div>
+ <div style="text-align:left;font-size:13px;line-height:1.7">
+  <b>機率表</b>：傳說裝備 1%・史詩裝備 4%・稀有裝備 10%・卡片 35%・蝴蝶翅膀 10%・蒼蠅翅膀×3 20%・點數 20%<br>
+  <b>保底</b>：每抽 +1 點，滿 50 點下一抽必出傳說裝備。
+ </div>
+ <div id="gachaLog" style="text-align:left;font-size:12px;max-height:140px;overflow:auto;margin-top:8px"></div>
+ <div class="row"><button class="btn alt" id="gachaClose">關閉</button></div>
+</div></div>
 <div class="ov" id="wiki"><div class="pn" style="max-width:860px;width:94%">
  <h2>普隆德拉的圖書館員</h2>
  <div style="display:flex;gap:14px;flex-wrap:wrap">
@@ -2218,6 +2233,32 @@ function openWiki(i=0){
  $('wikiList').querySelectorAll('[data-wiki]').forEach(b=>b.onclick=()=>openWiki(+b.dataset.wiki));
 }
 $('wikiClose').onclick=()=>{$('wiki').classList.remove('on');paused=false};
+function gachaPull(){
+ meta.gachaPity=(meta.gachaPity||0)+1;
+ let r=Math.random(),out;
+ if(meta.gachaPity>=50){r=0;meta.gachaPity=0}
+ if(r<.01){const it=rollGear(4);if(meta.bag.length<BAG_MAX)meta.bag.push(it);out='🌟 傳說裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl)}
+ else if(r<.05){const it=rollGear(3);if(meta.bag.length<BAG_MAX)meta.bag.push(it);out='💜 史詩裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl)}
+ else if(r<.15){const it=rollGear(2);if(meta.bag.length<BAG_MAX)meta.bag.push(it);out='💙 稀有裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl)}
+ else if(r<.50){const ids=Object.keys(CARDS),id=ids[Math.random()*ids.length|0];meta.cards.push({id,g:0});meta.seen[id]=1;out='🃏 '+CARDS[id].name}
+ else if(r<.60){meta.items.bfly++;out='🦋 蝴蝶翅膀 ×1'}
+ else if(r<.80){meta.items.fly+=3;out='🪰 蒼蠅翅膀 ×3'}
+ else{meta.zeny+=1500;out='💰 點數 +1500'}
+ meta.gachaLog=meta.gachaLog||[];meta.gachaLog.unshift(out);meta.gachaLog=meta.gachaLog.slice(0,20);
+ return out;
+}
+function renderGacha(){
+ $('gachaInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・保底 '+(meta.gachaPity||0)+'／50';
+ $('gachaLog').innerHTML=(meta.gachaLog||[]).map(x=>'<div>'+x+'</div>').join('')||'<div class="note">還沒抽過</div>';
+}
+function doGacha(n,cost){
+ if(meta.zeny<cost){$('gachaResult').textContent='點數不夠';return}
+ meta.zeny-=cost;const outs=[];for(let i=0;i<n;i++)outs.push(gachaPull());
+ $('gachaResult').innerHTML=outs.join('<br>');sfx('god');saveMeta();renderGacha();hubUi();
+}
+$('gacha1').onclick=()=>doGacha(1,1000);
+$('gacha10').onclick=()=>doGacha(10,9000);
+$('gachaClose').onclick=()=>{$('gacha').classList.remove('on');paused=false};
 function npcAct(){
  const n=G.nearNpcObj;if(!n){openMaps();return}
  if(n.act==='kafra')openKafra();
@@ -2228,12 +2269,7 @@ function npcAct(){
  else if(n.act==='ach'){toast('成就 '+Object.keys(meta.ach).length+'／'+ACHS.length+'・總擊殺 '+meta.totalKills.toLocaleString()+'・收集卡片 '+Object.keys(meta.seen||{}).length+'／228 種')}
  else if(n.act==='daily'){paused=true;renderMenu();$('menu').classList.add('on');toast('每日任務在選單上方')}
  else if(n.act==='lucky'){if(meta.zeny>=200){meta.zeny-=200;meta.items.fly++;saveMeta();toast('買了蒼蠅翅膀 ×1（剩 '+meta.items.fly+'）')}else toast('點數不夠（蒼蠅翅膀 200 點）')}
- else if(n.act==='gacha'){if(meta.zeny<1000){toast('轉蛋一次 1000 點，點數不夠')}
-  else{meta.zeny-=1000;const r=Math.random();
-   if(r<.5){const ids=Object.keys(CARDS),id=ids[Math.random()*ids.length|0];meta.cards.push({id,g:0});meta.seen[id]=1;toast('轉蛋：'+CARDS[id].name)}
-   else if(r<.8){const it=rollGear(2);if(meta.bag.length<BAG_MAX)meta.bag.push(it);toast('轉蛋：裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl))}
-   else{meta.items.bfly++;toast('轉蛋：蝴蝶翅膀 ×1')}
-   sfx('god');saveMeta()}}
+ else if(n.act==='gacha'){paused=true;renderGacha();$('gachaResult').textContent='';$('gacha').classList.add('on')}
  else if(n.act==='rebirth'){const ch=G.ch;
   if(ch.blv>=70){ch.blv=1;ch.bxp=0;ch.sp=(ch.sp||0)+25;meta.rebirth=(meta.rebirth||0)+1;saveMeta();
    toast('轉生成功！第 '+meta.rebirth+' 轉，素質點 +25');sfx('god');calcStats()}
