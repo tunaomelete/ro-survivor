@@ -895,6 +895,214 @@ const SKFX={
  se_sun:{el:'fire',str:'firehit'},se_stars:{el:'holy',str:'meteor1'},sk_shadow:{el:'phys',hit:'hit'},sk_flame:{el:'ice',str:'firehit'},
  nw_barrage:{el:'phys',hit:'hit'},nw_grenade:{el:'fire',str:'landmine'},
 };
+// ---------- 補齊技能樹（參考 HANS 粉絲維基 data/skills.json 公開整理的各職業技能清單與玩法） ----------
+// 名稱照維基，效果用這個遊戲現有的施放方式自己換算（數值自訂，不是原版公式）；HANS 的限時增益在這裡改成被動加成。
+sk('swordsman',[
+ ['sword_dance','劍刃之舞',10,'a',{pat:'nova',cd:[9,-.2],dmg:[20,6],r:[90,8],c:'#e8e8f8'},[['bash',3]]],
+ ['shield_bash','盾擊',10,'a',{pat:'line',cd:[6,-.15],dmg:[26,8],r:[200,10],w:40,c:'#fff3b0'}],
+ ['provoke','挑釁',10,'p',{dmg:.01}],
+ ['demoralizing_shout','恐嚇吶喊',10,'a',{pat:'nova',cd:[6,-.1],dmg:[8,3],r:[110,8],stun:[.15,.02],c:'#ffb070'}],
+]);
+sk('knight',[
+ ['charge_attack','衝鋒攻擊',10,'a',{pat:'smite',cd:[8,-.2],dmg:[40,12],stun:[.4,.03],c:'#d0d8ff'}],
+ ['spear_boomerang','投擲長矛攻擊',10,'a',{pat:'bolt',cd:[6,-.15],dmg:[30,9],pierce:6,sp:9,c:'#c8d0e8'}],
+ ['auto_counter','反擊',10,'a',{pat:'nova',cd:[5,-.1],dmg:[26,8],r:[70,5],c:'#ffd27a'}],
+]);
+sk('crusader',[
+ ['spear_quicken','長矛加速術',10,'p',{as:.025,crit:.004}],
+ ['holy_cross','聖十字攻擊',10,'a',{pat:'smite',cd:[2.2,-.04],dmg:[30,9],c:'#fff6c0'}],
+]);
+sk('mage',[
+ ['soul_strike','聖靈召喚',10,'a',{pat:'bolt',cd:[1.8,-.03],dmg:[10,3],n:[2,.5],home:1,c:'#d8c8ff'}],
+ ['napalm','心靈爆破',10,'a',{pat:'smite',cd:[1.4,-.02],dmg:[16,5],r:[40,3],c:'#c8b8ff'}],
+ ['fire_wall','火焰之壁',10,'a',{pat:'zone',wall:1,cd:[5,-.1],dmg:[6,2],r:[60,4],dur:5,c:'#ff8040'},[['fire_bolt',3]]],
+ ['sight','火狩',10,'a',{pat:'aura',cd:[10,-.2],dmg:[5,2],r:[60,3],dur:6,c:'#ff9a50'}],
+ ['thunderstorm','雷爆術',10,'a',{pat:'strike',cd:[5,-.12],dmg:[14,5],n:[3,.4],r:[50,3],c:'#fff080'},[['lightning_bolt',3]]],
+]);
+sk('wizard',[
+ ['fire_pillar','火柱攻擊',10,'a',{pat:'zone',cd:[8,-.2],dmg:[10,3],r:[50,3],dur:2,c:'#ff7030'}],
+ ['jupitel_thunder','雷鳴術',10,'a',{pat:'bolt',cd:[5,-.12],dmg:[40,12],pierce:2,sp:10,c:'#a8c8ff'}],
+]);
+sk('sage',[
+ ['deluge','水元素領域',10,'a',{pat:'aura',cd:[18,-.3],dmg:[3,1],r:[90,6],dur:8,heal:[.006,.001],c:'#60b8ff'}],
+ ['abracadabra','隨機技能',10,'a',{pat:'strike',cd:[12,-.25],dmg:[30,10],n:[3,.3],r:[70,4],c:'#ffb8f0'}],
+]);
+sk('archer',[
+ ['arrow_rain','驟雨箭',10,'a',{pat:'strike',cd:[3.2,-.06],dmg:[9,3],n:[4,.4],r:[36,2],c:'#e8d8a0'}],
+ ['arrow_repel','衝鋒箭',10,'a',{pat:'line',cd:[3.5,-.06],dmg:[24,8],r:[220,10],w:36,c:'#f0e0b0'}],
+ ['retreat','撤退',10,'a',{pat:'line',cd:[3,-.05],dmg:[14,5],r:[200,8],w:24,c:'#d8c890'}],
+ ['arcane_shot','祕法射擊',10,'a',{pat:'smite',cd:[2.6,-.05],dmg:[12,4],r:[70,4],c:'#b8a0ff'}],
+ ['fire_arrow','火焰箭',10,'a',{pat:'bolt',cd:[2.8,-.05],dmg:[12,4],boom:[40,3],arrow:1,c:'#ff8a40'}],
+]);
+sk('hunter',[
+ ['detecting','獵鷹尋敵',10,'p',{boss:.02,crit:.003}],
+ ['claymore_trap','爆散陷阱',10,'a',{pat:'trap',cd:[8,-.2],dmg:[30,10],r:[70,4],c:'#ffb050'}],
+ ['sandman','睡魔陷阱',10,'a',{pat:'strike',cd:[12,-.25],dmg:[6,2],n:1,r:[80,5],stun:[.5,.03],c:'#e8d8a0'}],
+ ['beast_strafing','動物猛擊',10,'a',{pat:'bolt',cd:[4.5,-.1],dmg:[30,9],n:2,arrow:1,c:'#e0c890'}],
+ ['phantasmic_arrow','幻影箭',10,'a',{pat:'line',cd:[8,-.2],dmg:[45,14],r:[300,10],w:50,c:'#c0b0ff'}],
+]);
+sk('bard',[
+ ['arrow_vulcan','奧義箭亂舞',10,'a',{pat:'bolt',cd:[2.4,-.05],dmg:[10,3],n:[5,.3],arrow:1,c:'#f0d890'}],
+ ['lullaby','搖籃曲',10,'a',{pat:'nova',cd:[14,-.3],dmg:[4,1],r:[100,6],stun:[.6,.03],c:'#c8b8ff'}],
+ ['lokis_veil','洛奇的悲鳴',10,'p',{dr:.008}],
+ ['drum_battlefield','戰鼓震天',10,'p',{dmg:.012,armor:.1}],
+ ['siegfried','不死神齊格弗里德',10,'p',{dr:.01}],
+]);
+sk('acolyte',[
+ ['holy_light','神聖之光',10,'a',{pat:'drop',cd:[2.6,-.05],dmg:[28,9],c:'#fff6c0'}],
+ ['decrease_agi','緩速術',10,'a',{pat:'nova',cd:[5,-.1],dmg:[8,3],r:[100,6],stun:[.1,.02],c:'#c0e0ff'}],
+ ['signum_crucis','天使之光',10,'a',{pat:'aura',cd:[14,-.3],dmg:[5,2],r:[90,5],dur:6,c:'#fff0a0'}],
+ ['aqua_benedicta','天使之淚',10,'a',{pat:'zone',cd:[13,-.3],dmg:[5,2],r:[60,4],dur:6,c:'#80c8ff'}],
+ ['holy_smite','聖擊',10,'a',{pat:'smite',cd:[5,-.1],dmg:[60,18],stun:[.4,.03],c:'#fff3b0'}],
+]);
+sk('priest',[
+ ['safety_wall','暗之障壁',10,'p',{dr:.01,armor:.1}],
+ ['benedictio','聖之祈福',10,'a',{pat:'nova',cd:[8,-.15],dmg:[36,11],r:[100,6],c:'#fff6c0'}],
+ ['magnificat','聖母之頌歌',10,'p',{cdr:.012}],
+]);
+sk('monk',[
+ ['call_spirits','蓄氣',10,'a',{pat:'aura',cd:[14,-.3],dmg:[10,3],r:[60,3],dur:8,c:'#9fe0ff'}],
+ ['chain_combo','連環全身掌',10,'a',{pat:'smite',cd:[1.8,-.03],dmg:[16,5],c:'#ffd8a0'}],
+ ['combo_finish','猛龍誇強',10,'a',{pat:'smite',cd:[8,-.2],dmg:[50,15],r:[80,4],c:'#ffb070'},[['chain_combo',3]]],
+ ['fury','爆氣',10,'p',{crit:.006,as:.01}],
+]);
+sk('thief',[
+ ['hiding','隱匿',10,'p',{flee:.01,dmg:.006}],
+ ['shadowstep','影步',10,'a',{pat:'smite',cd:[12,-.3],dmg:[30,9],stun:[.5,.02],c:'#9080c0'}],
+]);
+sk('assassin',[
+ ['enchant_poison','附毒',10,'p',{dmg:.015}],
+ ['as_cloaking','偽裝',10,'p',{spd:.01,dmg:.01}],
+ ['venom_knife','毒刃',10,'a',{pat:'bolt',cd:[1.9,-.03],dmg:[22,7],pierce:2,c:'#9be07a'}],
+]);
+sk('rogue',[
+ ['divest_weapon','卸除武器',10,'p',{dr:.008}],
+ ['intimidate','恐嚇',10,'a',{pat:'smite',cd:[8,-.2],dmg:[60,18],stun:[.4,.03],c:'#c0a0ff'}],
+ ['steal_coin','偷錢',10,'a',{pat:'smite',cd:[5,-.1],dmg:[36,11],c:'#ffd84a'}],
+ ['graffiti','塗鴉',10,'a',{pat:'zone',cd:[13,-.3],dmg:[6,2],r:[70,5],dur:7,c:'#ff80c0'}],
+]);
+sk('merchant',[
+ ['zeny_rain','撒錢術',10,'a',{pat:'strike',cd:[9,-.2],dmg:[14,5],n:3,r:[50,3],stun:[.3,.03],c:'#ffd84a'}],
+ ['cart_rush','手推車突進',10,'a',{pat:'line',cd:[8,-.2],dmg:[30,9],r:[200,10],w:50,c:'#d8b070'}],
+ ['vending','露天商店',10,'a',{pat:'zone',cd:[16,-.3],dmg:[18,6],r:[90,5],dur:2,c:'#ffd84a'}],
+]);
+sk('blacksmith',[
+ ['axe_tornado','戰斧颶風',10,'a',{pat:'aura',cd:[8,-.15],dmg:[10,3],r:[80,5],dur:1.5,c:'#e0e0e0'}],
+ ['axe_boomerang','迴旋斧',10,'a',{pat:'bolt',cd:[6,-.15],dmg:[26,8],pierce:5,c:'#d0d0d0'}],
+ ['rush_quake','衝擊撼動',10,'a',{pat:'nova',cd:[11,-.25],dmg:[45,13],r:[110,6],stun:[.25,.03],c:'#c8a070'}],
+ ['greed','蕭貪',10,'p',{magnet:.05,zeny:.02}],
+ ['ore_discovery','尋找礦石',10,'a',{pat:'strike',cd:[10,-.2],dmg:[16,5],n:[6,.3],r:[34,2],c:'#a89070'}],
+]);
+sk('alchemist',[
+ ['call_homunculus','生命體召喚',10,'a',{pat:'turret',cd:[24,-.4],dmg:[14,5],dur:18,rate:1,c:'#e0b0ff'}],
+ ['potion_pitcher','藥水投擲',10,'a',{pat:'heal',cd:[10,-.2],heal:[.06,.012],c:'#ff8080'}],
+ ['chemical_protection','化學保護',10,'p',{dr:.01,armor:.1}],
+]);
+sk('taekwon',[
+ ['heel_drop','砸踢',10,'a',{pat:'smite',cd:[2.6,-.05],dmg:[40,12],stun:[.3,.03],c:'#ffd0a0'}],
+ ['roundhouse','轉身踢',10,'a',{pat:'nova',cd:[1.8,-.03],dmg:[14,4],r:[70,4],c:'#ffe0b0'}],
+ ['counter_kick','還擊踢',10,'p',{armor:.2,dr:.005}],
+ ['sprint','跑步',10,'p',{spd:.015}],
+]);
+sk('star_gladiator',[
+ ['warmth_sun','太陽的溫暖',10,'a',{pat:'aura',cd:[15,-.3],dmg:[8,3],r:[80,5],dur:8,c:'#ffb040'}],
+ ['solar_burst','太陽爆炸',10,'a',{pat:'line',cd:[8,-.2],dmg:[32,10],r:[150,8],w:90,c:'#ff9030'}],
+ ['full_moon_kick','滿月腳',10,'a',{pat:'nova',cd:[8,-.2],dmg:[34,10],r:[100,6],c:'#e0e8ff'}],
+ ['new_moon_kick','朔月腳',10,'a',{pat:'smite',cd:[8,-.2],dmg:[40,12],r:[60,3],c:'#b0b8e0'}],
+ ['falling_star','流星殞落',10,'a',{pat:'strike',cd:[8,-.2],dmg:[26,8],n:[4,.3],r:[50,3],c:'#fff080'}],
+ ['union','太陽和月亮和星星的融合',10,'p',{dmg:.015,as:.01,spd:.008}],
+]);
+sk('ninja',[
+ ['huuma','投擲風魔飛鏢',10,'a',{pat:'bolt',cd:[3,-.06],dmg:[18,6],pierce:6,sp:7,c:'#d0d8e0'}],
+ ['flaming_petals','火炎花',10,'a',{pat:'strike',cd:[2.8,-.05],dmg:[10,3],n:[3,.4],r:[36,2],c:'#ff7a50'}],
+ ['lightning_strike','雷擊斬',10,'a',{pat:'nova',cd:[4,-.08],dmg:[16,5],r:[80,5],c:'#fff080'}],
+]);
+sk('kagerou',[
+ ['spirit_charm','符咒・炎天',10,'p',{dmg:.012,as:.008}],
+ ['kunai_splash','八方苦無',10,'a',{pat:'fan',cd:[6,-.12],dmg:[24,7],n:[8,.4],waves:2,pierce:2,c:'#d0d8e0'}],
+ ['cross_slash','十字斬',10,'a',{pat:'smite',cd:[6,-.12],dmg:[40,12],c:'#e0d0ff'}],
+ ['shadow_warrior','影武者',10,'a',{pat:'smite',cd:[9,-.2],dmg:[24,7],n:3,c:'#9080c0'}],
+]);
+sk('gunslinger',[
+ ['triple_action','三連攻擊',10,'a',{pat:'bolt',cd:[1.2,-.02],dmg:[9,3],n:3,c:'#ffe0a0'}],
+ ['rapid_shower','五連擊',10,'a',{pat:'drop',cd:[1.8,-.03],dmg:[6,2],n:[5,.3],c:'#ffd080'}],
+ ['spread_attack','火力全開',10,'a',{pat:'nova',cd:[1.8,-.03],dmg:[12,4],r:[70,4],c:'#ffb060'}],
+ ['ground_drift','四面埋伏',10,'a',{pat:'smite',cd:[3.2,-.06],dmg:[18,6],r:[60,4],c:'#ff9050'}],
+ ['tracking','百步穿楊',10,'a',{pat:'smite',cd:[3.5,-.07],dmg:[48,14],c:'#fff0c0'}],
+]);
+sk('rebellion',[
+ ['fire_dance','烈火之舞',10,'a',{pat:'fan',cd:[8,-.2],dmg:[24,7],n:[8,.3],waves:2,c:'#ff9050'}],
+ ['round_trip','往返射擊',10,'a',{pat:'fan',cd:[2.7,-.05],dmg:[20,6],n:12,pierce:2,c:'#ffe0a0'}],
+ ['crimson_marker','緋紅標記',10,'a',{pat:'smite',cd:[4,-.08],dmg:[70,20],c:'#ff4060'}],
+ ['dragon_tail','龍尾',10,'a',{pat:'strike',cd:[8,-.2],dmg:[60,18],n:3,r:[60,3],c:'#ff7040'},[['crimson_marker',3]]],
+ ['hammer_of_god','神之雷鎚',10,'a',{pat:'drop',cd:[10,-.2],dmg:[120,35],stun:[.5,.03],c:'#fff080'},[['crimson_marker',5]]],
+ ['howling_mine','嚎叫地雷',10,'a',{pat:'strike',cd:[9,-.2],dmg:[36,11],n:3,r:[60,3],c:'#ffb050'}],
+]);
+sk('guillotine',[
+ ['cross_ripper_slasher','十字撕裂斬',10,'a',{pat:'strike',cd:[7,-.15],dmg:[30,9],n:4,r:[40,2],c:'#e0c8ff'},[['rolling_cutter',3]]],
+ ['gc_poison_smoke','毒霧瀰漫',10,'a',{pat:'aura',cd:[13,-.3],dmg:[6,2],r:[80,5],dur:6,c:'#9be07a'}],
+ ['hallucination_walk','幻覺步',10,'p',{flee:.012,spd:.008,crit:.004}],
+]);
+sk('mechanic',[
+ ['cold_slower','冷凍彈',10,'a',{pat:'strike',cd:[12,-.25],dmg:[6,2],n:1,r:[90,5],stun:[.4,.03],c:'#a8e0ff'}],
+ ['neutral_barrier','中立屏障',10,'p',{dr:.01,armor:.1}],
+ ['silver_sniper','自走砲台：銀色狙擊手',10,'a',{pat:'turret',cd:[15,-.3],dmg:[16,5],dur:10,rate:.8,c:'#d0d8e0'}],
+ ['vulcan_arm','機關砲臂',10,'a',{pat:'bolt',cd:[2.5,-.05],dmg:[10,3],n:[5,.2],c:'#ffd080'}],
+]);
+sk('minstrel',[
+ ['windmill_rush','風車衝鋒之歌',10,'p',{dmg:.01,as:.01}],
+ ['great_echo','大回聲',10,'a',{pat:'nova',cd:[9,-.2],dmg:[14,4],r:[130,6],c:'#c8d8ff'}],
+ ['frigg_song','芙麗嘉之歌',10,'a',{pat:'heal',cd:[24,-.4],heal:[.08,.01],c:'#ffd0e8'}],
+]);
+sk('ranger',[
+ ['cluster_bomb','集束炸彈',10,'a',{pat:'strike',cd:[9,-.2],dmg:[46,14],n:1,r:[90,5],c:'#ff9050'}],
+ ['electric_shocker','電擊陷阱',10,'a',{pat:'strike',cd:[13,-.3],dmg:[6,2],n:1,r:[90,5],stun:[.6,.03],c:'#fff080'}],
+]);
+sk('royal_guard',[
+ ['inspiration','激勵',10,'p',{dmg:.012,as:.012}],
+ ['shield_press','盾壓',10,'a',{pat:'smite',cd:[7,-.15],dmg:[80,24],stun:[.5,.03],c:'#fff3b0'}],
+ ['genesis_ray','創世之光',10,'a',{pat:'strike',cd:[11,-.25],dmg:[12,4],n:[5,.3],r:[50,3],c:'#fff6c0'}],
+]);
+sk('rune_knight',[
+ ['giant_growth','巨人成長符文',10,'p',{dmg:.012,dr:.008}],
+ ['dragon_howling','龍之咆哮',10,'a',{pat:'nova',cd:[15,-.3],dmg:[6,2],r:[120,6],stun:[.4,.03],c:'#ff9070'}],
+ ['wind_cutter','風之刃',10,'a',{pat:'nova',cd:[4,-.08],dmg:[16,5],r:[80,5],c:'#c0ffe0'}],
+]);
+sk('shadow_chaser',[
+ ['reproduce','複製',10,'a',{pat:'strike',cd:[12,-.25],dmg:[18,6],n:[6,.3],r:[50,3],c:'#ffb8f0'}],
+ ['auto_shadow_spell','自動魅影念咒',10,'p',{skDmg:.012}],
+]);
+sk('sorcerer',[
+ ['elemental_spirit','元素精靈',10,'a',{pat:'turret',cd:[18,-.3],dmg:[16,5],dur:12,rate:1,c:'#a0e0ff'}],
+ ['vacuum_extreme','真空極限',10,'a',{pat:'strike',cd:[12,-.25],dmg:[6,2],n:1,r:[120,6],stun:[.3,.02],c:'#c0ffe0'}],
+ ['fire_walk','火焰步道',10,'a',{pat:'aura',cd:[10,-.2],dmg:[8,3],r:[60,3],dur:4,c:'#ff8040'}],
+]);
+sk('sura',[
+ ['raising_dragon','升龍',10,'p',{as:.012,dmg:.008}],
+ ['howling_of_lion','獅子吼',10,'a',{pat:'nova',cd:[14,-.3],dmg:[6,2],r:[120,6],stun:[.5,.03],c:'#ffd080'}],
+ ['knuckle_arrow','拳之箭',10,'a',{pat:'bolt',cd:[5,-.1],dmg:[60,18],pierce:3,sp:9,c:'#ffe0a0'}],
+]);
+sk('warlock',[
+ ['summon_spheres','元素法球',10,'a',{pat:'aura',cd:[10,-.2],dmg:[16,5],r:[70,4],dur:8,c:'#c0a0ff'}],
+ ['tetra_vortex','四重漩渦',10,'a',{pat:'drop',cd:[10,-.2],dmg:[22,7],n:4,c:'#ffb8f0'}],
+ ['frost_misty','冰霜之霧',10,'a',{pat:'strike',cd:[13,-.3],dmg:[6,2],n:1,r:[100,5],stun:[.6,.03],c:'#a8e0ff'}],
+]);
+sk('arch_bishop',[
+ ['lauda_ramus','讚美詩',10,'p',{as:.01,crit:.006}],
+ ['epiclesis','聖樹降臨',10,'a',{pat:'aura',cd:[18,-.3],dmg:[8,3],r:[100,5],dur:8,heal:[.004,.0008],c:'#c8ffb0'}],
+ ['highness_heal','至高治癒',10,'a',{pat:'heal',cd:[13,-.25],heal:[.12,.015],c:'#fff6c0'}],
+]);
+sk('genetic',[
+ ['mandragora_howl','曼陀羅之嚎',10,'a',{pat:'nova',cd:[15,-.3],dmg:[6,2],r:[110,6],stun:[.5,.03],c:'#9be07a'}],
+ ['acid_demonstration','強酸火煙瓶',10,'a',{pat:'drop',cd:[8,-.15],dmg:[14,4],n:5,c:'#c0ff80'}],
+]);
+// 新技能的粒子樣式（沒讀 GRF 時用；元素照維基標籤）
+{const E={poison:'venom_knife gc_poison_smoke mandragora_howl acid_demonstration graffiti',fire:'fire_wall sight fire_pillar fire_arrow warmth_sun solar_burst flaming_petals fire_dance fire_walk',
+ holy:'holy_light decrease_agi signum_crucis aqua_benedicta holy_smite benedictio holy_cross genesis_ray epiclesis highness_heal',ice:'deluge cold_slower frost_misty',gold:'zeny_rain vending steal_coin',sound:'great_echo lullaby arrow_vulcan',
+ wind:'thunderstorm jupitel_thunder lightning_strike hammer_of_god wind_cutter electric_shocker vacuum_extreme',earth:'rush_quake ore_discovery',dark:'shadowstep intimidate cross_slash shadow_warrior cross_ripper_slasher soul_strike napalm reproduce',
+ arrow:'arrow_rain arrow_repel retreat beast_strafing phantasmic_arrow',plant:'call_homunculus elemental_spirit'};
+ for(const[el,ids]of Object.entries(E))for(const id of ids.split(' '))if(SK[id]&&!SKFX[id])SKFX[id]={el};
+ for(const id in SK)if(SK[id].t==='a'&&!SKFX[id])SKFX[id]={el:'phys'}}
 const FX_NAMES=[...new Set(Object.values(SKFX).flatMap(f=>[f.str,f.hit].flat()).filter(Boolean))];
 // 怪物基礎數值（實際數值再乘地圖倍率、週目倍率、時間成長）。卡片 id 預設等於怪物 id。
 // 數值是這個遊戲自己訂的；名稱照 HANS 粉絲維基。
