@@ -2997,9 +2997,17 @@ function upgradeOptions(){
  const godPool=pick.filter(o=>o.k!=='sk'&&o.k!=='evo');if(godPool.length&&Math.random()<.2){const o=godPool[Math.random()*godPool.length|0];o.god=1;o.n='神祇・'+o.n+' ×3';o.d=o.d+'（神祇版：一次給三份）'}
  return pick;
 }
-function levelUp(){
- paused=true;sfx('lvup');
- const opts=upgradeOptions();
+// 換掉第 i 張：只重抽那一張，其他留在原位（不跟現有選項重複，也盡量不抽回原本那張）
+function rerollOne(opts,i){
+ const same=(a,b)=>a.k===b.k&&a.sid===b.sid&&a.attr===b.attr&&(a.evo&&a.evo.name)===(b.evo&&b.evo.name);
+ const keep=G.lockedOpt;G.lockedOpt=null;let o=null;
+ for(let t=0;t<12&&!o;t++)for(const c of upgradeOptions())if(!opts.some(x=>same(x,c))){o=c;break}
+ if(!o)for(let t=0;t<6&&!o;t++)for(const c of upgradeOptions())if(!opts.some((x,j)=>j!==i&&same(x,c))){o=c;break}
+ G.lockedOpt=keep===opts[i]?null:keep;
+ const out=opts.slice();if(o)out[i]=o;return out}
+function levelUp(given){
+ paused=true;if(!given)sfx('lvup');
+ const opts=given||upgradeOptions();
  $('lvSavedCards').textContent='卡片 '+(G.lockedOpt?1:0);
  $('lvSavedChests').textContent='寶箱 '+(G.keptChests||0);
  $('lvOpts').innerHTML=opts.map((o,i)=>`<div style="display:flex;flex-direction:column;gap:6px">
@@ -3014,17 +3022,17 @@ function levelUp(){
  $('lvOpts').querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{
   const o=opts[+b.dataset.lock];
   G.lockedOpt=G.lockedOpt===o?null:o;
-  toast(G.lockedOpt?'已專注，下次升級還會出現':'取消專注');levelUp()});
+  toast(G.lockedOpt?'已專注，下次升級還會出現':'取消專注');levelUp(opts)}); // 只切換專注，選項不變
  $('lvOpts').querySelectorAll('[data-reroll1]').forEach(b=>b.onclick=()=>{
   if(G.reroll<=0){toast('重抽次數用完了');return}
-  G.reroll--;const keep=G.lockedOpt;G.lockedOpt=opts[+b.dataset.reroll1]===keep?null:keep;
-  const others=opts.filter((_,j)=>j!==+b.dataset.reroll1);
-  G.lockedOpt=others[0]||null;levelUp();G.lockedOpt=keep});
+  G.reroll--;levelUp(rerollOne(opts,+b.dataset.reroll1))});
  $('lvOpts').querySelectorAll('[data-banish]').forEach(b=>b.onclick=()=>{
-  const o=opts[+b.dataset.banish];if(!o.sid)return;
+  const i=+b.dataset.banish,o=opts[i];if(!o.sid)return;
   G.banished=G.banished||{};G.banished[o.sid]=1;
   if(G.lockedOpt===o)G.lockedOpt=null;
-  toast('放逐 '+SK[o.sid].name+'，這局不會再出現');levelUp()});
+  // 放逐：同技能的其他選項也一起換掉，其餘不動
+  let out=opts;for(let j=0;j<out.length;j++)if(out[j].sid===o.sid)out=rerollOne(out,j);
+  toast('放逐 '+SK[o.sid].name+'，這局不會再出現');levelUp(out)});
  $('lvup').classList.add('on');
  const done=()=>{calcStats();$('lvup').classList.remove('on');paused=false;last=performance.now();if(G.xp>=G.need)gainXp(0)};
  $('lvOpts').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(G.lockedOpt===o)G.lockedOpt=null;
