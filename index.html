@@ -1022,9 +1022,9 @@ const TOWNS=[
 const townDef=()=>TOWNS.find(t=>t.id===meta.town)||TOWNS[0];
 const HUB_NPCS=[
  {name:'卡普拉職員',dx:0,dy:-160,c:'#e05a8a',act:'kafra',hint:'傳送／出發探險'},
- {name:'卡片回收員',dx:-220,dy:-60,c:'#3fa9ff',act:'menu',hint:'回收重複卡'},
+ {name:'卡片回收員',dx:-220,dy:-60,c:'#3fa9ff',act:'tab:card',hint:'回收重複卡'},
  {name:'裝備商人',dx:220,dy:-60,c:'#ffc93f',act:'shop',hint:'買賣裝備'},
- {name:'寵物飼育員',dx:-220,dy:120,c:'#3fe08a',act:'menu',hint:'寵物'},
+ {name:'寵物飼育員',dx:-220,dy:120,c:'#3fe08a',act:'tab:pet',hint:'寵物'},
  {name:'遠征副本管理員',dx:220,dy:120,c:'#ff5fd2',act:'maps',hint:'遠征副本'},
  {name:'傭兵團長',dx:-120,dy:220,c:'#b08aff',act:'merc',hint:'傭兵'},
  {name:'造型師',dx:120,dy:220,c:'#ff8a3a',act:'look',hint:'改外觀'},
@@ -1567,7 +1567,10 @@ let joy=null;
 cv.addEventListener('pointerdown',e=>{
  if(G&&G.hub&&!paused){const r=cv.getBoundingClientRect();
   const sx=(e.clientX-r.left)*(cv.width/r.width),sy=(e.clientY-r.top)*(cv.height/r.height);
-  if(Math.hypot(sx-cv.width/2,sy-(cv.height/2-20))<52){toggleMenu();return}}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};joyEl.style.display='block';joyEl.style.left=(e.clientX-60)+'px';joyEl.style.top=(e.clientY-60)+'px';joyKnob.style.transform='';});
+  if(Math.hypot(sx-cv.width/2,sy-(cv.height/2-20))<52){toggleMenu();return}
+  const wx=G.p.x+(sx-cv.width/2),wy=G.p.y+(sy-cv.height/2);
+  const npc=(G.npcs||[]).find(n=>Math.hypot(n.x-wx,n.y-wy)<70);
+  if(npc){G.nearNpcObj=npc;G.nearNpc=true;npcAct();return}}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};joyEl.style.display='block';joyEl.style.left=(e.clientX-60)+'px';joyEl.style.top=(e.clientY-60)+'px';joyKnob.style.transform='';});
 addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;joyKnob.style.transform=`translate(${dx}px,${dy}px)`});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){joy=null;joyEl.style.display='none'}};
 addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
@@ -2536,13 +2539,14 @@ function npcAct(){
  else if(n.act==='wiki')openWiki()
  else if(n.act==='pvp'){$('pvp').classList.add('on')}
  else if(n.act==='ach'){toast('成就 '+Object.keys(meta.ach).length+'／'+ACHS.length+'・總擊殺 '+meta.totalKills.toLocaleString()+'・收集卡片 '+Object.keys(meta.seen||{}).length+'／228 種')}
- else if(n.act==='daily'){paused=true;renderMenu();$('menu').classList.add('on');toast('每日任務在選單上方')}
+ else if(n.act==='daily'){paused=true;menuTab='stat';renderMenu();$('menu').classList.add('on')}
  else if(n.act==='lucky'){if(meta.zeny>=200){meta.zeny-=200;meta.items.fly++;saveMeta();toast('買了蒼蠅翅膀 ×1（剩 '+meta.items.fly+'）')}else toast('點數不夠（蒼蠅翅膀 200 點）')}
  else if(n.act==='gacha'){paused=true;renderGacha();$('gachaResult').textContent='';$('gacha').classList.add('on')}
  else if(n.act==='rebirth'){const ch=G.ch;
   if(ch.blv>=70){ch.blv=1;ch.bxp=0;ch.sp=(ch.sp||0)+25;meta.rebirth=(meta.rebirth||0)+1;saveMeta();
    toast('轉生成功！第 '+meta.rebirth+' 轉，素質點 +25');sfx('god');calcStats()}
   else toast('Base Lv 70 才能轉生（目前 Lv '+ch.blv+'）')}
+ else if(n.act.startsWith('tab:')){paused=true;menuTab=n.act.slice(4);renderMenu();$('menu').classList.add('on')}
  else{paused=true;renderMenu();$('menu').classList.add('on')}
 }
 function openKafra(){
