@@ -238,6 +238,7 @@ button{font:inherit;cursor:pointer}
 <div class="ov" id="chest"><div class="pn">
   <h2>🎁 寶箱！</h2><p>選一個獎勵</p>
   <div class="grid" id="chestOpts"></div>
+  <div class="row"><button class="btn alt" id="chestKeep">先保留，之後再開</button></div>
 </div></div>
 
 <div class="ov" id="lvup"><div class="pn">
@@ -1549,6 +1550,7 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;
  if((e.key==='Escape'||e.key==='c'||e.key==='C')&&$('char').classList.contains('on')){closeChar();return}
  if(e.key==='c'||e.key==='C'){openChar();return}
  if(e.key==='g'||e.key==='G'){useMagnet();return}
+ if((e.key==='h'||e.key==='H')&&G&&!G.hub&&!paused&&G.keptChests>0){G.keptChests--;openChest();return}
  if(e.key==='m'||e.key==='M'){meta.mini=!meta.mini;saveMeta();return}
  if(e.key==='f'||e.key==='F'){useFlyWing();return}
  if(e.key==='b'||e.key==='B'){useButterflyWing();return}
@@ -2740,8 +2742,11 @@ function upgradeOptions(){
   if(a.pat==='bolt'||a.pat==='fan')attrs.push(['n','投射物 +1']);
   const[attr,label]=attrs[Math.random()*attrs.length|0],cur=(G.enh[S.id]||{})[attr]||0;
   return{k:'sk',sid:S.id,attr,n:skIcon(S)+' '+S.name+'：'+label,d:'專屬強化'+(cur?'（已強化 '+cur+' 次）':'')+'，這局有效'}};
- const so1=skOpt();if(so1)pick.push(so1);
- if(ev)pick.push({k:'evo',evo:ev,n:'⚡ 技能進化：'+ev.name,d:SK[ev.a].name+' ＋ '+SK[ev.b].name+' 合成，傷害 ×2.5、冷卻加快、次數 +2（這局有效）'});
+ if(G.lockedOpt)pick.push(G.lockedOpt);
+ if(ev&&pick.length<3)pick.push({k:'evo',evo:ev,n:'⚡ 技能進化：'+ev.name,d:SK[ev.a].name+' ＋ '+SK[ev.b].name+' 合成，傷害 ×2.5、冷卻加快、次數 +2（這局有效）'});
+ let guard=0;
+ while(pick.length<3&&guard++<30){const o=skOpt();
+  if(o&&!pick.some(x=>x.sid===o.sid&&x.attr===o.attr))pick.push(o)}
  while(pick.length<3&&pool.length){pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
  // 神祇版：20% 機率其中一個選項變成神祇版，效果 ×3
  const godPool=pick.filter(o=>o.k!=='sk'&&o.k!=='evo');if(godPool.length&&Math.random()<.2){const o=godPool[Math.random()*godPool.length|0];o.god=1;o.n='神祇・'+o.n+' ×3';o.d=o.d+'（神祇版：一次給三份）'}
@@ -2750,10 +2755,16 @@ function upgradeOptions(){
 function levelUp(){
  paused=true;sfx('lvup');
  const opts=upgradeOptions();
- $('lvOpts').innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}" ${o.god?'style="outline:3px solid var(--gold);background:#fff3c4"':''}><b>${o.n}</b><small>${o.d}</small></button>`).join('');
+ $('lvOpts').innerHTML=opts.map((o,i)=>`<div style="display:flex;flex-direction:column;gap:4px">
+  <button class="opt" data-i="${i}" style="flex:1${o.god?';outline:3px solid var(--gold);background:#fff3c4':''}"><b>${o.n}</b><small>${o.d}</small></button>
+  <button class="btn alt" data-lock="${i}">${G.lockedOpt===o?'🔒 已保留':'保留這個'}</button></div>`).join('');
+ $('lvOpts').querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{
+  const o=opts[+b.dataset.lock];
+  G.lockedOpt=G.lockedOpt===o?null:o;
+  toast(G.lockedOpt?'已保留，下次升級還會出現':'取消保留');levelUp()});
  $('lvup').classList.add('on');
  const done=()=>{calcStats();$('lvup').classList.remove('on');paused=false;last=performance.now();if(G.xp>=G.need)gainXp(0)};
- $('lvOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];
+ $('lvOpts').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(G.lockedOpt===o)G.lockedOpt=null;
   if(o.k==='evo'){G.evo[o.evo.a]=o.evo.b;sfx('god');toast('⚡ 技能進化：'+o.evo.name+'！')}
   else if(o.k==='sk'){if(o.attr==='unlock'){G.runSk[o.sid]=1;toast('解鎖技能：'+SK[o.sid].name)}else{G.enh[o.sid]=G.enh[o.sid]||{};G.enh[o.sid][o.attr]=(G.enh[o.sid][o.attr]||0)+1;toast(SK[o.sid].name+' 強化了')}sfx('card')}
   else{G.up[o.k]+=o.god?3:1;if(o.god)sfx('god');if(o.k==='hp')G.p.hp=G.st.maxHp}
@@ -2761,7 +2772,7 @@ function levelUp(){
  $('lvReroll').textContent='🎲 重抽（剩 '+G.reroll+' 次）';$('lvReroll').disabled=G.reroll<=0;
  $('lvReroll').onclick=()=>{if(G.reroll<=0)return;G.reroll--;levelUp()};
  $('lvSkip').onclick=()=>{meta.zeny+=300;G.zeny+=300;saveMeta();toast('放棄強化，+300 點');done()};
- $('lvOpts').querySelector('button').focus();
+ 
 }
 function gainXp(v){mercXp(v);petXp(v);charXp(v);G.xp+=v;if(G.xp>=G.need){G.xp-=G.need;G.lv++;G.need=Math.round(5+G.lv*4+G.lv**1.5);levelUp()}}
 // 角色的 Base／Job 經驗（跨局保留）：撿到的經驗同時算進去。Base 升級給素質點、Job 升級給 1 個技能點。
@@ -3448,6 +3459,8 @@ function openChest(){
  $('chestOpts').innerHTML=pick.map((o,i)=>`<button class="opt" data-i="${i}"><b>${o.n}</b><small>${o.d}</small></button>`).join('');
  $('chest').classList.add('on');
  $('chestOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick[+b.dataset.i].f();dailyProg('chest');saveMeta();checkAch();$('chest').classList.remove('on');paused=false;toast('獲得：'+pick[+b.dataset.i].n)});
+ $('chestKeep').onclick=()=>{G.keptChests=(G.keptChests||0)+1;$('chest').classList.remove('on');paused=false;
+  toast('寶箱保留了（共 '+G.keptChests+' 個），按 H 開啟')};
 }
 function gameOver(win){
  if(win&&G.dun){const r=G.dun.diff.reward,md=Math.round(20*r),zn=Math.round(5000*r);
