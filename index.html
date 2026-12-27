@@ -993,6 +993,20 @@ const HUB_NPCS=[
  {name:'遠征副本管理員',dx:220,dy:120,c:'#ff5fd2',act:'maps',hint:'遠征副本'},
  {name:'傭兵團長',dx:-120,dy:220,c:'#b08aff',act:'menu',hint:'傭兵'},
  {name:'造型師',dx:120,dy:220,c:'#ff8a3a',act:'look',hint:'改外觀'},
+ {name:'卡片合成師',dx:-340,dy:-160,c:'#ff9ecb',act:'menu',hint:'合成卡片',spr:'4_f_04'},
+ {name:'功績記錄者',dx:340,dy:-160,c:'#c9b18a',act:'ach',hint:'成就',spr:'4_m_04'},
+ {name:'塔守衛',dx:-340,dy:40,c:'#5a6b8a',act:'maps',hint:'挑戰地圖',spr:'4_m_knight1'},
+ {name:'競技場管理員',dx:340,dy:40,c:'#8a5a3a',act:'pvp',hint:'PvP',spr:'4_m_02'},
+ {name:'圖書館員',dx:-340,dy:240,c:'#7a8a5a',act:'ach',hint:'圖鑑成就',spr:'4_m_03'},
+ {name:'排行榜',dx:340,dy:240,c:'#e05a5a',act:'ach',hint:'紀錄',spr:'4_m_01'},
+ {name:'轉生師',dx:-120,dy:340,c:'#d8d8e8',act:'rebirth',hint:'轉生',spr:'4_m_priest'},
+ {name:'幸運商人',dx:120,dy:340,c:'#3fe08a',act:'lucky',hint:'買翅膀',spr:'4_m_05'},
+ {name:'郵差',dx:-460,dy:140,c:'#ff5a5a',act:'daily',hint:'每日任務',spr:'4_m_06'},
+ {name:'遠征隊長',dx:460,dy:140,c:'#ffd23f',act:'maps',hint:'遠征副本',spr:'4_m_knight2'},
+ {name:'節慶司儀',dx:-460,dy:-60,c:'#ff3b3b',act:'daily',hint:'每日任務',spr:'4_m_santa'},
+ {name:'礦石商人',dx:460,dy:-60,c:'#b08a5a',act:'menu',hint:'兌換礦石',spr:'4_m_07'},
+ {name:'鐵匠恩克連',dx:0,dy:360,c:'#8a8a9a',act:'menu',hint:'精煉升星',spr:'4_m_blacksmith'},
+ {name:'轉蛋機',dx:0,dy:-300,c:'#ffb0d8',act:'gacha',hint:'1000 點抽一次',spr:'4_f_05'},
 ];
 const MAPS=[
  {id:'prt_fild08',name:'普隆德拉南門外',lv:'入門',req:0,mul:{hp:1,dmg:1,xp:1},mobs:['poring','lunatic','fabre','pupa','drops','chonchon','rocker','thief','condor'],bosses:[['eclipse',180],['dragon_fly',360],['mastering',540]]},
@@ -2120,13 +2134,15 @@ function hubUi(){
  $('quit').textContent=hub?'換職業':'結束這局';
 }
 function drawNpc(){
- for(const npc of (G.npcs||[]).slice(1)){
+ (G.npcs||[]).slice(1).forEach((npc,idx)=>{
   cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(npc.x,npc.y+14,14,5,0,0,7);cx.fill();
-  cx.fillStyle=npc.c;cx.beginPath();cx.arc(npc.x,npc.y,15,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();
-  cx.fillStyle='#fff';cx.beginPath();cx.arc(npc.x,npc.y-4,6,0,7);cx.fill();
+  const A=ANIM['npc_'+(idx+1)];
+  if(A)drawAnim(cx,A,0,0,performance.now()/1000,npc.x,npc.y+14,false);
+  else{cx.fillStyle=npc.c;cx.beginPath();cx.arc(npc.x,npc.y,15,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();
+   cx.fillStyle='#fff';cx.beginPath();cx.arc(npc.x,npc.y-4,6,0,7);cx.fill()}
   cx.font='bold 13px sans-serif';cx.textAlign='center';cx.strokeStyle='#000';cx.lineWidth=3;
   cx.strokeText(npc.name,npc.x,npc.y-26);cx.fillStyle='#ffe28a';cx.fillText(npc.name,npc.x,npc.y-26);
-  if(G.nearNpcObj===npc){cx.font='bold 12px sans-serif';cx.strokeText('按 E：'+npc.hint,npc.x,npc.y-42);cx.fillStyle='#fff';cx.fillText('按 E：'+npc.hint,npc.x,npc.y-42)}}
+  if(G.nearNpcObj===npc){cx.font='bold 12px sans-serif';cx.strokeText('按 E：'+npc.hint,npc.x,npc.y-42);cx.fillStyle='#fff';cx.fillText('按 E：'+npc.hint,npc.x,npc.y-42)}});
  const n=G.npc;if(!n)return;const A=ANIM.npc_kafra;
  cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(n.x,n.y+14,14,5,0,0,7);cx.fill();
  if(A)drawAnim(cx,A,0,0,performance.now()/1000,n.x,n.y+14,false);
@@ -2141,6 +2157,20 @@ function npcAct(){
  if(n.act==='kafra')openKafra();
  else if(n.act==='maps')openMaps();
  else if(n.act==='look'){running=false;$('start').classList.add('on');renderClassList()}
+ else if(n.act==='pvp'){$('pvp').classList.add('on')}
+ else if(n.act==='ach'){toast('成就 '+Object.keys(meta.ach).length+'／'+ACHS.length+'・總擊殺 '+meta.totalKills.toLocaleString()+'・收集卡片 '+Object.keys(meta.seen||{}).length+'／228 種')}
+ else if(n.act==='daily'){paused=true;renderMenu();$('menu').classList.add('on');toast('每日任務在選單上方')}
+ else if(n.act==='lucky'){if(meta.zeny>=200){meta.zeny-=200;meta.items.fly++;saveMeta();toast('買了蒼蠅翅膀 ×1（剩 '+meta.items.fly+'）')}else toast('點數不夠（蒼蠅翅膀 200 點）')}
+ else if(n.act==='gacha'){if(meta.zeny<1000){toast('轉蛋一次 1000 點，點數不夠')}
+  else{meta.zeny-=1000;const r=Math.random();
+   if(r<.5){const ids=Object.keys(CARDS),id=ids[Math.random()*ids.length|0];meta.cards.push({id,g:0});meta.seen[id]=1;toast('轉蛋：'+CARDS[id].name)}
+   else if(r<.8){const it=rollGear(2);if(meta.bag.length<BAG_MAX)meta.bag.push(it);toast('轉蛋：裝備 '+(it.name||QUALITY[it.q]+'・'+it.sl))}
+   else{meta.items.bfly++;toast('轉蛋：蝴蝶翅膀 ×1')}
+   sfx('god');saveMeta()}}
+ else if(n.act==='rebirth'){const ch=G.ch;
+  if(ch.blv>=70){ch.blv=1;ch.bxp=0;ch.sp=(ch.sp||0)+25;meta.rebirth=(meta.rebirth||0)+1;saveMeta();
+   toast('轉生成功！第 '+meta.rebirth+' 轉，素質點 +25');sfx('god');calcStats()}
+  else toast('Base Lv 70 才能轉生（目前 Lv '+ch.blv+'）')}
  else{paused=true;renderMenu();$('menu').classList.add('on')}
 }
 function openKafra(){
@@ -3410,7 +3440,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-27-towns1'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-27-npcs1'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -3824,6 +3854,10 @@ async function loadGrfs(fileList,onlyMissing){
  }
  // 傳送員（NPC）
  try{if(!(onlyMissing&&ANIM.npc_kafra)){const p='data\\sprite\\npc\\4_f_kafra1',spr=await getExact(p+'.spr'),act=await getExact(p+'.act');if(spr&&act)await save('npc_kafra','傳送員',{spr,act,scale:1.2})}}catch(e){}
+ for(let i=1;i<HUB_NPCS.length;i++){const d=HUB_NPCS[i];if(!d.spr)continue;
+  if(onlyMissing&&ANIM['npc_'+i])continue;
+  try{const pp='data\\sprite\\npc\\'+d.spr,spr=await getExact(pp+'.spr'),act=await getExact(pp+'.act');
+   if(spr&&act)await save('npc_'+i,d.name,{spr,act,scale:1.2})}catch(e){}}
  // 地圖：.gnd、.gat 和地面貼圖
  const mapGot=[],mapMiss=[];
  for(const id of [...TOWNS.map(t=>t.id),...MAPS.map(m=>m.id)]){
