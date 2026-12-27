@@ -247,23 +247,23 @@ button{font:inherit;cursor:pointer}
 </div></div>
 
 <div class="ov" id="menu"><div class="pn">
-  <h2>裝備・卡片</h2>
-  <div class="stats" id="statList"></div>
-  <div class="slots" id="slotList"></div>
-  <h3 style="margin:6px 0">每日任務</h3>
-  <div class="cards" id="dailyBox"></div>
-  <h3 style="margin:6px 0">卡片回收員</h3>
-  <div class="cards" id="recycleBox"></div>
-  <h3 style="margin:6px 0">道具</h3>
-  <div class="cards" id="itemBox"></div>
-  <h3 style="margin:6px 0">裝備背包</h3>
-  <div class="cards" id="bagList"></div>
-  <h3 style="margin:6px 0">寵物</h3>
-  <div class="cards" id="petBox"></div>
-  <h3 style="margin:6px 0">傭兵</h3>
-  <div class="cards" id="mercBox"></div>
-  <h3 style="margin:6px 0">卡片收藏</h3>
-  <div class="cards" id="cardList"></div>
+  <h2 id="menuTitle">角色</h2>
+  <div class="row" id="menuTabs" style="flex-wrap:wrap;justify-content:center"></div>
+  <div data-mtab="equip"><div class="slots" id="slotList"></div></div>
+  <div data-mtab="bag">
+    <h3 style="margin:6px 0">裝備背包</h3><div class="cards" id="bagList"></div>
+    <h3 style="margin:6px 0">道具</h3><div class="cards" id="itemBox"></div>
+  </div>
+  <div data-mtab="card">
+    <h3 style="margin:6px 0">卡片收藏</h3><div class="cards" id="cardList"></div>
+    <h3 style="margin:6px 0">卡片回收員</h3><div class="cards" id="recycleBox"></div>
+  </div>
+  <div data-mtab="pet"><div class="cards" id="petBox"></div></div>
+  <div data-mtab="merc"><div class="cards" id="mercBox"></div></div>
+  <div data-mtab="stat"><div class="stats" id="statList"></div>
+    <h3 style="margin:6px 0">每日任務</h3><div class="cards" id="dailyBox"></div></div>
+  <div data-mtab="look"><div class="cards" id="lookBox"></div></div>
+  <div data-mtab="dex"><div class="cards" id="dexBox"></div></div>
   <div class="row"><button class="btn" id="resume">繼續</button><button class="btn alt" id="quit">結束這局</button></div>
 </div></div>
 
@@ -3618,7 +3618,33 @@ function renderPets(){
  $('petBox').querySelectorAll('[data-petfeed]').forEach(b=>b.onclick=()=>{const o=P.owned[b.dataset.petfeed];if(meta.zeny<300||o.intimacy>=1000)return;meta.zeny-=300;o.intimacy=Math.min(1000,o.intimacy+30);toast('親密度 '+o.intimacy+'（'+PET_TIER_NAME[petTier(o.intimacy)]+'）');re()});
  $('petBox').querySelectorAll('[data-petacc]').forEach(b=>b.onclick=()=>{const[id,aid]=b.dataset.petacc.split('|');if(meta.zeny<PET_ACC[aid].price)return;meta.zeny-=PET_ACC[aid].price;P.owned[id].acc=aid;toast(PETS[id].name+' 戴上 '+PET_ACC[aid].name);re()});
 }
+let menuTab='equip';
+const MENU_TABS=[['equip','裝備'],['bag','背包'],['card','卡片'],['pet','寵物'],['merc','傭兵'],['stat','狀態'],['look','外觀'],['dex','圖鑑']];
+function renderMenuTabs(){
+ $('menuTitle').textContent=(meta.charName||'角色')+'・'+JOB[G.ch.job].name+' Base Lv '+G.ch.blv+'／Job Lv '+G.ch.jlv;
+ $('menuTabs').innerHTML=MENU_TABS.map(([id,name])=>
+  `<button class="btn ${menuTab===id?'':'alt'}" data-mtab-btn="${id}">${name}</button>`).join('');
+ $('menuTabs').querySelectorAll('[data-mtab-btn]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.mtabBtn;renderMenu()});
+ document.querySelectorAll('[data-mtab]').forEach(d=>d.style.display=d.dataset.mtab===menuTab?'':'none');
+ if(menuTab==='look')renderLookTab();
+ if(menuTab==='dex')renderDexTab();
+}
+function renderLookTab(){
+ $('lookBox').innerHTML=`<div class="card"><span>性別：${meta.look.sex==='f'?'女':'男'}・髮型 ${meta.look.hair||'職業預設'}</span>
+  <span class="row" style="margin:0"><button class="btn alt" id="lookSex2">換性別</button>
+  <button class="btn alt" id="lookHair2">換髮型</button></span></div>
+  <p class="note">換了會自動更新圖（瀏覽器可能跳讀取權限）。頭飾外觀收藏之後再加。</p>`;
+ $('lookSex2').onclick=async()=>{meta.look.sex=meta.look.sex==='f'?'m':'f';saveMeta();renderMenu();await updateAssets(false);renderMenu()};
+ $('lookHair2').onclick=async()=>{meta.look.hair=((meta.look.hair||0)%20)+1;saveMeta();renderMenu();await updateAssets(false);renderMenu()};
+}
+function renderDexTab(){
+ const seen=Object.keys(meta.seen||{}).length,total=Object.keys(CARDS).length;
+ $('dexBox').innerHTML=`<div class="card"><span>卡片圖鑑 ${seen}／${total} 種</span></div>`
+  +Object.values(SETS).map(set=>`<div class="card"><span><b>${set.name}</b><br>
+   <span class="note">${set.need.map(id=>CARDS[id]?CARDS[id].name:id).join('＋')+'<br>'+set.text.join('／')}</span></span></div>`).join('');
+}
 function renderMenu(){
+ renderMenuTabs();
  calcStats();const s=G.st,{sets}=cardFx();
  const pct=v=>Math.round(v*100)+'%';
  $('statList').innerHTML=[['最大 HP',s.maxHp],['傷害',pct(s.dmg)],['攻速',pct(s.as)],['範圍',pct(s.area)],['暴擊',pct(s.crit)],['暴擊傷害',pct(s.critDmg)],['移速',s.spd.toFixed(2)],['護甲',num(s.armor)],['傷害減免',pct(s.dr)],['閃避',pct(s.flee)],['暈眩機率',pct(s.stun)],['套裝',sets.join('、')||'無'],['卡普拉點數',meta.zeny.toLocaleString()],['濃縮礦石',meta.mats['濃縮礦石']||0],['高濃縮礦石',meta.mats['高濃縮礦石']||0],['遠征勳章',meta.medal],[REFORGE_ORE,meta.mats[REFORGE_ORE]||0]].map(([a,b])=>`<div>${a}：<b>${b}</b></div>`).join('');
