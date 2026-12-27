@@ -2753,8 +2753,15 @@ function draw(){
    cx.globalAlpha=1}
   else drawZone(z)}
  cx.globalAlpha=1;
- // 經驗寶石：兩種顏色各一次 fill
- for(const big of [false,true]){cx.fillStyle=big?'#ff5fd2':'#5fd0ff';cx.beginPath();for(const g of G.gems){if((g.v>=10)!==big||!inView(g.x,g.y))continue;cx.moveTo(g.x,g.y-6);cx.lineTo(g.x+5,g.y);cx.lineTo(g.x,g.y+6);cx.lineTo(g.x-5,g.y);cx.closePath()}cx.fill()}
+ // 經驗寶石：發光圓球，價值越大越大顆（藍→綠→金→粉）
+ for(const g of G.gems){if(!inView(g.x,g.y))continue;
+  const tier=g.v>=50?3:g.v>=20?2:g.v>=8?1:0,r=[5,7,9,12][tier],bob=Math.sin(G.t*4+g.x*.05)*2;
+  const col=['#3fa9ff','#3fe08a','#ffc93f','#ff5fd2'][tier];
+  cx.globalAlpha=.35;cx.fillStyle='#000';cx.beginPath();cx.ellipse(g.x,g.y+3,r*.9,r*.35,0,0,7);cx.fill();cx.globalAlpha=1;
+  const gr=cx.createRadialGradient(g.x-r*.35,g.y+bob-r*.35,1,g.x,g.y+bob,r);
+  gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,col);gr.addColorStop(1,'#00000055');
+  cx.fillStyle=gr;cx.beginPath();cx.arc(g.x,g.y+bob,r,0,7);cx.fill();
+  cx.strokeStyle='#ffffffaa';cx.lineWidth=1;cx.stroke()}
  for(const c of G.chests){if(!inView(c.x,c.y))continue;const bob=Math.sin(c.t*4)*3;
   cx.fillStyle='#8a5a2b';cx.fillRect(c.x-16,c.y-12+bob,32,24);cx.fillStyle='#e8b93f';cx.fillRect(c.x-16,c.y-12+bob,32,7);cx.fillRect(c.x-3,c.y-12+bob,6,24);
   cx.font='bold 13px sans-serif';cx.textAlign='center';cx.fillStyle='#fff';cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText('寶箱',c.x,c.y-20+bob);cx.fillText('寶箱',c.x,c.y-20+bob)}
