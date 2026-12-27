@@ -1760,7 +1760,7 @@ function makeG(cls,map,lap,hub){
   p:{x:0,y:0,hp:cls.hp,face:0,inv:0,dir:0,at:0,atk:0,atkLen:0,moving:false,hurt:0},
   up:{hp:0,spd:0,dmg:0,as:0,area:0,crit:0,regen:0,armor:0,proj:0,pierce:0,steal:0,magnet:0,skill:0},
   mobs:[],shots:[],gems:[],fx:[],parts:[],sfx:[],nums:[],zones:[],corpses:[],ants:[],antT:3,dead:0,deadT:0,
-  atkT:0,skT:{},spawnT:0,bossIdx:0,drops:[],st:null,stat:null,zeny:0,mats:{},medal:0,gear:[],merc:null,mst:null,mercXp:0,flow:null,npc:null,bxp0:0,pet:null,delayFx:[],chests:[],evo:{},enh:{},runSk:{},reroll:3,dmgBy:{},dmgLog:[],dmgTotal:0,curSrc:'普攻',magnetN:3};
+  atkT:0,skT:{},spawnT:0,bossIdx:0,drops:[],st:null,stat:null,zeny:0,mats:{},medal:0,gear:[],merc:null,mst:null,mercXp:0,flow:null,npc:null,bxp0:0,pet:null,delayFx:[],chests:[],pickups:[],evo:{},enh:{},runSk:{},reroll:3,dmgBy:{},dmgLog:[],dmgTotal:0,curSrc:'普攻',magnetN:3};
 }
 // 出發探險：mapId 不給就用上次選的地圖
 function newRun(cls,mapId){
@@ -2408,6 +2408,7 @@ function kill(m){
  {const A=ANIM[m.def.id];if(A){const len=Math.min(2.5,animDur(A,4,m.dir));G.corpses.push({A,dir:m.dir,x:m.x,y:m.y+m.def.r*.8,t:0,len,boss:m.boss});if(G.corpses.length>150)G.corpses.splice(0,G.corpses.length-150)}}
  const xm=LAPS[G.lap].xp*G.map.mul.xp;
  G.gems.push({x:m.x,y:m.y,v:m.def.xp*xm});
+ if(m.boss||m.elite||Math.random()<.015)G.pickups.push({x:m.x,y:m.y,kind:'magnet',t:0});
  {const z=Math.round(m.def.xp*ZENY_PER_XP*xm*(G.st.zenyMul||1)*CHALLENGES[meta.challenge].zeny*(m.elite?5:1)*diffReward()*curseScore());meta.zeny+=z;G.zeny+=z}
  if(m.boss){meta.fest=(meta.fest||0)+1;const got=mvpMats(G.lap),txt=[],md=mvpMedal(G.lap);meta.medal+=md;G.medal+=md;txt.push('遠征勳章 ×'+md);for(const[k,n]of Object.entries(got))if(n>0){meta.mats[k]=(meta.mats[k]||0)+n;G.mats[k]=(G.mats[k]||0)+n;txt.push(k+' ×'+n)}{const it=rollGear(G.lap);if(meta.bag.length<BAG_MAX){meta.bag.push(it);G.gear.push(it);txt.push(QUALITY[it.q]+'・'+it.sl)}else txt.push('裝備背包滿了')}if(Math.random()<.25){const ids=Object.keys(PETS),id=ids[Math.random()*ids.length|0];meta.pet.eggs[id]++;txt.push(PETS[id].egg+'（在選單孵化）')}saveMeta();setTimeout(()=>toast('獲得 '+txt.join('、')),2300)}
  if(!m.boss&&Math.random()<(m.elite?.3:.008)*(G.st.drop||1)){const it=rollGear(G.lap);
@@ -2744,6 +2745,10 @@ function update(dt){
  updateMerc(dt);updatePet(dt);
  G.mobs=G.mobs.filter(m=>!m.dead&&Math.abs(m.x-p.x)<2500&&Math.abs(m.y-p.y)<2500);
  // 經驗
+ for(const pk of G.pickups){pk.t+=dt;
+  if(Math.hypot(p.x-pk.x,p.y-pk.y)<30){pk.got=1;for(const g of G.gems)g.mag=1;
+   G.magnetN++;sfx('card');toast('🧲 撿到磁鐵！經驗球全部吸過來（磁鐵次數 +1）')}}
+ G.pickups=G.pickups.filter(pk=>!pk.got&&pk.t<60);
  for(const g of G.gems){const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy)||1;if(g.mag||d<s.magnet){const sp=g.mag?26:9;g.x+=dx/d*sp*60*dt;g.y+=dy/d*sp*60*dt}if(d<20){g.got=1;gainXp(g.v)}}
  G.gems=G.gems.filter(g=>!g.got);
  if(G.gems.length>600)G.gems.splice(0,G.gems.length-600);
@@ -3035,6 +3040,10 @@ function draw(){
   else drawZone(z)}
  cx.globalAlpha=1;
  // 經驗寶石：發光圓球，價值越大越大顆（藍→綠→金→粉）
+ for(const pk of G.pickups||[]){if(!inView(pk.x,pk.y))continue;
+  const bob=Math.sin(performance.now()/300+pk.x)*4;
+  cx.font='26px sans-serif';cx.textAlign='center';
+  cx.shadowColor='#ff5a5a';cx.shadowBlur=12;cx.fillText('🧲',pk.x,pk.y+bob);cx.shadowBlur=0}
  for(const g of G.gems){if(!inView(g.x,g.y))continue;
   const tier=g.v>=50?3:g.v>=20?2:g.v>=8?1:0,r=[5,7,9,12][tier],bob=Math.sin(G.t*4+g.x*.05)*2;
   const col=['#3fa9ff','#3fe08a','#ffc93f','#ff5fd2'][tier];
