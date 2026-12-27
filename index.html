@@ -56,6 +56,8 @@ button{font:inherit;cursor:pointer}
 .skl{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff8e6;border:2px solid var(--br);border-radius:10px;padding:6px 8px;margin-bottom:6px}
 .skl.off{opacity:.55}
 .skl .btn{padding:4px 12px;min-height:34px}
+.skic{flex:none;width:44px;height:44px;border-radius:9px;border:2px solid #3b2611;display:grid;place-items:center;font-size:24px;box-shadow:inset 0 -8px 12px #0003,inset 0 6px 8px #fff6}
+.skl .tx{flex:1}
 .xpbar{display:block;max-width:360px;height:8px;border-radius:5px;background:#0002;overflow:hidden;margin:2px 0 6px}
 .xpbar i{display:block;height:100%;background:var(--blue)}
 #joy{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff6;background:#fff1;display:none;pointer-events:none}
@@ -1382,6 +1384,26 @@ function cardFx(){
  return {fx,sets};
 }
 // 被動技能的效果加總（每級 × 等級）
+// 技能圖示：照原版圖示的配色概念自己畫（元素色底＋象徵圖案），不是 RO 圖檔
+const SKIC_EL={fire:['🔥','#ff9a3c','#c0392b'],ice:['❄️','#bfe8ff','#3a7ac8'],lightning:['⚡','#fff3b0','#b8860b'],
+ earth:['🪨','#d8b078','#7a5a2a'],wind:['🌪️','#b0ffb0','#2a8a5a'],holy:['✨','#fff8d8','#c8a020'],
+ dark:['🌑','#8a6ac8','#3a2a6a'],poison:['☠️','#a8ff7a','#2a7a2a'],phys:['⚔️','#e8d8b0','#8a6a3a'],
+ arrow:['🏹','#d8ffb0','#5a8a2a'],sound:['🎵','#ffb0e0','#a83a8a'],heal:['💚','#c8ffc8','#2a9a5a']};
+const SKIC_KW=[[/治癒|回復|聖域|淨化/,'💚'],[/盾|防禦|霸體|金剛|不壞/,'🛡️'],[/毒/,'☠️'],[/陷阱|地雷/,'🪤'],
+ [/鷹|隼/,'🦅'],[/龍/,'🐉'],[/歌|詩|音|樂|舞/,'🎵'],[/拳|掌|踢|腿/,'👊'],[/劍|斬|刃|刺/,'🗡️'],
+ [/箭|射|槍|砲|彈/,'🎯'],[/錢|金|賣|商/,'💰'],[/偷|強奪/,'🧤'],[/隱|影|偽裝|潛/,'👤'],
+ [/隕石|彗星|星/,'☄️'],[/雪|冰|凍|霜/,'❄️'],[/雷|電|閃/,'⚡'],[/火|炎|燃|爆/,'🔥'],
+ [/水|波|海/,'💧'],[/風|嵐/,'🌪️'],[/地|岩|石|大地/,'🪨'],[/聖|光|神|天使|主/,'✨'],
+ [/車|機甲|機械/,'⚙️'],[/藥|酸|瓶|植物|孢子/,'🧪'],[/修練|精通|熟練|知識|研究/,'📖'],
+ [/加速|速度|疾風|閃電步/,'💨'],[/祝福|賜福|祈福|加護/,'🙏'],[/手裏劍|苦無|忍/,'🥷'],[/太陽/,'☀️'],[/月亮/,'🌙']];
+function skIcon(S){
+ const el=(SKFX[S.id]||{}).el||(S.t==='p'?'holy':'phys');
+ const[,c1,c2]=SKIC_EL[el]||SKIC_EL.phys;
+ let g=(SKIC_EL[el]||SKIC_EL.phys)[0];
+ for(const[re,e]of SKIC_KW)if(re.test(S.name)){g=e;break}
+ if(S.t==='p'&&g==='⚔️')g='📖';
+ return `<span class="skic" style="background:linear-gradient(160deg,${c1},${c2})" title="${S.name}">${g}</span>`;
+}
 function skillFx(ch){const fx={};for(const[id,lv]of Object.entries(ch.sk)){const S=SK[id];if(!S||S.t!=='p'||lv<=0)continue;for(const[k,v]of Object.entries(S.fx))fx[k]=(fx[k]||0)+v*lv}return fx}
 // 六圍：角色自己加的點 ＋ 技能、卡片、詞條加的（小數捨去）
 function totalStats(ch,fx){const st={};for(const k of STATS)st[k]=(ch?ch.st[k]:1)+Math.floor((fx[k]||0)+1e-9);return st}
@@ -2836,7 +2858,7 @@ function renderChar(){
   for(const jid of jobPath(ch.job)){
    h+=`<h3 style="margin:10px 0 6px">${JOB[jid].name}</h3>`;
    for(const S of jobSkills(jid)){const lv=ch.sk[S.id]||0,rq=S.req.filter(([r,l])=>(ch.sk[r]||0)<l),ok=!rq.length&&lv<S.max&&ch.kp>0;
-    h+=`<div class="skl${!rq.length?'':' off'}"><span><b>${S.name}</b> Lv ${lv}/${S.max}　<span class="note">${S.t==='a'?'主動':'被動'}</span><br><span class="note">${lv?'現在：'+skillDesc(S,lv):''}${lv&&lv<S.max?'<br>':''}${lv<S.max?'下一級：'+skillDesc(S,lv+1):''}${rq.length?'<br>需要：'+rq.map(([r,l])=>SK[r].name+' Lv '+l).join('、'):''}</span></span><button class="btn alt" data-learn="${S.id}" ${ok?'':'disabled'}>學習</button></div>`}
+    h+=`<div class="skl${!rq.length?'':' off'}">${skIcon(S)}<span class="tx"><b>${S.name}</b> Lv ${lv}/${S.max}　<span class="note">${S.t==='a'?'主動':'被動'}</span><br><span class="note">${lv?'現在：'+skillDesc(S,lv):''}${lv&&lv<S.max?'<br>':''}${lv<S.max?'下一級：'+skillDesc(S,lv+1):''}${rq.length?'<br>需要：'+rq.map(([r,l])=>SK[r].name+' Lv '+l).join('、'):''}</span></span><button class="btn alt" data-learn="${S.id}" ${ok?'':'disabled'}>學習</button></div>`}
   }
   h+=G.hub?`<button class="btn alt" data-reset="skill">重置技能（免費，技能點全部退回）</button>`:'<p class="note">在普隆德拉可以免費重置技能。</p>';
  }else{
