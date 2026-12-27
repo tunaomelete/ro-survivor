@@ -1477,7 +1477,7 @@ const fmtFx=fx=>Object.entries(fx).map(([k,v])=>FXNAME[k][0]+' +'+(FXNAME[k][1]?
 const cardFxAt=(id,g)=>{const m=gradeMul(id,g),fx={};for(const[k,v]of Object.entries(CARDS[id].fx))fx[k]=v*m;return fx};
 
 // ---------- 存檔（卡片收藏、裝備孔） ----------
-const ACCT=sessionStorage.getItem('rolike-acct')||'';
+const ACCT=sessionStorage.getItem('rolike-acct')||localStorage.getItem('rolike-last-acct')||'';
 const KEY='rolike-meta-v1'+(ACCT?':'+ACCT:''); // 每個帳號一份存檔；訪客用預設那份
 let meta={cards:[],equip:{},seen:{},lapOpen:0,lap:0,zeny:0,refine:{},star:{},mats:{},medal:0,gear:{},bag:[],items:{fly:5,bfly:1}};
 try{const s=localStorage.getItem(KEY);if(s)meta=Object.assign(meta,JSON.parse(s))}catch(e){}
@@ -4038,7 +4038,7 @@ function setMode(m){loginMode=m;
  $('loginMsg').textContent=m==='reg'?'建立帳號後，進度會存在這個帳號底下，換帳號就是另一份存檔。':m==='guest'?'訪客進度存在預設存檔，之後也能建立帳號把進度帶過去。':''}
 async function doLogin(){
  const id=$('loginId').value.trim(),pw=$('loginPw').value,accts=acctList();
- if(loginMode==='guest'){if(ACCT){sessionStorage.removeItem('rolike-acct');sessionStorage.setItem('rolike-auto','1');location.reload();return}}
+ if(loginMode==='guest'){if(ACCT){sessionStorage.removeItem('rolike-acct');localStorage.removeItem('rolike-last-acct');sessionStorage.setItem('rolike-auto','1');location.reload();return}}
  else{
   if(!id){$('loginMsg').textContent='先打帳號。';$('loginId').focus();return}
   if(loginMode==='reg'){
@@ -4051,8 +4051,9 @@ async function doLogin(){
     localStorage.setItem('rolike-meta-v1:'+id,localStorage.getItem('rolike-meta-v1'));
   }else{
    if(!accts[id]){$('loginMsg').textContent='沒有這個帳號，先切到「建立帳號」註冊。';return}
-   if(accts[id].hash!==await pwHash(pw)){$('loginMsg').textContent='密碼不對，再試一次。';return}
+   if(!(window.__remembered&&id===ACCT)&&accts[id].hash!==await pwHash(pw)){$('loginMsg').textContent='密碼不對，再試一次。';return}
   }
+  localStorage.setItem('rolike-last-acct',id);
   if(ACCT!==id){sessionStorage.setItem('rolike-acct',id);sessionStorage.setItem('rolike-auto','1');location.reload();return}
  }
  meta.loginId=id||meta.loginId||'訪客';saveMeta();
@@ -4064,7 +4065,8 @@ $('tabGuest').onclick=()=>setMode('guest');
 $('tabReg').onclick=()=>setMode('reg');
 $('tabLogin').onclick=()=>setMode('login');
 if(ACCT)$('loginId').value=ACCT;
-if(sessionStorage.getItem('rolike-auto')){sessionStorage.removeItem('rolike-auto');doLogin()}
+if(sessionStorage.getItem('rolike-auto')){sessionStorage.removeItem('rolike-auto');window.__remembered=1;doLogin()}
+else if(ACCT&&acctList()[ACCT]){window.__remembered=1;$('loginMsg').textContent='已記住帳號 '+ACCT+'，自動登入中…（要切換帳號請回登入畫面）';doLogin()}
 $('loginPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginPw').focus()});
 (async()=>{try{const cur=await MAPDB.get('handles');
