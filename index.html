@@ -900,13 +900,11 @@ const SKFX={
 sk('swordsman',[
  ['sword_dance','劍刃之舞',10,'a',{pat:'nova',cd:[9,-.2],dmg:[20,6],r:[90,8],c:'#e8e8f8'},[['bash',3]]],
  ['shield_bash','盾擊',10,'a',{pat:'line',cd:[6,-.15],dmg:[26,8],r:[200,10],w:40,c:'#fff3b0'}],
- ['provoke','挑釁',10,'p',{dmg:.01}],
  ['demoralizing_shout','恐嚇吶喊',10,'a',{pat:'nova',cd:[6,-.1],dmg:[8,3],r:[110,8],stun:[.15,.02],c:'#ffb070'}],
 ]);
 sk('knight',[
  ['charge_attack','衝鋒攻擊',10,'a',{pat:'smite',cd:[8,-.2],dmg:[40,12],stun:[.4,.03],c:'#d0d8ff'}],
  ['spear_boomerang','投擲長矛攻擊',10,'a',{pat:'bolt',cd:[6,-.15],dmg:[30,9],pierce:6,sp:9,c:'#c8d0e8'}],
- ['auto_counter','反擊',10,'a',{pat:'nova',cd:[5,-.1],dmg:[26,8],r:[70,5],c:'#ffd27a'}],
 ]);
 sk('crusader',[
  ['spear_quicken','長矛加速術',10,'p',{as:.025,crit:.004}],
@@ -920,7 +918,6 @@ sk('mage',[
  ['thunderstorm','雷爆術',10,'a',{pat:'strike',cd:[5,-.12],dmg:[14,5],n:[3,.4],r:[50,3],c:'#fff080'},[['lightning_bolt',3]]],
 ]);
 sk('wizard',[
- ['fire_pillar','火柱攻擊',10,'a',{pat:'zone',cd:[8,-.2],dmg:[10,3],r:[50,3],dur:2,c:'#ff7030'}],
  ['jupitel_thunder','雷鳴術',10,'a',{pat:'bolt',cd:[5,-.12],dmg:[40,12],pierce:2,sp:10,c:'#a8c8ff'}],
 ]);
 sk('sage',[
@@ -929,7 +926,6 @@ sk('sage',[
 ]);
 sk('archer',[
  ['arrow_rain','驟雨箭',10,'a',{pat:'strike',cd:[3.2,-.06],dmg:[9,3],n:[4,.4],r:[36,2],c:'#e8d8a0'}],
- ['arrow_repel','衝鋒箭',10,'a',{pat:'line',cd:[3.5,-.06],dmg:[24,8],r:[220,10],w:36,c:'#f0e0b0'}],
  ['retreat','撤退',10,'a',{pat:'line',cd:[3,-.05],dmg:[14,5],r:[200,8],w:24,c:'#d8c890'}],
  ['arcane_shot','祕法射擊',10,'a',{pat:'smite',cd:[2.6,-.05],dmg:[12,4],r:[70,4],c:'#b8a0ff'}],
  ['fire_arrow','火焰箭',10,'a',{pat:'bolt',cd:[2.8,-.05],dmg:[12,4],boom:[40,3],arrow:1,c:'#ff8a40'}],
@@ -967,7 +963,6 @@ sk('monk',[
  ['fury','爆氣',10,'p',{crit:.006,as:.01}],
 ]);
 sk('thief',[
- ['hiding','隱匿',10,'p',{flee:.01,dmg:.006}],
  ['shadowstep','影步',10,'a',{pat:'smite',cd:[12,-.3],dmg:[30,9],stun:[.5,.02],c:'#9080c0'}],
 ]);
 sk('assassin',[
@@ -978,7 +973,6 @@ sk('assassin',[
 sk('rogue',[
  ['divest_weapon','卸除武器',10,'p',{dr:.008}],
  ['intimidate','恐嚇',10,'a',{pat:'smite',cd:[8,-.2],dmg:[60,18],stun:[.4,.03],c:'#c0a0ff'}],
- ['steal_coin','偷錢',10,'a',{pat:'smite',cd:[5,-.1],dmg:[36,11],c:'#ffd84a'}],
  ['graffiti','塗鴉',10,'a',{pat:'zone',cd:[13,-.3],dmg:[6,2],r:[70,5],dur:7,c:'#ff80c0'}],
 ]);
 sk('merchant',[
@@ -1061,7 +1055,6 @@ sk('ranger',[
 sk('royal_guard',[
  ['inspiration','激勵',10,'p',{dmg:.012,as:.012}],
  ['shield_press','盾壓',10,'a',{pat:'smite',cd:[7,-.15],dmg:[80,24],stun:[.5,.03],c:'#fff3b0'}],
- ['genesis_ray','創世之光',10,'a',{pat:'strike',cd:[11,-.25],dmg:[12,4],n:[5,.3],r:[50,3],c:'#fff6c0'}],
 ]);
 sk('rune_knight',[
  ['giant_growth','巨人成長符文',10,'p',{dmg:.012,dr:.008}],
@@ -1070,7 +1063,6 @@ sk('rune_knight',[
 ]);
 sk('shadow_chaser',[
  ['reproduce','複製',10,'a',{pat:'strike',cd:[12,-.25],dmg:[18,6],n:[6,.3],r:[50,3],c:'#ffb8f0'}],
- ['auto_shadow_spell','自動魅影念咒',10,'p',{skDmg:.012}],
 ]);
 sk('sorcerer',[
  ['elemental_spirit','元素精靈',10,'a',{pat:'turret',cd:[18,-.3],dmg:[16,5],dur:12,rate:1,c:'#a0e0ff'}],
@@ -1079,7 +1071,6 @@ sk('sorcerer',[
 ]);
 sk('sura',[
  ['raising_dragon','升龍',10,'p',{as:.012,dmg:.008}],
- ['howling_of_lion','獅子吼',10,'a',{pat:'nova',cd:[14,-.3],dmg:[6,2],r:[120,6],stun:[.5,.03],c:'#ffd080'}],
  ['knuckle_arrow','拳之箭',10,'a',{pat:'bolt',cd:[5,-.1],dmg:[60,18],pierce:3,sp:9,c:'#ffe0a0'}],
 ]);
 sk('warlock',[
@@ -1935,7 +1926,7 @@ const SKIC_KW=[[/治癒|回復|聖域|淨化/,'💚'],[/盾|防禦|霸體|金剛
 const SKICON={fire_bolt:'mg_firebolt',cold_bolt:'mg_coldbolt',lightning_bolt:'mg_lightningbolt',fire_ball:'mg_fireball',
  meteor_storm:'wz_meteor',storm_gust:'wz_stormgust',lord_of_vermilion:'wz_vermilion',frost_nova:'wz_frostnova',
  crimson_rock:'wl_crimsonrock',jack_frost:'wl_jackfrost',chain_lightning:'wl_chainlightning',comet:'wl_comet',
- psychic_wave:'so_psychic_wave',varetyr_spear:'so_varetyr_spear',diamond_dust:'so_diamond_dust',
+ psychic_wave:'so_psychic_wave',varetyr_spear:'so_varetyr_spear',diamond_dust:'so_diamonddust',
  heal:'al_heal',blessing:'al_blessing',increase_agi:'al_incagi',angelus:'al_angelus',ruwach:'al_ruwach',
  magnus:'pr_magnus',sanctuary:'pr_sanctuary',kyrie:'pr_kyrie',impositio:'pr_impositio',gloria:'pr_gloria',
  judex:'ab_judex',adoramus:'ab_adoramus',coluceo:'ab_clementia',
@@ -1954,16 +1945,90 @@ const SKICON={fire_bolt:'mg_firebolt',cold_bolt:'mg_coldbolt',lightning_bolt:'mg
  mammonite:'mc_mammonite',cart_revolution:'mc_cartrevolution',crazy_uproar:'mc_loud',
  hammer_fall:'bs_hammerfall',adrenaline:'bs_adrenaline',
  acid_terror:'am_acidterror',demonstration:'am_demonstration',
- axe_tornado:'nc_axetornado',arm_cannon:'nc_armcannon',flame_launcher:'nc_flamelauncher',
+ axe_tornado:'nc_axetornado',arm_cannon:'nc_armscannon',flame_launcher:'nc_flamelauncher',
  cart_tornado:'gn_cart_tornado',cart_cannon:'gn_cartcannon',hells_plant:'gn_hells_plant',
  triple_attack:'mo_tripleattack',finger_offensive:'mo_fingeroffensive',asura:'mo_extremityfist',
  sky_net:'sr_skynetblow',rampage:'sr_rampageblaster',tiger_cannon:'sr_tigercannon',
- earth_spike:'sa_earthspike',heavens_drive:'sa_heavensdrive',auto_spell:'sa_autospell',volcano:'sa_volcano',
- grand_cross:'cr_grandcross',shield_charge:'cr_shieldcharge',shield_boomerang:'cr_shieldboomerang',faith:'cr_faith',auto_guard:'cr_autoguard',
+ earth_spike:'wz_earthspike',heavens_drive:'wz_heavendrive',auto_spell:'sa_autospell',volcano:'sa_volcano',
+ grand_cross:'cr_grandcross',shield_charge:'cr_shieldcharge',shield_boomerang:'cr_shieldboomerang',faith:'cr_trust',auto_guard:'cr_autoguard',
  musical_strike:'ba_musicalstrike',dissonance:'ba_dissonance',poem_bragi:'ba_poembragi',assassin_sunset:'ba_assassincross',
- severe_rainstorm:'wm_severe_rainstorm',reverberation:'wm_reverberation',metallic_sound:'wm_metallic_sound',
+ severe_rainstorm:'wm_severe_rainstorm',reverberation:'wm_reverberation',metallic_sound:'wm_metalicsound',
+ // 以下：補齊技能樹後新加的技能（圖示檔名參考 HANS 粉絲維基的 icon 欄位，並對照本機 GRF 確認存在；沒有原版圖示的挑最接近的）
+ abracadabra:'sa_abracadabra',abyss_chaser_x1:'abc_chain_reaction_shot',abyss_chaser_x2:'sc_unlucky',ac_abyss:'abc_abyss_dagger',
+ ac_instinct:'abc_abyss_square',ac_stab:'sc_fatalmenace',acid_demonstration:'cr_aciddemonstration',acolyte_x1:'al_ruwach',acolyte_x2:'al_cure',
+ alchemist_x1:'am_bioethics',alchemist_x2:'am_spheremine',am_arcane:'ag_mystery_illusion',am_frost:'ag_frozen_slash',am_meteor:'ag_rain_of_crystal',
+ aqua_benedicta:'al_holywater',arcane_shot:'ra_aimedbolt',arch_bishop_x1:'ab_adoramus',arch_bishop_x2:'ab_clearance',
+ arch_mage_x1:'ag_destructive_hurricane',arch_mage_x2:'wl_recognizedspell',archer_x1:'ac_makingarrow',archer_x2:'ac_chargearrow',
+ arrow_rain:'ac_shower',arrow_vulcan:'cg_arrowvulcan',as_cloaking:'as_cloaking',assassin_x1:'as_enchantpoison',
+ assassin_x2:'asc_edp',axe_boomerang:'nc_axeboomerang',bard_x1:'ba_frostjoke',
+ bard_x2:'ba_poembragi',beast_strafing:'ht_beastbane',benedictio:'pr_benedictio',bio_cannibalize:'am_cannibalize',biolo_x1:'bo_explosive_powder',
+ biolo_x2:'gn_blood_sucker',bl_acid:'cr_aciddemonstration',bl_cart:'bo_explosive_powder',bl_genius:'bo_bionic_pharmacy',blacksmith_x1:'bs_overthrust',
+ blacksmith_x2:'ws_weaponrefine',call_homunculus:'am_callhomun',call_spirits:'mo_callspirits',cardinal_x1:'cd_framen',cardinal_x2:'cd_mediale_votum',
+ cart_rush:'mc_cartrevolution',cd_faith:'cd_fidus_animus',cd_judgement:'cd_arbitrium',cd_sanctuary:'cd_pneumaticus_procella',
+ chain_combo:'mo_chaincombo',charge_attack:'kn_chargeatk',chemical_protection:'am_cp_armor',claymore_trap:'ht_claymoretrap',
+ cluster_bomb:'ra_clusterbomb',cold_slower:'nc_coldslower',combo_finish:'mo_combofinish',counter_kick:'tk_counter',crimson_marker:'rl_c_marker',
+ cross_ripper_slasher:'gc_crossripperslasher',cross_slash:'ko_jyumonjikiri',crusader_x1:'cr_reflectshield',crusader_x2:'cr_devotion',
+ dark_claw:'gc_darkcrow',decrease_agi:'al_decagi',deluge:'sa_deluge',demoralizing_shout:'dc_scream',detecting:'ht_detecting',
+ divest_weapon:'rg_stripweapon',dk_aura:'dk_dragonic_aura',dk_blade:'dk_servantweapon',dk_breath:'rk_dragonbreath_water',
+ dragon_howling:'rk_dragonhowling',dragon_knight_x1:'rk_dragonhowling',dragon_knight_x2:'dk_madness_crusher',dragon_tail:'rl_d_tail',
+ drum_battlefield:'bd_drumbattlefield',electric_shocker:'ra_electricshocker',elemental_master_x1:'em_elemental_buster',
+ elemental_master_x2:'em_summon_elemental_ardor',elemental_spirit:'so_summon_agni',em_attune:'em_spell_enchanting',em_spear:'so_varetyr_spear',
+ em_storm:'em_elemental_buster',enchant_poison:'as_enchantpoison',enlarge_weight:'mc_inccarry',epiclesis:'ab_epiclesis',falling_star:'sj_fallingstar',
+ fire_arrow:'ac_double',fire_dance:'rl_firedance',fire_walk:'so_firewalk',fire_wall:'mg_firewall',
+ flaming_petals:'nj_kouenka',frigg_song:'wm_frigg_song',frost_misty:'wl_frostmisty',full_moon_kick:'sj_fullmoonkick',fury:'mo_explosionspirits',
+ gc_poison_smoke:'as_venomdust',genetic_x1:'gn_thorns_trap',genetic_x2:'gn_mix_cooking',giant_growth:'rk_giantgrowth',
+ graffiti:'rg_graffiti',great_echo:'wm_great_echo',greed:'bs_greed',ground_drift:'gs_grounddrift',gs_coin:'gs_glittering',gs_desperado:'gs_desperado',
+ gs_pierce:'gs_piercingshot',gs_rapid:'gs_rapidshower',gs_tracking:'gs_tracking',guillotine_x1:'gc_poisoningweapon',
+ guillotine_x2:'gc_poisoningweapon',gunslinger_x1:'gs_spreadattack',gunslinger_x2:'ra_aimedbolt',hallucination_walk:'gc_hallucinationwalk',
+ hammer_of_god:'rl_hammer_of_god',heel_drop:'tk_downkick',highness_heal:'ab_highnessheal',holy_cross:'cr_holycross',
+ holy_light:'al_holylight',holy_smite:'pr_macemastery',howling_mine:'rl_h_mine',hunter_x1:'ht_blastmine',
+ hunter_x2:'ht_detecting',huuma:'nj_huuma',ig_cannon:'lg_cannonspear',ig_shield:'lg_shieldspell',ig_stance:'lg_forceofvanguard',
+ imperial_guard_x1:'ig_overslash',imperial_guard_x2:'ig_cross_rain',inquisitor_x1:'iq_massive_f_blaster',inquisitor_x2:'iq_will_of_faith',
+ inspiration:'lg_inspiration',intimidate:'rg_intimidate',iq_body:'mo_steelbody',iq_fist:'iq_judge',iq_wave:'sr_gateofhell',iron_fist:'mo_ironhand',
+ jupitel_thunder:'wz_jupitel',kagerou_x1:'kg_kagehumi',kagerou_x2:'nj_huuma',kg_dark:'ko_izayoi',kg_explode:'ko_bakuretsu',kg_illusion:'kg_kagehumi',
+ kg_swirl:'kg_kyomu',knight_x1:'pr_brandishspear',knight_x2:'kn_autocounter',knuckle_arrow:'sr_knucklearrow',kunai_splash:'ko_happokunai',
+ lauda_ramus:'ab_laudaramus',lightning_strike:'nj_raigekisai',lightning_walk:'sr_lightningwalk',lokis_veil:'bd_rokisweil',lullaby:'bd_lullaby',
+ madogear:'nc_madolicence',mage_x1:'mg_stonecurse',mage_x2:'mg_firewall',magnificat:'pr_magnificat',mandragora_howl:'gn_mandragora',
+ masquerade:'sc_unlucky',mechanic_x1:'nc_armscannon',mechanic_x2:'nc_hovering',meister_x1:'mt_spark_blaster',meister_x2:'mt_d_machine',
+ merchant_x1:'mc_pushcart',merchant_x2:'mc_identify',minstrel_x1:'wm_sircleofnature',minstrel_x2:'wm_lullaby_deepsleep',monk_x1:'mo_investigate',
+ monk_x2:'mo_steelbody',ms_cannon:'mt_a_machine',ms_overclock:'mt_m_machine',ms_tornado:'mt_axe_stomp',napalm:'mg_napalmbeat',
+ neutral_barrier:'nc_neutralbarrier',new_moon_kick:'sj_newmoonkick',night_watch_x1:'rl_d_tail',night_watch_x2:'rl_c_marker',ninja_x1:'nj_raigekisai',
+ ninja_x2:'nj_tatamigaeshi',nj_fire:'nj_bakuenryu',nj_kunai:'nj_kunai',nj_shadow:'nj_bunsinjyutsu',nj_shuriken:'nj_syuriken',nj_water:'nj_hyousensou',
+ nw_barrage:'nw_wild_fire',nw_grenade:'nw_basic_grenade',nw_scope:'nw_intensive_aim',oratio:'ab_oratio',ore_discovery:'bs_findingore',
+ overcharge:'mc_overcharge',phantasmic_arrow:'ht_phantasmic',pharmacy:'am_pharmacy',poison_mastery:'gc_researchnewpoison',
+ potion_pitcher:'am_potionpitcher',power_thrust:'bs_overthrust',prestige:'lg_prestige',priest_x1:'pr_turnundead',priest_x2:'pr_lexdivina',
+ r_double_strafe:'ac_double',raising_dragon:'sr_raisingdragon',ranger_x1:'ra_firingtrap',ranger_x2:'ra_wugbite',
+ rapid_shower:'gs_rapidshower',rb_binding:'rl_b_trap',rb_fire_rain:'rl_fire_rain',rb_howling:'rl_banishing_buster',rb_platinum:'rl_p_alter',
+ rebellion_x1:'rl_richs_coin',rebellion_x2:'rl_mass_spiral',reproduce:'sc_reproduce',retreat:'ac_double',rhythm:'wm_lesson',rogue_x1:'rg_stealcoin',
+ rogue_x2:'rg_raid',round_trip:'rl_qd_shot',roundhouse:'tk_turnkick',royal_guard_x1:'lg_shieldspell',royal_guard_x2:'lg_rayofgenesis',
+ rune_knight_x1:'rk_sonicwave',rune_knight_x2:'rk_deathbound',rune_mastery:'rk_runemastery',rush_quake:'mt_rush_quake',safety_wall:'pr_safetywall',
+ sage_x1:'wz_waterball',sage_x2:'sa_magicrod',sandman:'ht_sandman',sc_dance:'shc_dancing_knife',sc_impact:'shc_impact_crater',
+ sc_veil:'shc_shadow_sense',se_cosmos:'ske_enchanting_sky',se_stars:'ske_star_cannon',se_sun:'sj_solarburst',sg_blessing:'sg_sun_bless',
+ sg_moon:'sg_moon_anger',sg_star:'sg_star_anger',sg_sun:'sg_sun_anger',shadow_chaser_x1:'sc_autoshadowspell',shadow_chaser_x2:'sc_bodypaint',
+ shadow_cross_x1:'shc_cross_slash',shadow_cross_x2:'shc_enchanting_shadow',shadow_warrior:'kg_kagemusya',shadowstep:'tf_backsliding',
+ shield_bash:'sm_magnum',shield_press:'lg_shieldpress',shinkiro_x1:'ss_antenpou',shinkiro_x2:'ss_kunaiwaikyoku',siegfried:'bd_siegfried',
+ sight:'mg_sight',signum_crucis:'al_crucis',silver_sniper:'nc_silversniper',sk_flame:'ss_reiketsuhou',sk_mist:'ss_shinkirou',
+ sk_shadow:'ko_happokunai',sky_emperor_x1:'ske_rising_sun',sky_emperor_x2:'ske_twinkling_galaxy',solar_burst:'sj_solarburst',
+ sorcerer_x1:'so_cloud_kill',sorcerer_x2:'so_varetyr_spear',soul_strike:'mg_soulstrike',sp_recovery:'mg_srecovery',
+ spear_boomerang:'kn_spearboomerang',spear_quicken:'cr_spearquicken',spirit_charm:'ko_kahu_enten',spore:'gn_spore_explosion',
+ spread_attack:'gs_spreadattack',sprint:'tk_run',star_gladiator_x1:'sg_fusion',star_gladiator_x2:'sg_star_bless',
+ steel_crow:'ht_steelcrow',striking:'so_striking',summon_spheres:'wl_summonfb',sura_x1:'sr_gateofhell',sura_x2:'sr_howlingoflion',
+ sword_dance:'kn_brandishspear',sword_mastery:'sm_sword',swordsman_x1:'sm_provoke',swordsman_x2:'sm_autoberserk',taekwon_x1:'tk_readystorm',
+ taekwon_x2:'tk_jumpkick',tb_muse:'tr_kvasir_sonata',tb_note:'tr_soundblend',tb_song:'tr_mystic_symphony',tetra_vortex:'wl_tetravortex',
+ th_mastery:'sm_twohand',th_quicken:'kn_twohandquicken',thief_x1:'tf_hiding',thief_x2:'tf_detoxify',thunderstorm:'mg_thunderstorm',
+ tk_counter:'tk_counter',tk_heel:'tk_stormkick',tk_run:'tk_run',tk_tornado:'tk_stormkick',tk_warm:'tk_readycounter',tracking:'gs_tracking',
+ triple_action:'gs_tripleaction',troubadour_x1:'tr_rhythmshooting',troubadour_x2:'tr_metalic_fury',union:'sg_fusion',
+ vacuum_extreme:'so_vacuum_extreme',vending:'mc_vending',venom_dust:'as_venomdust',venom_knife:'as_venomknife',vulcan_arm:'nc_vulcanarm',
+ warlock_x1:'wl_crimsonrock',warlock_x2:'wl_soulexpansion',warmth_sun:'sg_sun_warm',weapon_perfection:'bs_weaponperfect',wh_eye:'wh_hawk_m',
+ wh_gale:'wh_galestorm',wh_storm:'wh_hawkrush',wind_cutter:'rk_windcutter',windhawk_x1:'wh_crescive_bolt',windhawk_x2:'wh_hawkboomerang',
+ windmill_rush:'mi_rush_windmill',wizard_x1:'wz_firepillar',wizard_x2:'wz_icewall',zeny_rain:'mc_mammonite',
 };
 let SKICON_IMG={};
+// RO 的 BMP 圖示用洋紅色（#FF00FF）當透明色：去掉洋紅底，轉成透明 PNG 的 data URL
+function iconKey(url){return new Promise(res=>{const im=new Image();im.onload=()=>{try{
+ const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4)if(p[i]>=250&&p[i+1]<=6&&p[i+2]>=250)p[i+3]=0;
+ x.putImageData(d,0,0);res(c.toDataURL('image/png'))}catch(e){res(url)}};im.onerror=()=>res(url);im.src=url})}
 function skIcon(S){
  if(SKICON_IMG[S.id])return `<span class="skic" style="background:#2a2a3a"><img src="${SKICON_IMG[S.id]}" alt="" style="width:38px;height:38px;image-rendering:pixelated"></span>`;
  const el=(SKFX[S.id]||{}).el||(S.t==='p'?'holy':'phys');
@@ -4588,7 +4653,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-thief'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-28-icons'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -5063,7 +5128,7 @@ async function loadGrfs(fileList,onlyMissing){
    const hit=findFile(grfs,n=>n.includes('\\skill\\'+name+'.bmp')||n.endsWith('\\'+name+'.bmp'));
    if(!hit)continue;const b=await grfGet(hit[0],hit[1]);if(!b)continue;
    icons[id]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);
-    fr.readAsDataURL(new Blob([b],{type:'image/bmp'}))});if(icons[id])icN++}
+    fr.readAsDataURL(new Blob([b],{type:'image/bmp'}))});if(icons[id]){icons[id]=await iconKey(icons[id]);icN++}}
   if(icN){await MAPDB.put('skicons',icons);SKICON_IMG=icons}
  // 原版音效 wav（登入/按鈕聲）
  try{const names=['_cursor','cursor','click','button','_button','login','select','_select','ok','_ok'];
@@ -5097,7 +5162,10 @@ $('grfClear').onclick=async()=>{for(const k in SPRITES)delete SPRITES[k];for(con
  let n=0;
  try{for(const k of await MAPDB.keys())if(k!=='fx'&&k!=='skicons'&&k!=='sfxwav'&&k!=='cursor'&&k!=='bgm'&&k!=='handles')MAP_HAVE.add(k)}catch(e){}
  try{const r=await MAPDB.get('fx');if(r)await loadFx(r)}catch(e){console.warn(e)}
- try{const ic=await MAPDB.get('skicons');if(ic)SKICON_IMG=ic}catch(e){}
+ try{const ic=await MAPDB.get('skicons');if(ic){SKICON_IMG=ic;
+  // 舊快取是原始 BMP（洋紅底）：轉一次透明 PNG 再存回去
+  const old=Object.keys(ic).filter(k=>String(ic[k]).startsWith('data:image/bmp'));
+  if(old.length){for(const k of old)ic[k]=await iconKey(ic[k]);await MAPDB.put('skicons',ic)}}}catch(e){}
  try{const w=await MAPDB.get('sfxwav');if(w)window.__roClickWav=w}catch(e){}
  try{const c=await MAPDB.get('cursor');if(c){const st=document.createElement('style');
  st.textContent='*{cursor:url('+c+') 0 0,auto!important}';document.head.appendChild(st)}}catch(e){}
