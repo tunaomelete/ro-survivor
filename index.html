@@ -1564,6 +1564,17 @@ const CHAPTERS=[
  {name:'第三章',maps:['prt_maze03','moc_fild17','moc_pryd04','gl_church']},
 ];
 const diffOf=()=>Object.assign({count:1,dmg:1,hp:1,speed:1,event:1,lv:1},meta.diff||{});
+const CURSES=[
+ {id:'horde',name:'怪物潮',desc:'生怪 +25／50／80%',v:[.25,.5,.8],score:[.10,.20,.32]},
+ {id:'skin',name:'岩石之膚',desc:'一般怪 HP +30／60／100%',v:[.3,.6,1],score:[.10,.20,.32]},
+ {id:'fang',name:'獸牙',desc:'一般怪傷害 +25／50／80%',v:[.25,.5,.8],score:[.10,.20,.32]},
+ {id:'swift',name:'迅捷',desc:'怪移速 +10／20／30%',v:[.1,.2,.3],score:[.08,.16,.26]},
+ {id:'elite',name:'精英怪',desc:'3／6／10% 的怪變精英',v:[.03,.06,.10],score:[.08,.16,.26]},
+ {id:'boss',name:'狂怒頭目',desc:'頭目 HP 與傷害 +30／60／100%',v:[.3,.6,1],score:[.08,.16,.26]},
+];
+const curseLv=id=>(meta.curses||{})[id]|0;
+const curseVal=id=>{const l=curseLv(id);return l?CURSES.find(c=>c.id===id).v[l-1]:0};
+const curseScore=()=>1+CURSES.reduce((a,c)=>a+(curseLv(c.id)?c.score[curseLv(c.id)-1]:0),0);
 const diffReward=()=>{const d=diffOf();return Math.max(.2,(d.count+d.dmg+d.hp+d.speed+d.event)/5*(1+(d.lv-1)*.05))};
 const DUNGEONS=[
  {id:'orc_mem',name:'獸人的記憶',map:'gef_fild14',req:40,boss:'獸人英雄'},
@@ -1766,15 +1777,15 @@ function spawnMob(def,boss){
  const L=LAPS[G.lap],sc=(1+G.t/150)*L.hp*G.map.mul.hp*(G.dun?G.dun.diff.hp:1);
  let x,y;const c=spawnCell();
  if(c){x=c.x;y=c.y}else{const a=Math.random()*Math.PI*2,d=Math.max(W,H)*.6+60;x=G.p.x+Math.cos(a)*d;y=G.p.y+Math.sin(a)*d}
- const elite=!boss&&G.t>60&&Math.random()<.02*diffOf().event; // 精英怪：2%，血量 8 倍、必掉卡＋寶箱
- const hp=def.hp*sc*(elite?8:1)*diffOf().hp;
+ const elite=!boss&&G.t>60&&Math.random()<.02*diffOf().event+curseVal('elite'); // 精英怪：2%，血量 8 倍、必掉卡＋寶箱
+ const hp=def.hp*sc*(elite?8:1)*diffOf().hp*(boss?1+curseVal('boss'):1+curseVal('skin'));
  G.mobs.push({def,boss:!!boss,elite,x,y,hp,max:hp,hit:0,stun:0,kb:{x:0,y:0},dir:0,at:Math.random()*2,atk:0,atkLen:0,hurt:0,hurtLen:0});
  if(elite)toast('⭐ 精英'+def.name+' 出現了！');
  if(boss){sfx('boss');toast(def.name+(G.lap?'・'+GRADES[G.lap]:'')+' 出現了！')}
 }
 function spawnTick(dt){
  G.spawnT-=dt;
- const rate=(1.2+G.t/25)*(meta.challenge==='horde'?1.6:1)*diffOf().count,ids=G.map.mobs,step=300/ids.length;
+ const rate=(1.2+G.t/25)*(meta.challenge==='horde'?1.6:1)*diffOf().count*(1+curseVal('horde')),ids=G.map.mobs,step=300/ids.length;
  while(G.spawnT<=0&&G.mobs.length<420){
   G.spawnT+=1/rate;
   const open=Math.min(ids.length,1+Math.floor(G.t/step)),lo=Math.max(0,open-4); // 只出最近 4 種
@@ -2171,6 +2182,16 @@ const WIKI=[
  ['轉蛋機','主城轉蛋機 1000 點抽一次：卡片、裝備或蝴蝶翅膀。'],
  ['遠征副本','遠征副本管理員或出發清單最下面：5 個副本、普通／噩夢／地獄三種難度，通關給勳章、點數和高品質裝備。'],
  ['主城與 NPC','六個主城：普隆德拉、斐揚、艾爾貝塔、吉芬、夢羅克、伊斯魯得島，找卡普拉職員傳送和設主城。主城 NPC 走近按 E 互動。'],
+ ['特殊關卡與節慶','聖誕節、元宵燈會等節慶地圖會在活動期間開放，頭目掉節慶卡片。平常可以打每日任務拿節慶點數換翅膀和卡片。'],
+ ['世界王','每天晚上世界王降臨：進場一起打一隻王，血量到 70%／40%／15% 進入下一階段，招式有紅色預警。單機版先以遠征副本地獄難度代替。'],
+ ['裝備套裝','同一套裝備穿 2 件以上有額外加成，件數越多加越多。名裝備帶固定屬性，套裝加成顯示在裝備選單。'],
+ ['外觀收藏庫','造型師可以改性別、髮型和服裝顏色；頭飾外觀收藏之後會開放，收集過的造型永久可換。'],
+ ['無限之塔：詛咒','出發清單最下面可以選詛咒：怪物潮、岩石之膚、獸牙、迅捷、精英怪、狂怒頭目，每種 I／II／III 三階，詛咒越重，點數倍率越高。'],
+ ['遊戲玩法','一局流程：主城準備 → 卡普拉出發 → 移動撿經驗球升級選技能 → 頭目定時出現 → 撐過 10 分鐘打倒所有頭目通關。結算保留角色經驗、裝備和卡片。'],
+ ['素質一覽','STR 近戰攻擊、AGI 攻速與閃避、VIT 血量與回復、INT 魔法攻擊、DEX 遠程攻擊與施放、LUK 暴擊與閃避。素質點在角色視窗分配，轉生額外 +25。'],
+ ['傷害公式','傷害 = 技能基本傷害 × 傷害加成 × 暴擊倍率 × 90～110% 浮動。近戰看 STR、遠程看 DEX、魔法看 INT；左邊輸出統計可以看每個技能佔比。'],
+ ['遞減收益','許多加成越堆效益越低（急速、範圍、速度、DEF、尋寶率、EXP），平均分配通常更划算，不要只堆單一數值。'],
+ ['防禦和狀態異常','受到傷害先判閃避，再扣護甲與減傷百分比。狀態異常（暈眩、冰凍、石化）可以靠卡片和裝備抵抗。'],
  ['PvP','競技場管理員或上方 PvP 按鈕：開房間把代碼給朋友，朋友加入回傳代碼，連上就開打，贏的拿 5000 點。'],
 ];
 function openWiki(i=0){
@@ -2238,14 +2259,20 @@ function renderMaps(){
   ${slider('speed','敵方速度',.5,2,.1,v=>Math.round(v*100)+'%')}
   ${slider('event','事件數量（精英）',.5,3,.1,v=>Math.round(v*100)+'%')}
   ${slider('lv','刷關等級',1,20,1,v=>'Lv '+v)}</div>`;
+ const curseBar=`<div class="slot" style="margin-bottom:10px"><h4>無限之塔・詛咒 <span class="note">點數倍率 ×${curseScore().toFixed(2)}</span></h4>
+  ${CURSES.map(c=>`<div style="display:flex;align-items:center;gap:8px;margin:2px 0">
+   <span style="flex:1"><b>${c.name}</b> <span class="note">${c.desc}</span></span>
+   ${[0,1,2,3].map(l=>`<button class="btn${curseLv(c.id)===l?'':' alt'}" data-curse="${c.id}:${l}" style="padding:2px 8px">${l===0?'關':'I II III'.split(' ')[l-1]}</button>`).join('')}
+  </div>`).join('')}</div>`;
  const chBar=`<div class="row" style="margin:0 0 10px">${CHAPTERS.map((c,i)=>
   `<button class="btn${i===chIdx?'':' alt'}" data-ch="${i}">${c.name}</button>`).join('')}</div>`;
- $('mapList').innerHTML=modeBar+chBar+diffBar+'<p class="note" style="margin:0 0 8px">你的裝備分數：<b>'+gs+'</b>（精煉、升星、品質、孔、卡片、傭兵、寵物都算；週目越高門檻越高）</p>'+MAPS.filter(m=>CHAPTERS[chIdx].maps.includes(m.id)).map(m=>{const P=meta.maps[m.id],L=LAPS[P.lap],mvp=MOBDEF[m.bosses[m.bosses.length-1][0]],sel=m.id===meta.mapSel,req=mapReq(m,P.lap),ok=gs>=req;
+ $('mapList').innerHTML=modeBar+chBar+diffBar+curseBar+'<p class="note" style="margin:0 0 8px">你的裝備分數：<b>'+gs+'</b>（精煉、升星、品質、孔、卡片、傭兵、寵物都算；週目越高門檻越高）</p>'+MAPS.filter(m=>CHAPTERS[chIdx].maps.includes(m.id)).map(m=>{const P=meta.maps[m.id],L=LAPS[P.lap],mvp=MOBDEF[m.bosses[m.bosses.length-1][0]],sel=m.id===meta.mapSel,req=mapReq(m,P.lap),ok=gs>=req;
   return `<div class="slot" style="${sel?'outline:3px solid var(--gold)':''}"><h4>${m.name} <span class="note">（${m.lv}・${m.id}${MAP_HAVE.has(m.id)?'':'・沒有地圖檔，空地'}）</span></h4>
   <div class="note">怪物：${m.mobs.map(i=>MOBDEF[i].name).join('、')}<br>頭目：${m.bosses.map(([i,t])=>MOBDEF[i].name+'（'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'）').join('、')}，MVP 是 <b>${mvp.name}</b><br>地圖倍率：HP ×${m.mul.hp}、傷害 ×${m.mul.dmg}、經驗 ×${m.mul.xp}；${L.name} 再乘 HP ×${L.hp}、傷害 ×${L.dmg}，掉 ${GRADES[P.lap]} 卡<br>裝備分數門檻：<b style="color:${ok?'#3f8f3a':'#c0392b'}">${req}</b>${ok?'':'（還差 '+(req-gs)+'，先精煉／升星／插卡）'}${meta.records[m.id+'|'+P.lap]?'｜紀錄：擊殺 '+meta.records[m.id+'|'+P.lap].kills+(meta.records[m.id+'|'+P.lap].win?'・已通關':''):''}</div>
   <div class="row" style="margin:6px 0 0">${LAPS.map((l,i)=>`<button class="btn${i===P.lap?'':' alt'}" style="padding:6px 10px;min-height:36px" data-ml="${m.id}|${i}" ${i>P.open?'disabled':''} aria-pressed="${i===P.lap}">${l.name}${i>P.open?' 🔒':''}</button>`).join('')}<button class="btn" style="margin-left:auto" data-go="${m.id}" ${ok?'':'disabled'}>出發</button></div></div>`}).join('');
  $('mapList').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{meta.chapter=+b.dataset.ch;saveMeta();renderMaps()});
  $('mapList').querySelectorAll('[data-diff]').forEach(r=>{r.oninput=()=>{r.nextElementSibling.textContent=r.dataset.diff==='lv'?'Lv '+r.value:Math.round(r.value*100)+'%'};r.onchange=()=>{meta.diff=diffOf();meta.diff[r.dataset.diff]=+r.value;saveMeta();renderMaps()}});
+ $('mapList').querySelectorAll('[data-curse]').forEach(b=>b.onclick=()=>{const[id,l]=b.dataset.curse.split(':');meta.curses=meta.curses||{};meta.curses[id]=+l;saveMeta();renderMaps()});
  const eb=$('endlessBtn');if(eb)eb.onclick=()=>{meta.endless=!meta.endless;saveMeta();renderMaps()};
  const cs=$('chalSel');if(cs)cs.onchange=()=>{meta.challenge=cs.value;saveMeta();toast('挑戰模式：'+CHALLENGES[cs.value].name)};
  $('mapList').innerHTML+='<h3 style="margin:14px 0 6px">遠征副本</h3>'+DUNGEONS.map(d=>{
@@ -2280,7 +2307,7 @@ function kill(m){
  {const A=ANIM[m.def.id];if(A){const len=Math.min(2.5,animDur(A,4,m.dir));G.corpses.push({A,dir:m.dir,x:m.x,y:m.y+m.def.r*.8,t:0,len,boss:m.boss});if(G.corpses.length>150)G.corpses.splice(0,G.corpses.length-150)}}
  const xm=LAPS[G.lap].xp*G.map.mul.xp;
  G.gems.push({x:m.x,y:m.y,v:m.def.xp*xm});
- {const z=Math.round(m.def.xp*ZENY_PER_XP*xm*(G.st.zenyMul||1)*CHALLENGES[meta.challenge].zeny*(m.elite?5:1)*diffReward());meta.zeny+=z;G.zeny+=z}
+ {const z=Math.round(m.def.xp*ZENY_PER_XP*xm*(G.st.zenyMul||1)*CHALLENGES[meta.challenge].zeny*(m.elite?5:1)*diffReward()*curseScore());meta.zeny+=z;G.zeny+=z}
  if(m.boss){const got=mvpMats(G.lap),txt=[],md=mvpMedal(G.lap);meta.medal+=md;G.medal+=md;txt.push('遠征勳章 ×'+md);for(const[k,n]of Object.entries(got))if(n>0){meta.mats[k]=(meta.mats[k]||0)+n;G.mats[k]=(G.mats[k]||0)+n;txt.push(k+' ×'+n)}{const it=rollGear(G.lap);if(meta.bag.length<BAG_MAX){meta.bag.push(it);G.gear.push(it);txt.push(QUALITY[it.q]+'・'+it.sl)}else txt.push('裝備背包滿了')}if(Math.random()<.25){const ids=Object.keys(PETS),id=ids[Math.random()*ids.length|0];meta.pet.eggs[id]++;txt.push(PETS[id].egg+'（在選單孵化）')}saveMeta();setTimeout(()=>toast('獲得 '+txt.join('、')),2300)}
  if(!m.boss&&Math.random()<(m.elite?.3:.008)*(G.st.drop||1)){const it=rollGear(G.lap);
   if(meta.bag.length<BAG_MAX){meta.bag.push(it);saveMeta();toast('掉落裝備：'+(it.name||QUALITY[it.q]+'・'+it.sl)+'（選單可換上或賣出）')}else toast('掉落裝備但背包滿了')}
@@ -2555,7 +2582,7 @@ function update(dt){
  // 怪物
  for(const m of G.mobs){
   const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy)||1;
-  const mv=m.stun>0?0:m.def.spd*(meta.challenge==='fast'?1.35:1)*diffOf().speed*60*dt;m.stun-=dt;
+  const mv=m.stun>0?0:m.def.spd*(meta.challenge==='fast'?1.35:1)*diffOf().speed*(1+curseVal('swift'))*60*dt;m.stun-=dt;
   // 有地圖時照找路的方向走（繞牆），沒有地圖就直直朝玩家走
   let sx=dx,sy=dy,sd=d;if(MAPW){steer(m,p.x,p.y);sx=m.tx-m.x;sy=m.ty-m.y;sd=Math.hypot(sx,sy)||1}
   m.at+=dt;m.dir=DIR(sx,sy);if(m.atk>0)m.atk-=dt;if(m.hurt>0)m.hurt-=dt;
