@@ -1026,14 +1026,16 @@ const HUB_NPCS=[
  {name:'塔守衛',dx:-340,dy:40,c:'#5a6b8a',act:'maps',hint:'挑戰地圖',spr:'4_m_knight1'},
  {name:'競技場管理員',dx:340,dy:40,c:'#8a5a3a',act:'pvp',hint:'PvP',spr:'4_m_02'},
  {name:'圖書館員',dx:-340,dy:240,c:'#7a8a5a',act:'wiki',hint:'攻略圖鑑',spr:'4_m_03'},
- {name:'排行榜',dx:340,dy:240,c:'#e05a5a',act:'ach',hint:'紀錄',spr:'4_m_01'},
+ {name:'排行榜',dx:340,dy:240,c:'#e05a5a',act:'rank',hint:'排行榜',spr:'4_m_01'},
  {name:'轉生師',dx:-120,dy:340,c:'#d8d8e8',act:'rebirth',hint:'轉生',spr:'4_m_priest'},
- {name:'幸運商人',dx:120,dy:340,c:'#3fe08a',act:'lucky',hint:'買翅膀',spr:'4_m_05'},
+ {name:'幸運商人',dx:120,dy:340,c:'#3fe08a',act:'lucky',hint:'猜拳樂透',spr:'4_m_05'},
  {name:'郵差',dx:-460,dy:140,c:'#ff5a5a',act:'daily',hint:'每日任務',spr:'4_m_06'},
  {name:'遠征隊長',dx:460,dy:140,c:'#ffd23f',act:'maps',hint:'遠征副本',spr:'4_m_knight2'},
  {name:'節慶司儀',dx:-460,dy:-60,c:'#ff3b3b',act:'fest',hint:'節慶抽獎',spr:'4_m_santa'},
- {name:'礦石商人',dx:460,dy:-60,c:'#b08a5a',act:'menu',hint:'兌換礦石',spr:'4_m_07'},
+ {name:'礦石商人',dx:460,dy:-60,c:'#b08a5a',act:'ore',hint:'買礦石',spr:'4_m_07'},
  {name:'鐵匠恩克連',dx:0,dy:360,c:'#8a8a9a',act:'menu',hint:'精煉升星',spr:'4_m_blacksmith'},
+ {name:'卡普拉倉庫員',dx:-220,dy:-300,c:'#5a8ae0',act:'warehouse',hint:'倉庫',spr:'4_f_kafra2'},
+ {name:'掛網場管理員',dx:220,dy:-300,c:'#3ab0a0',act:'idle',hint:'挖礦釣魚',spr:'4_m_08'},
  {name:'轉蛋機',dx:0,dy:-300,c:'#ffb0d8',act:'gacha',hint:'1000 點抽一次',spr:'4_f_05'},
 ];
 const MAPS=[
@@ -2305,11 +2307,123 @@ function renderFest(){
   $('shopInfo').textContent='節慶點數 '+(meta.fest||0)+' 點（打倒頭目 +1）・抽一次 2 點：裝備或節慶卡'};
  $('fest1').onclick=()=>draw(1);$('fest5').onclick=()=>draw(5);
 }
+const ORES=[['濃縮礦石',200],['高濃縮礦石',1250],[REFORGE_ORE,800]];
+function renderOre(){
+ $('shopTitle').textContent='礦石商人';
+ $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・背包裝備 '+meta.bag.length+' 件';
+ $('shopList').innerHTML=ORES.map(([name,price])=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0">
+  <span style="flex:1"><b>${name}</b> <span class="note">持有 ${meta.mats[name]||0}・${price} 點</span></span>
+  <button class="btn" data-ore="${name}:1">買 1</button>
+  <button class="btn alt" data-ore="${name}:10">買 10</button></div>`).join('')
+  +`<div style="margin-top:12px"><b>一鍵販賣</b> <span class="note">賣掉背包裡普通＋優良裝備</span>
+   <button class="btn" id="bulkSell">一鍵販賣</button></div>`;
+ $('shopList').querySelectorAll('[data-ore]').forEach(b=>b.onclick=()=>{
+  const[name,n]=b.dataset.ore.split(':'),price=ORES.find(o=>o[0]===name)[1]*+n;
+  if(meta.zeny<price){toast('點數不夠');return}
+  meta.zeny-=price;meta.mats[name]=(meta.mats[name]||0)+ +n;saveMeta();renderOre();hubUi()});
+ $('bulkSell').onclick=()=>{let total=0,cnt=0;
+  meta.bag=meta.bag.filter(it=>{if(it.q<=1){total+=gearPrice(it);cnt++;return false}return true});
+  meta.zeny+=total;saveMeta();renderOre();hubUi();toast('賣了 '+cnt+' 件，+'+total.toLocaleString()+' 點')};
+}
+function renderWarehouse(){
+ meta.warehouse=meta.warehouse||[];
+ $('shopTitle').textContent='卡普拉倉庫';
+ $('shopInfo').textContent='背包 '+meta.bag.length+' 件・倉庫 '+meta.warehouse.length+'／100 件（所有角色共用）';
+ const row=(it,i,btn,attr)=>`<div style="display:flex;gap:8px;align-items:center;margin:3px 0">
+  <span style="flex:1"><b>${it.name||QUALITY[it.q]+'・'+it.sl}</b> <span class="note">${QUALITY[it.q]}・${it.sl}</span></span>
+  <button class="btn alt" data-${attr}="${i}">${btn}</button></div>`;
+ $('shopList').innerHTML='<b>背包</b>'+(meta.bag.map((it,i)=>row(it,i,'存入','dep')).join('')||'<div class="note">空的</div>')
+  +'<b style="display:block;margin-top:10px">倉庫</b>'+(meta.warehouse.map((it,i)=>row(it,i,'取出','wd')).join('')||'<div class="note">空的</div>');
+ $('shopList').querySelectorAll('[data-dep]').forEach(b=>b.onclick=()=>{
+  if(meta.warehouse.length>=100){toast('倉庫滿了');return}
+  meta.warehouse.push(meta.bag.splice(+b.dataset.dep,1)[0]);saveMeta();renderWarehouse()});
+ $('shopList').querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{
+  if(meta.bag.length>=BAG_MAX){toast('背包滿了');return}
+  meta.bag.push(meta.warehouse.splice(+b.dataset.wd,1)[0]);saveMeta();renderWarehouse()});
+}
+function renderRank(){
+ $('shopTitle').textContent='排行榜（本機角色）';
+ $('shopInfo').textContent='戰力＝裝備分數・總擊殺 '+meta.totalKills.toLocaleString()+'・點數 '+meta.zeny.toLocaleString();
+ const rows=Object.entries(meta.chars).map(([line,ch])=>({line,ch})).sort((a,b)=>b.ch.blv-a.ch.blv);
+ $('shopList').innerHTML=rows.map((r,i)=>`<div style="display:flex;gap:8px;margin:3px 0">
+  <b style="width:28px">${i+1}</b><span style="flex:1">${JOB[r.ch.job].name}</span>
+  <span>Base Lv ${r.ch.blv}・Job Lv ${r.ch.jlv}</span></div>`).join('')
+  +'<div class="note" style="margin-top:8px">全服排行榜需要伺服器，這裡先顯示你的角色。</div>';
+}
+function renderRebirth(){
+ const ch=G.ch;
+ $('shopTitle').textContent='轉生師';
+ $('shopInfo').textContent='已轉生 '+(meta.rebirth||0)+'／15 次';
+ $('shopList').innerHTML=`<p style="line-height:1.7">轉生之後 Base Lv 回到 1、素質重新分配，素質點 +25。
+  職業、Job Lv、技能、裝備、背包都保留。</p>
+  <p>${JOB[ch.job].name}：Base Lv ${ch.blv}${ch.blv>=70?'，可以轉生':'，還差 '+(70-ch.blv)+' 級'}</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="rebirthBtn" ${ch.blv>=70?'':'disabled'}>轉生</button></div>`;
+ const b=$('rebirthBtn');if(b)b.onclick=()=>{ch.blv=1;ch.bxp=0;ch.sp=(ch.sp||0)+25;
+  meta.rebirth=(meta.rebirth||0)+1;saveMeta();calcStats();sfx('god');
+  toast('轉生成功！第 '+meta.rebirth+' 轉');renderRebirth()};
+}
+function renderLucky(){
+ $('shopTitle').textContent='幸運商人';
+ $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString();
+ $('shopList').innerHTML=`<div class="row" style="justify-content:center">
+  <button class="btn" id="guessBtn">猜拳（100 點，贏 250）</button>
+  <button class="btn" id="lottoBtn">樂透隨機選號（500 點）</button></div>
+  <div id="luckyResult" style="text-align:center;font-weight:800;margin-top:10px;line-height:1.8"></div>
+  <div class="note">樂透：選 6 個號碼（1～52），中 3 個以上有獎，頭獎 100,000 點。</div>`;
+ $('guessBtn').onclick=()=>{if(meta.zeny<100){$('luckyResult').textContent='點數不夠';return}
+  meta.zeny-=100;const mine=['✊','✌️','✋'][Math.random()*3|0],cpu=['✊','✌️','✋'][Math.random()*3|0];
+  const win=(mine==='✊'&&cpu==='✌️')||(mine==='✌️'&&cpu==='✋')||(mine==='✋'&&cpu==='✊');
+  if(win)meta.zeny+=250;else if(mine===cpu)meta.zeny+=100;
+  $('luckyResult').innerHTML='你 '+mine+' vs 商人 '+cpu+'<br>'+(win?'贏了！+250 點':mine===cpu?'平手，退回 100 點':'輸了');
+  saveMeta();$('shopInfo').textContent='點數 '+meta.zeny.toLocaleString();hubUi()};
+ $('lottoBtn').onclick=()=>{if(meta.zeny<500){$('luckyResult').textContent='點數不夠';return}
+  meta.zeny-=500;const pick=new Set(),win=new Set();
+  while(pick.size<6)pick.add(1+Math.random()*52|0);
+  while(win.size<6)win.add(1+Math.random()*52|0);
+  const hit=[...pick].filter(x=>win.has(x)).length;
+  const prize=[0,0,0,1000,5000,30000,100000][hit];meta.zeny+=prize;
+  $('luckyResult').innerHTML='你的號碼 '+[...pick].sort((a,b)=>a-b).join(' ')+'<br>開獎 '+[...win].sort((a,b)=>a-b).join(' ')
+   +'<br>中 '+hit+' 個'+(prize?'，獎金 '+prize.toLocaleString()+' 點':'，沒中獎');
+  saveMeta();$('shopInfo').textContent='點數 '+meta.zeny.toLocaleString();hubUi()};
+}
+function renderIdle(){
+ const now=Date.now(),idle=meta.idle;
+ $('shopTitle').textContent='掛網場';
+ if(idle){const mins=Math.floor((now-idle.since)/60000),n=Math.min(180,Math.floor(mins/2));
+  $('shopInfo').textContent=(idle.kind==='mine'?'挖礦':'釣魚')+'中・已掛 '+mins+' 分鐘・可收穫 '+n+' 次';
+  $('shopList').innerHTML=`<div class="row" style="justify-content:center">
+   <button class="btn" id="idleClaim">領取收穫</button>
+   <button class="btn alt" id="idleStop">結束掛網</button></div>
+   <div id="idleResult" style="text-align:center;font-weight:800;margin-top:10px"></div>`;
+  $('idleClaim').onclick=()=>{if(n<=0){$('idleResult').textContent='還沒到 2 分鐘';return}
+   let ore=0,pts=0,cards=0;
+   for(let i=0;i<n;i++){const r=Math.random();
+    if(r<.5)ore++;else if(r<.9)pts+=200;else{cards++;const ids=Object.keys(CARDS),id=ids[Math.random()*ids.length|0];
+     meta.cards.push({id,g:0});meta.seen[id]=1}}
+   meta.mats['濃縮礦石']=(meta.mats['濃縮礦石']||0)+ore;meta.zeny+=pts;meta.idle.since=now;
+   saveMeta();hubUi();renderIdle();
+   $('idleResult').textContent='收穫：濃縮礦石 ×'+ore+'、點數 +'+pts+(cards?'、卡片 ×'+cards:'')};
+  $('idleStop').onclick=()=>{meta.idle=null;saveMeta();renderIdle()};
+ }else{
+  $('shopInfo').textContent='掛網每 2 分鐘收穫 1 次（礦石／點數／卡片），關掉網頁也會累積，每天最多 180 次。';
+  $('shopList').innerHTML=`<div class="row" style="justify-content:center">
+   <button class="btn" id="idleMine">開始挖礦</button>
+   <button class="btn" id="idleFish">開始釣魚</button></div>`;
+  $('idleMine').onclick=()=>{meta.idle={kind:'mine',since:Date.now()};saveMeta();renderIdle()};
+  $('idleFish').onclick=()=>{meta.idle={kind:'fish',since:Date.now()};saveMeta();renderIdle()};
+ }
+}
 function npcAct(){
  const n=G.nearNpcObj;if(!n){openMaps();return}
  if(n.act==='kafra')openKafra();
  else if(n.act==='maps')openMaps();
  else if(n.act==='look'){running=false;$('start').classList.add('on');renderClassList()}
+ else if(n.act==='ore'){paused=true;renderOre();$('shop').classList.add('on')}
+ else if(n.act==='warehouse'){paused=true;renderWarehouse();$('shop').classList.add('on')}
+ else if(n.act==='rank'){paused=true;renderRank();$('shop').classList.add('on')}
+ else if(n.act==='rebirth'){paused=true;renderRebirth();$('shop').classList.add('on')}
+ else if(n.act==='lucky'){paused=true;renderLucky();$('shop').classList.add('on')}
+ else if(n.act==='idle'){paused=true;renderIdle();$('shop').classList.add('on')}
  else if(n.act==='shop'){paused=true;$('shopTitle').textContent='裝備商人';renderShop();$('shop').classList.add('on')}
  else if(n.act==='fest'){paused=true;renderFest();$('shop').classList.add('on')}
  else if(n.act==='wiki')openWiki()
