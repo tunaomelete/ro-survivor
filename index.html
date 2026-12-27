@@ -191,7 +191,7 @@ button{font:inherit;cursor:pointer}
     <label><span>密碼</span><input id="loginPw" type="password" autocomplete="current-password" placeholder="至少 4 個字"></label>
     <label><span>伺服器</span><select id="loginServer"><option>個人伺服器（本機）</option></select></label>
     <button id="loginBtn">進 入 遊 戲</button>
-    <button class="btn alt" id="updateBtn">一鍵更新素材（GRF＋音樂）</button>
+    <button class="btn alt" id="updateBtn">一鍵更新素材（GRF＋音樂）</button><button class="btn alt" id="loginSoundBtn" style="width:100%;margin-top:8px">🔊 音樂：開</button>
     <p class="note" id="loginMsg"></p>
     <p class="note">帳號和存檔都存在這台電腦的瀏覽器裡；第一次登入後在角色選擇畫面選一次 GRF 和 BGM，之後瀏覽器會記住檔案位置；遊戲更新後按「一鍵更新素材」或直接登入，就會自動重讀。</p>
    </div>
@@ -4119,6 +4119,10 @@ async function updateAssets(fromLogin){
 $('grfPick').onclick=async()=>{const f=await pickFiles('grf');if(f&&f.length){await loadGrfs(f);meta.assetVer=BUILD;saveMeta()}};
 $('bgmPick').onclick=async()=>{const f=await pickFiles('bgm');if(f&&f.length)await loadBgmFiles(f)};
 $('updateBtn').onclick=()=>updateAssets(false);
+const loginSoundUi=()=>{const b=$('loginSoundBtn');if(b)b.textContent=meta.sound?'🔊 音樂：開':'🔇 音樂：關'};
+loginSoundUi();
+$('loginSoundBtn').onclick=()=>{meta.sound=!meta.sound;saveMeta();loginSoundUi();soundUi();
+ if(meta.sound){bgmStart();roBgmCheck()}else if(roAudio)roAudio.pause()};
 $('switchAcct')&&($('switchAcct').onclick=()=>{localStorage.removeItem('rolike-last-acct');sessionStorage.removeItem('rolike-acct');sessionStorage.setItem('rolike-skipauto','1');location.reload()});
 $('backLogin').onclick=()=>{$('start').classList.remove('on');$('login').classList.add('on')};
 $('loginId').value=meta.loginId||'';
