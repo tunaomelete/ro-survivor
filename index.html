@@ -4327,7 +4327,7 @@ async function loadGrfs(fileList,onlyMissing){
      if(hit)headPal=await grfGet(hit[0],hit[1])}
     if(!window.__palDbg){window.__palDbg=1;const samples=[];
      for(const g of grfs)for(const[n]of g.files)if(n.includes('palette')&&samples.length<8)samples.push(n);
-     setTimeout(()=>toast('髮色色票'+(headPal?'已套用':'沒找到')+'：'+(samples.join(' / ')||'GRF 裡沒有 palette 檔')),800)}
+     setTimeout(()=>{const t='髮色色票'+(headPal?'已套用':'沒找到')+'：'+(samples.join(' / ')||'GRF 裡沒有 palette 檔');$('grfMsg').textContent=t;toast(t)},800)}
    }
    const wk=J.wkr||J.kr,wp=base+wk+'\\'+wk+'_'+sx+'_'+J.weapon;
    const weapon=J.weapon?await pair(wp):null,trail=weapon?await pair(wp+'_검광'):null;
