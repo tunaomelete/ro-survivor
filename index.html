@@ -1813,7 +1813,8 @@ function spawnMob(def,boss,forceElite){
 function spawnTick(dt){
  G.spawnT-=dt;
  const rate=(1.2+G.t/25)*(meta.challenge==='horde'?1.6:1)*diffOf().count*(1+curseVal('horde')),ids=G.map.mobs,step=300/ids.length;
- while(G.spawnT<=0&&G.mobs.length<420){
+ const bossAlive=G.mobs.some(m=>m.boss&&!m.dead);
+ while(!bossAlive&&G.spawnT<=0&&G.mobs.length<420){
   G.spawnT+=1/rate;
   const open=Math.min(ids.length,1+Math.floor(G.t/step)),lo=Math.max(0,open-4); // 只出最近 4 種
   spawnMob(MOBDEF[ids[lo+Math.floor(Math.random()*(open-lo))]]);
