@@ -155,6 +155,7 @@ button{font:inherit;cursor:pointer}
   <button id="spdBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">1x</button>
   <button id="miniMinus" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">地圖－</button>
   <button id="miniPlus" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">地圖＋</button>
+  <button id="magnetBtn" title="磁鐵：把全地圖經驗球吸過來（快捷鍵 G，每局 3 次）">🧲 磁鐵 ×3</button>
   <button id="flyBtn" title="蒼蠅翅膀：隨機傳送到地圖上另一個位置（快捷鍵 F）" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">蒼蠅翅膀 ×0</button>
   <button id="bflyBtn" title="蝴蝶翅膀：結束這局、回到普隆德拉（快捷鍵 B）" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">蝴蝶翅膀 ×0</button>
   <button id="goBtn" style="display:none;pointer-events:auto;margin-left:auto;background:var(--gold);color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">出發探險</button>
@@ -296,7 +297,7 @@ const CLASSES=[
  {id:'thief',name:'盜賊',color:'#7b3fbf',desc:'雙刀近戰，出手快、暴擊高',hp:120,hpLv:4,spd:3.3,crit:.25,armor:0,
   atk:{type:'slash',dmg:13,cd:.42,range:78,stat:'str'}},
  {id:'mage',name:'魔法師',color:'#2f6fd6',desc:'火直接落在最近的怪頭上，範圍傷害',hp:90,hpLv:2.5,spd:2.7,crit:.08,armor:0,
-  atk:{type:'bolt',dmg:22,cd:1.0,range:420,stat:'int'}},
+  atk:{type:'bolt',dmg:32,cd:.85,range:460,stat:'int'}},
  {id:'archer',name:'弓箭手',color:'#3c9a3c',desc:'遠距箭矢，可穿透與多重箭',hp:100,hpLv:3,spd:3.0,crit:.12,armor:0,
   atk:{type:'arrow',dmg:12,cd:.55,range:520,stat:'dex'}},
  {id:'swordsman',name:'劍士',color:'#c0392b',desc:'旋風斬掃周圍一圈，皮厚',hp:170,hpLv:6,spd:2.7,crit:.08,armor:3,
@@ -1011,7 +1012,7 @@ const MAPDEF=Object.fromEntries(MAPS.map(m=>[m.id,m]));
 // 週目：第 n 週目掉的卡是第 n-1 級（二周目掉「改」…六周目掉「改⁵」），通關才解鎖下一週目。
 // 名稱與卡片對應照 HANS；怪物倍率 HANS 沒公開，這裡是自己抓的（參考維基各週目建議戰力約每級 ×1.4）。
 const LAPS=[
- {name:'一周目',hp:1,dmg:1,xp:1},
+ {name:'一周目',hp:.75,dmg:.75,xp:1.15},
  {name:'二周目',hp:2,dmg:1.4,xp:1.2},
  {name:'三周目',hp:3,dmg:1.8,xp:1.4},
  {name:'四周目',hp:4.5,dmg:2.3,xp:1.6},
@@ -1502,6 +1503,7 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;
  if(e.key==='Escape'&&$('maps').classList.contains('on')){closeMaps();return}
  if((e.key==='Escape'||e.key==='c'||e.key==='C')&&$('char').classList.contains('on')){closeChar();return}
  if(e.key==='c'||e.key==='C'){openChar();return}
+ if(e.key==='g'||e.key==='G'){useMagnet();return}
  if(e.key==='m'||e.key==='M'){meta.mini=!meta.mini;saveMeta();return}
  if(e.key==='f'||e.key==='F'){useFlyWing();return}
  if(e.key==='b'||e.key==='B'){useButterflyWing();return}
@@ -1698,7 +1700,7 @@ function makeG(cls,map,lap,hub){
   p:{x:0,y:0,hp:cls.hp,face:0,inv:0,dir:0,at:0,atk:0,atkLen:0,moving:false,hurt:0},
   up:{hp:0,spd:0,dmg:0,as:0,area:0,crit:0,regen:0,armor:0,proj:0,pierce:0,steal:0,magnet:0,skill:0},
   mobs:[],shots:[],gems:[],fx:[],parts:[],sfx:[],nums:[],zones:[],corpses:[],ants:[],antT:3,dead:0,deadT:0,
-  atkT:0,skT:{},spawnT:0,bossIdx:0,drops:[],st:null,stat:null,zeny:0,mats:{},medal:0,gear:[],merc:null,mst:null,mercXp:0,flow:null,npc:null,bxp0:0,pet:null,delayFx:[],chests:[],evo:{},enh:{},runSk:{},reroll:3,dmgBy:{},dmgLog:[],dmgTotal:0,curSrc:'普攻'};
+  atkT:0,skT:{},spawnT:0,bossIdx:0,drops:[],st:null,stat:null,zeny:0,mats:{},medal:0,gear:[],merc:null,mst:null,mercXp:0,flow:null,npc:null,bxp0:0,pet:null,delayFx:[],chests:[],evo:{},enh:{},runSk:{},reroll:3,dmgBy:{},dmgLog:[],dmgTotal:0,curSrc:'普攻',magnetN:3};
 }
 // 出發探險：mapId 不給就用上次選的地圖
 function newRun(cls,mapId){
@@ -2523,7 +2525,7 @@ function update(dt){
  updateMerc(dt);updatePet(dt);
  G.mobs=G.mobs.filter(m=>!m.dead&&Math.abs(m.x-p.x)<2500&&Math.abs(m.y-p.y)<2500);
  // 經驗
- for(const g of G.gems){const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy);if(d<s.magnet){g.x+=dx/d*9*60*dt;g.y+=dy/d*9*60*dt}if(d<16){g.got=1;gainXp(g.v)}}
+ for(const g of G.gems){const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy)||1;if(g.mag||d<s.magnet){const sp=g.mag?26:9;g.x+=dx/d*sp*60*dt;g.y+=dy/d*sp*60*dt}if(d<20){g.got=1;gainXp(g.v)}}
  G.gems=G.gems.filter(g=>!g.got);
  if(G.gems.length>600)G.gems.splice(0,G.gems.length-600);
  for(const c of G.chests){c.t+=dt;if(Math.hypot(c.x-p.x,c.y-p.y)<42&&!paused){c.got=1;openChest()}}
@@ -2914,7 +2916,7 @@ function hud(){
    $('skillBar').innerHTML=ids.map(id=>`<span style="position:relative;background:#101828cc;border:2px solid #3b4a6b;border-radius:10px;padding:3px">${skIcon(SK[id])}<b style="position:absolute;right:2px;bottom:0;color:#fff;text-shadow:0 1px 2px #000;font-size:11px">${Math.max(G.ch.sk[id]||0,1)}</b></span>`).join('');
   }}
  {const c=$('coord');if(c&&G)c.textContent=(G.hub?'普隆德拉':G.map.name)+' ('+Math.round(G.p.x/CELL)+', '+Math.round(G.p.y/CELL)+')';
-  const sb=$('spdBtn');if(sb)sb.textContent=(meta.speed||1)+'x'}
+  const sb=$('spdBtn');if(sb)sb.textContent=(meta.speed||1)+'x';const mb=$('magnetBtn');if(mb)mb.textContent='🧲 磁鐵 ×'+(G.magnetN??3)}
  const s=G.st;
  const ch=G.ch,jt=ch?`${G.cls.name} B${ch.blv}/J${ch.jlv}`:G.cls.name;
  $('lv').textContent=G.hub?jt:G.map.name+'・'+LAPS[G.lap].name+'・Lv '+G.lv+'・'+jt;
@@ -3334,6 +3336,9 @@ function pvpChannel(){
   else if(m.k==='win')pvpEnd(true)};
  dc.onclose=()=>{if(G&&G.pvp)toast('對手斷線了')};
 }
+function useMagnet(){if(!G||G.hub||paused)return;if(G.magnetN<=0){toast('磁鐵用完了');return}
+ G.magnetN--;for(const g of G.gems)g.mag=1;sfx('card');toast('🧲 磁鐵！經驗球全部吸過來（剩 '+G.magnetN+' 次）')}
+$('magnetBtn').onclick=useMagnet;
 $('spdBtn').onclick=()=>{meta.speed=meta.speed===2?1:2;saveMeta();toast('遊戲速度 '+meta.speed+'x')};
 $('miniPlus').onclick=()=>{meta.miniZoom=Math.min(3,(meta.miniZoom||1)+.5);meta.mini=true;saveMeta()};
 $('miniMinus').onclick=()=>{meta.miniZoom=Math.max(.5,(meta.miniZoom||1)-.5);saveMeta()};
