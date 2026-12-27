@@ -1792,7 +1792,10 @@ function spawnTick(dt){
   spawnMob(MOBDEF[ids[lo+Math.floor(Math.random()*(open-lo))]]);
  }
  const b=G.map.bosses[G.bossIdx];
- if(b&&G.t>=b[1]){spawnMob(MOBDEF[b[0]],true);G.bossIdx++}
+ if(b&&G.t>=b[1]){ // 王出場清場：小怪全清（掉經驗球），專心打王
+  for(const m of G.mobs)if(!m.boss&&!m.dead){m.dead=1;G.gems.push({x:m.x,y:m.y,v:m.def.xp})}
+  G.mobs=G.mobs.filter(m=>m.boss&&!m.dead);
+  spawnMob(MOBDEF[b[0]],true);G.bossIdx++;toast('⚠ 頭目 '+MOBDEF[b[0]].name+' 出現！小怪已清場')}
 }
 
 // ---------- 地圖：可走格子、怪物找路、地面貼圖 ----------
