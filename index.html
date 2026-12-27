@@ -162,7 +162,7 @@ button{font:inherit;cursor:pointer}
   <button id="charBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">角色</button>
   <button id="soundBtn" title="音樂／音效開關" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">🔊</button>
   <button id="tradeBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">🤝 交易</button><button id="pvpBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">⚔ PvP</button>
-  <button id="pauseBtn">裝備・卡片</button>
+  <button id="pauseBtn" style="display:none">裝備・卡片</button>
 </div>
 <div id="joy"><i></i></div>
 <div id="toast"></div>
@@ -1833,18 +1833,24 @@ function newHub(cls){
   [-12,8],[-6,8],[0,8],[6,8],[12,8],
   [-9,14],[-3,14],[3,14],[9,14],[-15,2],[15,2]];
  const placed=[{x:G.npc.x,y:G.npc.y}];
+ const openAt=(x,y)=>{let n=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])
+  if(walkAt(x+dx*CELL,y+dy*CELL))n++;return n};
  G.npcs=HUB_NPCS.map((d,i)=>{
   if(i===0)return{...d,x:G.npc.x,y:G.npc.y};
-  const[dc,dr]=NPC_SPOTS[i]||[i*3,15];
-  let tx=G.p.x+dc*CELL,ty=G.p.y+dr*CELL,w=null;
-  for(let rad=0;rad<16&&!w;rad++){
-   for(let a=0;a<8;a++){
-    const px=tx+Math.cos(a/8*6.283)*rad*2*CELL,py=ty+Math.sin(a/8*6.283)*rad*2*CELL;
-    const cand=nearWalk([Math.round(px/CELL),Math.round((MAPW?MAPW.h:300)-py/CELL)]);
-    if(placed.every(q=>Math.hypot(q.x-cand.x,q.y-cand.y)>=180&&walkAt(cand.x,cand.y))){w=cand;break}}}
-  if(!w)w=nearWalk([Math.round(tx/CELL),Math.round((MAPW?MAPW.h:300)-ty/CELL)]);
-  placed.push({x:w.x,y:w.y});
-  return{...d,x:w.x,y:w.y}});
+  let best=null,bestScore=-1e9;
+  for(let rad=3;rad<40;rad++){
+   for(let a=0;a<24;a++){
+    const px=G.p.x+Math.cos(a/24*6.283)*rad*CELL,py=G.p.y+Math.sin(a/24*6.283)*rad*CELL;
+    if(!walkAt(px,py))continue;
+    const open=openAt(px,py);if(open<6)continue;
+    const minD=Math.min(...placed.map(q=>Math.hypot(q.x-px,q.y-py)));
+    if(minD<170)continue;
+    const score=open*50+Math.min(minD,400)-rad*8;
+    if(score>bestScore){bestScore=score;best={x:px,y:py}}}
+   if(best&&rad>10)break}
+  if(!best)best={x:G.p.x+i*40,y:G.p.y+120};
+  placed.push(best);
+  return{...d,x:best.x,y:best.y}});
  calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
  running=true;paused=false;last=performance.now();
  ['start','over','menu','lvup','maps'].forEach(i=>$(i).classList.remove('on'));
