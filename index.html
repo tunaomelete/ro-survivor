@@ -1841,7 +1841,7 @@ function newHub(cls){
    for(let a=0;a<8;a++){
     const px=tx+Math.cos(a/8*6.283)*rad*2*CELL,py=ty+Math.sin(a/8*6.283)*rad*2*CELL;
     const cand=nearWalk([Math.round(px/CELL),Math.round((MAPW?MAPW.h:300)-py/CELL)]);
-    if(placed.every(q=>Math.hypot(q.x-cand.x,q.y-cand.y)>=300)){w=cand;break}}}
+    if(placed.every(q=>Math.hypot(q.x-cand.x,q.y-cand.y)>=180&&walkAt(cand.x,cand.y))){w=cand;break}}}
   if(!w)w=nearWalk([Math.round(tx/CELL),Math.round((MAPW?MAPW.h:300)-ty/CELL)]);
   placed.push({x:w.x,y:w.y});
   return{...d,x:w.x,y:w.y}});
