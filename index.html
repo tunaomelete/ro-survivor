@@ -1022,7 +1022,7 @@ const TOWNS=[
 const townDef=()=>TOWNS.find(t=>t.id===meta.town)||TOWNS[0];
 const HUB_NPCS=[
  {name:'卡普拉職員',dx:0,dy:-160,c:'#e05a8a',act:'kafra',hint:'傳送／出發探險'},
- {name:'卡片回收員',dx:-220,dy:-60,c:'#3fa9ff',act:'tab:card',hint:'回收重複卡'},
+ {name:'卡片回收員',dx:-220,dy:-60,c:'#3fa9ff',act:'recycle',hint:'回收重複卡'},
  {name:'裝備商人',dx:220,dy:-60,c:'#ffc93f',act:'shop',hint:'買賣裝備'},
  {name:'寵物飼育員',dx:-220,dy:120,c:'#3fe08a',act:'pet',hint:'寵物'},
  {name:'遠征副本管理員',dx:220,dy:120,c:'#ff5fd2',act:'maps',hint:'遠征副本'},
@@ -2514,6 +2514,38 @@ function renderFuseRows(){
   meta.zeny-=fee;meta.cards.push({id,g:+g+1});meta.seen[id]=1;
   saveMeta();sfx('god');renderFuse();hubUi();toast('合成成功：'+CARDS[id].name+'・'+GRADES[+g+1])});
 }
+let recycleLap=0;
+function recyclePts(){meta.recycleByLap=meta.recycleByLap||[0,0,0,0,0,0,0];return meta.recycleByLap}
+function renderRecyclePanel(){
+ const pts=recyclePts();
+ $('shopTitle').textContent='卡片回收員';
+ $('shopInfo').innerHTML=[0,1,2,3,4,5].map(i=>['一','二','三','四','五','六'][i]+'周目 <b>'+pts[i]+'</b> 點').join('　')+'<br>重複卡回收成分周目點數（一般 1／小王 2／MVP 10，每種保留 1 張），100 點抽該周目卡 1 張。';
+ const cnt={};for(const c of meta.cards)cnt[c.id+'|'+c.g]=(cnt[c.id+'|'+c.g]||0)+1;
+ const dups=Object.entries(cnt).filter(([,n])=>n>1);
+ $('shopList').innerHTML=
+  `<div class="row"><button class="btn" id="rcAll" ${dups.length?'':'disabled'}>全部回收重複卡（${dups.reduce((a,[,n])=>a+n-1,0)} 張）</button></div>`+
+  `<div class="row">${[0,1,2,3,4,5].map(i=>`<button class="btn ${recycleLap===i?'':'alt'}" data-rclap="${i}">${['一','二','三','四','五','六'][i]}周目・${pts[i]} 點</button>`).join('')}</div>`+
+  `<div class="row"><button class="btn" id="rcDraw1" ${pts[recycleLap]>=100?'':'disabled'}>抽 1 次（100 點）</button>
+   <button class="btn alt" id="rcDraw10" ${pts[recycleLap]>=1000?'':'disabled'}>連抽 10 次（1,000 點）</button></div>
+   <div class="note" id="rcResult"></div>`+
+  (dups.length?dups.map(([k,n])=>{const[id,g]=k.split('|');return `<div class="card"><span><span class="nm">${CARDS[id].name}${+g?'・'+GRADES[g]:''}</span><br><span class="ef">持有 ${n} 張，可回收 ${n-1} 張</span></span></div>`}).join('')
+   :'<div class="note">沒有重複卡可以回收。</div>');
+ $('shopList').querySelectorAll('[data-rclap]').forEach(b=>b.onclick=()=>{recycleLap=+b.dataset.rclap;renderRecyclePanel()});
+ const all=$('rcAll');if(all)all.onclick=()=>{const seen={};let gain=[0,0,0,0,0,0];
+  meta.cards=meta.cards.filter(c=>{const k=c.id+'|'+c.g;
+   if(seen[k]){const lap=Math.min(5,c.g);gain[lap]+=(CARDS[c.id].tier==='mvp'?10:CARDS[c.id].tier==='mini'?2:1);return false}
+   seen[k]=1;return true});
+  gain.forEach((v,i)=>pts[i]+=v);saveMeta();sfx('card');
+  toast('回收完成：'+gain.map((v,i)=>v?['一','二','三','四','五','六'][i]+'周目 +'+v:'').filter(Boolean).join('、'));
+  renderRecyclePanel()};
+ const draw=n=>{if(pts[recycleLap]<100*n)return;pts[recycleLap]-=100*n;const got=[];
+  for(let i=0;i<n;i++){const ids=Object.keys(CARDS),id=ids[Math.random()*ids.length|0];
+   meta.cards.push({id,g:recycleLap});meta.seen[id]=1;got.push(CARDS[id].name+(recycleLap?'・'+GRADES[recycleLap]:''))}
+  saveMeta();sfx('god');renderRecyclePanel();
+  const r=$('rcResult');if(r)r.textContent='抽到：'+got.join('、')};
+ const d1=$('rcDraw1');if(d1)d1.onclick=()=>draw(1);
+ const d10=$('rcDraw10');if(d10)d10.onclick=()=>draw(10);
+}
 function renderPetPanel(){
  $('shopTitle').textContent='寵物飼育員';
  $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・買蛋、孵化、餵食、帶出門都在這裡';
@@ -2545,6 +2577,7 @@ function npcAct(){
  if(n.act==='kafra')openKafra();
  else if(n.act==='maps')openMaps();
  else if(n.act==='look'){paused=true;menuTab='look';renderMenu();$('menu').classList.add('on')}
+ else if(n.act==='recycle'){paused=true;renderRecyclePanel();$('shop').classList.add('on')}
  else if(n.act==='pet'){paused=true;renderPetPanel();$('shop').classList.add('on')}
  else if(n.act==='smith'){paused=true;renderSmith();$('shop').classList.add('on')}
  else if(n.act==='merc'){paused=true;renderMercPanel();$('shop').classList.add('on')}
