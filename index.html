@@ -1837,11 +1837,11 @@ function newHub(cls){
   if(i===0)return{...d,x:G.npc.x,y:G.npc.y};
   const[dc,dr]=NPC_SPOTS[i]||[i*3,15];
   let tx=G.p.x+dc*CELL,ty=G.p.y+dr*CELL,w=null;
-  for(let rad=0;rad<10&&!w;rad++){
+  for(let rad=0;rad<16&&!w;rad++){
    for(let a=0;a<8;a++){
     const px=tx+Math.cos(a/8*6.283)*rad*2*CELL,py=ty+Math.sin(a/8*6.283)*rad*2*CELL;
     const cand=nearWalk([Math.round(px/CELL),Math.round((MAPW?MAPW.h:300)-py/CELL)]);
-    if(placed.every(q=>Math.hypot(q.x-cand.x,q.y-cand.y)>=140)){w=cand;break}}}
+    if(placed.every(q=>Math.hypot(q.x-cand.x,q.y-cand.y)>=220)){w=cand;break}}}
   if(!w)w=nearWalk([Math.round(tx/CELL),Math.round((MAPW?MAPW.h:300)-ty/CELL)]);
   placed.push({x:w.x,y:w.y});
   return{...d,x:w.x,y:w.y}});
@@ -2265,7 +2265,7 @@ function fbStart(){
  fbTimer=setInterval(()=>{
   if(!G||!G.hub)return;
   const body={name:meta.charName||'玩家',town:meta.town||'prontera',
-   x:Math.round(G.p.x),y:Math.round(G.p.y),job:G.ch.job,lv:G.ch.blv,t:Date.now()};
+   x:Math.round(G.p.x),y:Math.round(G.p.y),job:G.ch.job,lv:G.ch.blv,t:Date.now(),emote:(Date.now()-myEmoteT<4000?myEmote:'')};
   fetch(FB+'/presence/'+encodeURIComponent(fbId())+'.json',
    {method:'PUT',body:JSON.stringify(body)}).catch(()=>{});
  },2000);
@@ -2279,7 +2279,8 @@ function drawOthers(){
   if(A)drawAnim(cx,A,0,0,performance.now()/1000,o.x,o.y+14,false);
   else{cx.fillStyle='#4a90d9';cx.beginPath();cx.arc(o.x,o.y,15,0,7);cx.fill()}
   cx.font='bold 13px sans-serif';cx.textAlign='center';cx.strokeStyle='#000a';cx.lineWidth=3;
-  cx.strokeText(o.name,o.x,o.y+34);cx.fillStyle='#fff';cx.fillText(o.name,o.x,o.y+34)}}
+  cx.strokeText(o.name,o.x,o.y+34);cx.fillStyle='#fff';cx.fillText(o.name,o.x,o.y+34);
+  if(o.emote){cx.font='26px sans-serif';cx.fillText(o.emote,o.x,o.y-60)}}}
 function drawNpc(){
  (G.npcs||[]).slice(1).forEach((npc,idx)=>{
   cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(npc.x,npc.y+14,14,5,0,0,7);cx.fill();
@@ -4147,6 +4148,120 @@ async function renderTrade(){
    await fetch(FB+'/tradeBack/'+encodeURIComponent(fbId())+'.json',{method:'DELETE'})}}catch(e){}
 }
 $('tradeBtn').onclick=renderTrade;
+// 社交：聊天、表情、組隊、擺攤、公會、好友、排行榜、世界王（Firebase）
+let chatES=null,myEmote='',myEmoteT=0;
+function chatUi(){
+ if($('chatBox'))return;
+ const d=document.createElement('div');d.id='chatBox';
+ d.style.cssText='position:fixed;left:10px;bottom:10px;width:min(340px,80vw);z-index:40;background:#0009;border-radius:12px;padding:8px;color:#fff;font-size:13px';
+ d.innerHTML='<div id="chatLog" style="height:110px;overflow:auto"></div>'+
+  '<div style="display:flex;gap:6px;margin-top:6px"><input id="chatIn" placeholder="聊天… Enter 送出" style="flex:1;padding:7px;border-radius:8px;border:none">'+
+  '<button id="chatSend" style="padding:7px 12px;border-radius:8px;border:none;font-weight:800">送出</button></div>'+
+  '<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">'+
+  ['😀','❤️','👍','😂','😢','😡','🎉','💤'].map(e=>'<button data-emote="'+e+'" style="padding:4px 8px;border-radius:8px;border:none">'+e+'</button>').join('')+
+  '<button id="socialBtn" style="padding:4px 10px;border-radius:8px;border:none;font-weight:800">👥 社交</button></div>';
+ document.body.appendChild(d);
+ const send=async()=>{const v=$('chatIn').value.trim();if(!v)return;$('chatIn').value='';
+  await fetch(FB+'/chat.json',{method:'POST',body:JSON.stringify(
+   {name:meta.charName||'玩家',text:v.slice(0,80),t:Date.now()})}).catch(()=>{})};
+ $('chatSend').onclick=send;
+ $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')send();e.stopPropagation()});
+ d.querySelectorAll('[data-emote]').forEach(b=>b.onclick=()=>{myEmote=b.dataset.emote;myEmoteT=Date.now()});
+ $('socialBtn').onclick=renderSocial;
+ if(!chatES){try{chatES=new EventSource(FB+'/chat.json');
+  chatES.addEventListener('put',e=>{try{const d2=JSON.parse(e.data);
+   const msgs=d2.path==='/'?Object.values(d2.data||{}):[d2.data];
+   const log=$('chatLog');if(!log)return;
+   if(d2.path==='/')log.innerHTML='';
+   for(const m of msgs){if(!m||!m.text)continue;
+    const div=document.createElement('div');
+    div.textContent=m.name+'：'+m.text;log.appendChild(div)}
+   while(log.children.length>50)log.firstChild.remove();
+   log.scrollTop=log.scrollHeight}catch(err){}})}catch(e){}}
+}
+async function fbGet(path){try{return await(await fetch(FB+path+'.json')).json()}catch(e){return null}}
+async function renderSocial(){
+ paused=true;$('shopTitle').textContent='👥 社交';
+ const now=Date.now();
+ const online=Object.entries(fbOthers).filter(([id,o])=>id!==fbId()&&o&&now-o.t<8000);
+ const party=await fbGet('/party/'+encodeURIComponent(meta.party||'none'))||{};
+ const stalls=await fbGet('/stalls')||{};
+ const ranks=await fbGet('/ranks')||{};
+ const boss=await fbGet('/worldboss')||{hp:1000000,max:1000000};
+ // 上傳自己的排行
+ fetch(FB+'/ranks/'+encodeURIComponent(fbId())+'.json',{method:'PUT',body:JSON.stringify(
+  {name:meta.charName||'玩家',kills:meta.totalKills,lv:G?G.ch.blv:1,guild:meta.guild||''})}).catch(()=>{});
+ let h='<h3>組隊 '+(meta.party?'（隊伍：'+meta.party+'）':'')+'</h3>';
+ h+='<div class="row"><input id="partyName" placeholder="隊伍名稱" style="flex:1;padding:7px;border-radius:8px">'+
+    '<button class="btn" id="partyJoin">建立/加入</button>'+
+    (meta.party?'<button class="btn alt" id="partyLeave">離隊</button>':'')+'</div>';
+ h+='<div class="note">隊員：'+(Object.values(party).map(m=>m.name).join('、')||'無')+'。同隊出發探險，點數 +20%。</div>';
+ h+='<h3>好友</h3>'+(online.length?online.map(([id,o])=>
+   '<div class="row"><span>'+o.name+'</span><button class="btn alt" data-friend="'+id+'">'+
+   ((meta.friends||[]).includes(id)?'已是好友':'加好友')+'</button></div>').join('')
+  :'<div class="note">沒有其他玩家在線</div>');
+ h+='<h3>公會 '+(meta.guild?'（'+meta.guild+'）':'')+'</h3>'+
+    '<div class="row"><input id="guildName" placeholder="公會名稱" style="flex:1;padding:7px;border-radius:8px">'+
+    '<button class="btn" id="guildJoin">建立/加入</button></div>';
+ h+='<h3>擺攤</h3>';
+ const stallList=Object.entries(stalls);
+ h+=stallList.length?stallList.map(([sid,st])=>'<div class="row"><span>'+st.sellerName+' 賣 <b>'+
+   gearDisplayName(st.item)+'・'+QUALITY[st.item.q]+'</b> '+st.price.toLocaleString()+' 點</span>'+
+   (st.seller===fbId()?'<button class="btn alt" data-stalloff="'+sid+'">下架</button>'
+    :'<button class="btn" data-stallbuy="'+sid+'">購買</button>')+'</div>').join('')
+  :'<div class="note">目前沒有攤位</div>';
+ h+=meta.bag.length?meta.bag.map((it,i)=>'<div class="row"><span>'+gearDisplayName(it)+'・'+QUALITY[it.q]+'</span>'+
+   '<input data-sprice="'+i+'" type="number" value="'+gearPrice(it)+'" style="width:90px;padding:6px;border-radius:8px">'+
+   '<button class="btn" data-stall="'+i+'">上架</button></div>').join(''):'';
+ h+='<h3>世界王</h3><div class="row"><span>👑 世界王 HP '+Math.max(0,boss.hp).toLocaleString()+' / '+boss.max.toLocaleString()+'</span>'+
+    '<button class="btn" id="bossHit">攻擊（依戰力）</button></div>'+
+    '<div class="note">全服一起打，打倒全員領獎勵（下次開社交領取）。</div>';
+ h+='<h3>全服排行榜</h3>'+Object.values(ranks).sort((a,b)=>b.kills-a.kills).slice(0,10)
+   .map((r,i)=>'<div class="row"><span>'+(i+1)+'. '+r.name+(r.guild?'【'+r.guild+'】':'')+'</span><span>擊殺 '+r.kills.toLocaleString()+'</span></div>').join('');
+ $('shopInfo').textContent='聊天在左下角，表情會顯示在頭上。';
+ $('shopList').innerHTML=h;$('shop').classList.add('on');
+ $('partyJoin').onclick=async()=>{const n=$('partyName').value.trim();if(!n)return;
+  meta.party=n;saveMeta();
+  await fetch(FB+'/party/'+encodeURIComponent(n)+'/'+encodeURIComponent(fbId())+'.json',
+   {method:'PUT',body:JSON.stringify({name:meta.charName||'玩家'})});renderSocial()};
+ const pl=$('partyLeave');if(pl)pl.onclick=async()=>{
+  await fetch(FB+'/party/'+encodeURIComponent(meta.party)+'/'+encodeURIComponent(fbId())+'.json',{method:'DELETE'});
+  meta.party='';saveMeta();renderSocial()};
+ $('guildJoin').onclick=()=>{const n=$('guildName').value.trim();if(!n)return;
+  meta.guild=n;saveMeta();toast('公會：'+n);renderSocial()};
+ $('shopList').querySelectorAll('[data-friend]').forEach(b=>b.onclick=()=>{
+  meta.friends=meta.friends||[];if(!meta.friends.includes(b.dataset.friend))meta.friends.push(b.dataset.friend);
+  saveMeta();renderSocial()});
+ $('shopList').querySelectorAll('[data-stall]').forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.stall,it=meta.bag[i];if(!it)return;
+  const price=Math.max(1,+$('shopList').querySelector('[data-sprice="'+i+'"]').value||1);
+  await fetch(FB+'/stalls.json',{method:'POST',body:JSON.stringify(
+   {seller:fbId(),sellerName:meta.charName||'玩家',item:it,price})});
+  meta.bag.splice(i,1);saveMeta();toast('已上架');renderSocial()});
+ $('shopList').querySelectorAll('[data-stallbuy]').forEach(b=>b.onclick=async()=>{
+  const st=stalls[b.dataset.stallbuy];if(!st)return;
+  if(meta.zeny<st.price){toast('點數不夠');return}
+  if(meta.bag.length>=BAG_MAX){toast('背包滿了');return}
+  meta.zeny-=st.price;meta.bag.push(normGear(st.item));saveMeta();
+  await fetch(FB+'/stalls/'+b.dataset.stallbuy+'.json',{method:'DELETE'});
+  await fetch(FB+'/tradeDone/'+encodeURIComponent(st.seller)+'.json',{method:'POST',
+   body:JSON.stringify({amount:st.price,fromName:meta.charName||'玩家'})});
+  toast('購買完成');renderSocial()});
+ $('shopList').querySelectorAll('[data-stalloff]').forEach(b=>b.onclick=async()=>{
+  const st=stalls[b.dataset.stalloff];
+  if(st&&meta.bag.length<BAG_MAX)meta.bag.push(normGear(st.item));
+  saveMeta();await fetch(FB+'/stalls/'+b.dataset.stalloff+'.json',{method:'DELETE'});renderSocial()});
+ $('bossHit').onclick=async()=>{
+  const dmg=100+gearScore()*10;
+  const cur=await fbGet('/worldboss')||{hp:1000000,max:1000000};
+  cur.hp-=dmg;
+  if(cur.hp<=0){cur.hp=cur.max*2;cur.max=cur.hp;
+   meta.zeny+=50000;saveMeta();toast('👑 世界王倒下！獎勵 50,000 點')}
+  await fetch(FB+'/worldboss.json',{method:'PUT',body:JSON.stringify(cur)});
+  renderSocial()};
+}
+
+chatUi();
 $('pvpClose').onclick=()=>$('pvp').classList.remove('on');
 $('pvpHost').onclick=async()=>{pvpSetup();dc=pc.createDataChannel('pvp');pvpChannel();
  await pc.setLocalDescription(await pc.createOffer());pvpMsg('把下面代碼傳給朋友，等他回傳回覆代碼後貼回來按「完成連線」。')};
