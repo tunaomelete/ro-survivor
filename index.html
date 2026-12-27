@@ -1034,7 +1034,7 @@ const HUB_NPCS=[
  {name:'遠征隊長',dx:460,dy:140,c:'#ffd23f',act:'maps',hint:'遠征副本',spr:'4_m_knight2'},
  {name:'節慶司儀',dx:-460,dy:-60,c:'#ff3b3b',act:'fest',hint:'節慶抽獎',spr:'4_m_santa'},
  {name:'礦石商人',dx:460,dy:-60,c:'#b08a5a',act:'ore',hint:'買礦石',spr:'4_m_07'},
- {name:'鐵匠恩克連',dx:0,dy:360,c:'#8a8a9a',act:'menu',hint:'精煉升星',spr:'4_m_blacksmith'},
+ {name:'鐵匠恩克連',dx:0,dy:360,c:'#8a8a9a',act:'smith',hint:'精煉升星',spr:'4_m_blacksmith'},
  {name:'卡普拉倉庫員',dx:-220,dy:-300,c:'#5a8ae0',act:'warehouse',hint:'倉庫',spr:'4_f_kafra2'},
  {name:'掛網場管理員',dx:220,dy:-300,c:'#3ab0a0',act:'idle',hint:'挖礦釣魚',spr:'4_m_08'},
  {name:'轉蛋機',dx:0,dy:-300,c:'#ffb0d8',act:'gacha',hint:'1000 點抽一次',spr:'4_f_05'},
@@ -1557,7 +1557,10 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 const joyEl=document.getElementById('joy'),joyKnob=joyEl.querySelector('i');
 let joy=null;
-cv.addEventListener('pointerdown',e=>{joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};joyEl.style.display='block';joyEl.style.left=(e.clientX-60)+'px';joyEl.style.top=(e.clientY-60)+'px';joyKnob.style.transform='';});
+cv.addEventListener('pointerdown',e=>{
+ if(G&&G.hub&&!paused){const r=cv.getBoundingClientRect();
+  const sx=(e.clientX-r.left)*(cv.width/r.width),sy=(e.clientY-r.top)*(cv.height/r.height);
+  if(Math.hypot(sx-cv.width/2,sy-(cv.height/2-20))<52){toggleMenu();return}}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};joyEl.style.display='block';joyEl.style.left=(e.clientX-60)+'px';joyEl.style.top=(e.clientY-60)+'px';joyKnob.style.transform='';});
 addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;joyKnob.style.transform=`translate(${dx}px,${dy}px)`});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){joy=null;joyEl.style.display='none'}};
 addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
@@ -2418,7 +2421,7 @@ function renderIdle(){
   $('idleFish').onclick=()=>{meta.idle={kind:'fish',since:Date.now()};saveMeta();renderIdle()};
  }
 }
-function renderMerc(){
+function renderMercPanel(){
  const M=meta.merc;
  $('shopTitle').textContent='傭兵團長';
  $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+(M.hired?'・出戰中：'+MERCS[M.type].name+' Lv '+M.kinds[M.type].lv:'・還沒僱傭兵');
@@ -2435,7 +2438,7 @@ function renderMerc(){
   if(meta.zeny<cost){toast('點數不夠');return}
   meta.zeny-=cost;M.hired=true;M.type=id;M.last=id;
   if(!M.kinds[id])M.kinds[id]={lv:1,xp:0};
-  saveMeta();spawnMerc();renderMerc();hubUi();toast(MERCS[id].name+' 出戰')});
+  saveMeta();spawnMerc();renderMercPanel();hubUi();toast(MERCS[id].name+' 出戰')});
 }
 function renderArena(){
  meta.arena=meta.arena||{rating:1000,win:0,lose:0,best:1000};
@@ -2469,12 +2472,24 @@ function renderFuse(){
   meta.zeny-=fee;meta.cards.push({id,g:+g+1});meta.seen[id]=1;
   saveMeta();sfx('god');renderFuse();hubUi();toast('合成成功：'+CARDS[id].name+'・'+GRADES[+g+1])});
 }
+function renderSmith(){
+ $('shopTitle').textContent='鐵匠恩克連・精煉升星';
+ $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・濃縮礦石 '+(meta.mats['濃縮礦石']||0)+'・高濃縮礦石 '+(meta.mats['高濃縮礦石']||0)+'・遠征勳章 '+meta.medal;
+ $('shopList').innerHTML=SLOTS.map(sl=>`<div class="slot" style="margin:6px 0">
+  <h4>${sl} ${gearName(meta.gear[sl])}${REFINABLE(sl)?' +'+(meta.refine[sl]||0):''}${SLOT_BASE[sl]?' ★'+(meta.star[sl]||0):''}</h4>
+  ${refineBox(sl)}${punchBox(sl)}</div>`).join('');
+ $('shopList').querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>doRefine(b.dataset.rf));
+ $('shopList').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>doStar(b.dataset.st));
+ $('shopList').querySelectorAll('[data-pu]').forEach(b=>b.onclick=()=>doPunch(b.dataset.pu));
+ $('shopList').querySelectorAll('[id^="bless-"]').forEach(c=>c.onchange=renderSmith);
+}
 function npcAct(){
  const n=G.nearNpcObj;if(!n){openMaps();return}
  if(n.act==='kafra')openKafra();
  else if(n.act==='maps')openMaps();
  else if(n.act==='look'){running=false;$('start').classList.add('on');renderClassList()}
- else if(n.act==='merc'){paused=true;renderMerc();$('shop').classList.add('on')}
+ else if(n.act==='smith'){paused=true;renderSmith();$('shop').classList.add('on')}
+ else if(n.act==='merc'){paused=true;renderMercPanel();$('shop').classList.add('on')}
  else if(n.act==='arena'){paused=true;renderArena();$('shop').classList.add('on')}
  else if(n.act==='fuse'){paused=true;renderFuse();$('shop').classList.add('on')}
  else if(n.act==='ore'){paused=true;renderOre();$('shop').classList.add('on')}
@@ -3495,7 +3510,7 @@ function doRefine(sl){
  else if(bless)toast(sl+' 精煉失敗，鐵匠的祝福保住了 +'+lv);
  else if(to>=5){meta.refine[sl]=0;toast(sl+' 精煉失敗，變回 +0')}
  else toast(sl+' 精煉失敗');
- saveMeta();renderMenu(); // 祝福的勾選狀態由 refineBox 從舊畫面讀回來
+ saveMeta();if($('shop').classList.contains('on'))renderSmith();else renderMenu();
 }
 function doStar(sl){
  const st=meta.star[sl]||0;if(!SLOT_BASE[sl]||st>=10)return;
@@ -3506,7 +3521,7 @@ function doStar(sl){
  if(Math.random()<R.rate){meta.star[sl]=to;toast(sl+' 升星成功：★'+to)}
  else if(st>0){meta.star[sl]=st-1;toast(sl+' 升星失敗，掉到 ★'+(st-1))}
  else toast(sl+' 升星失敗');
- saveMeta();renderMenu();
+ saveMeta();if($('shop').classList.contains('on'))renderSmith();else renderMenu();
 }
 // 打孔：每次加 1 孔，必定成功
 function punchBox(sl){
@@ -3518,7 +3533,7 @@ function doPunch(sl){
  const h=meta.equip[sl];if(!h||h.length>=holeMax(sl))return;
  if(meta.medal<PUNCH_PRICE){toast('遠征勳章不夠');return}
  meta.medal-=PUNCH_PRICE;h.push(null);toast(sl+' 打孔成功：'+h.length+' 孔');
- saveMeta();renderMenu();
+ saveMeta();if($('shop').classList.contains('on'))renderSmith();else renderMenu();
 }
 // 隨機詞條區塊：品質、詞條；傳說可以洗鍊單條
 function gearBox(sl){
@@ -3607,7 +3622,7 @@ function renderMenu(){
  calcStats();const s=G.st,{sets}=cardFx();
  const pct=v=>Math.round(v*100)+'%';
  $('statList').innerHTML=[['最大 HP',s.maxHp],['傷害',pct(s.dmg)],['攻速',pct(s.as)],['範圍',pct(s.area)],['暴擊',pct(s.crit)],['暴擊傷害',pct(s.critDmg)],['移速',s.spd.toFixed(2)],['護甲',num(s.armor)],['傷害減免',pct(s.dr)],['閃避',pct(s.flee)],['暈眩機率',pct(s.stun)],['套裝',sets.join('、')||'無'],['卡普拉點數',meta.zeny.toLocaleString()],['濃縮礦石',meta.mats['濃縮礦石']||0],['高濃縮礦石',meta.mats['高濃縮礦石']||0],['遠征勳章',meta.medal],[REFORGE_ORE,meta.mats[REFORGE_ORE]||0]].map(([a,b])=>`<div>${a}：<b>${b}</b></div>`).join('');
- $('slotList').innerHTML=SLOTS.map(sl=>`<div class="slot"><h4>${sl} ${gearName(meta.gear[sl])}${REFINABLE(sl)?' +'+(meta.refine[sl]||0):''}${SLOT_BASE[sl]?' ★'+(meta.star[sl]||0):''}</h4>${gearBox(sl)}${refineBox(sl)}${meta.equip[sl].map((c,i)=>`<div class="hole">${c?`<span>${CARDS[c.id].name}・${GRADES[c.g]}</span><button data-un="${sl}|${i}">卸下</button>`:'<span class="note">空孔</span>'}</div>`).join('')}${punchBox(sl)}</div>`).join('')+`<div class="slot" style="grid-column:1/-1"><h4>套裝</h4><div class="note">${setsHelp()}</div></div>`;
+ $('slotList').innerHTML=SLOTS.map(sl=>`<div class="slot"><h4>${sl} ${gearName(meta.gear[sl])}${REFINABLE(sl)?' +'+(meta.refine[sl]||0):''}${SLOT_BASE[sl]?' ★'+(meta.star[sl]||0):''}</h4>${gearBox(sl)}${meta.equip[sl].map((c,i)=>`<div class="hole">${c?`<span>${CARDS[c.id].name}・${GRADES[c.g]}</span><button data-un="${sl}|${i}">卸下</button>`:'<span class="note">空孔</span>'}</div>`).join('')}<p class="note" style="margin:4px 0 0">精煉／升星／打孔找主城鐵匠恩克連</p></div>`).join('')+`<div class="slot" style="grid-column:1/-1"><h4>套裝</h4><div class="note">${setsHelp()}</div></div>`;
  // 收藏：依 id+階 分組
  const grp={};meta.cards.forEach((c,i)=>{const k=c.id+'|'+c.g;(grp[k]=grp[k]||[]).push(i)});
  const ord=Object.keys(CARDS),keys=Object.keys(grp).sort((a,b)=>{const[ia,ga]=a.split('|'),[ib,gb]=b.split('|');return ord.indexOf(ia)-ord.indexOf(ib)||gb-ga});
