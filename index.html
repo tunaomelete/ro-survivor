@@ -266,6 +266,14 @@ button{font:inherit;cursor:pointer}
   <div class="row"><button class="btn" id="resume">繼續</button><button class="btn alt" id="quit">結束這局</button></div>
 </div></div>
 
+<div class="ov" id="wiki"><div class="pn" style="max-width:860px;width:94%">
+ <h2>普隆德拉的圖書館員</h2>
+ <div style="display:flex;gap:14px;flex-wrap:wrap">
+  <div id="wikiList" style="flex:0 0 180px;display:flex;flex-direction:column;gap:6px"></div>
+  <div id="wikiBody" style="flex:1;min-width:260px;text-align:left;line-height:1.7;font-size:14px;max-height:62vh;overflow:auto"></div>
+ </div>
+ <div class="row"><button class="btn" id="wikiClose">關閉</button></div>
+</div></div>
 <div class="ov" id="over"><div class="pn">
   <h2 id="ovTitle">倒下了</h2>
   <p id="ovText"></p>
@@ -997,7 +1005,7 @@ const HUB_NPCS=[
  {name:'功績記錄者',dx:340,dy:-160,c:'#c9b18a',act:'ach',hint:'成就',spr:'4_m_04'},
  {name:'塔守衛',dx:-340,dy:40,c:'#5a6b8a',act:'maps',hint:'挑戰地圖',spr:'4_m_knight1'},
  {name:'競技場管理員',dx:340,dy:40,c:'#8a5a3a',act:'pvp',hint:'PvP',spr:'4_m_02'},
- {name:'圖書館員',dx:-340,dy:240,c:'#7a8a5a',act:'ach',hint:'圖鑑成就',spr:'4_m_03'},
+ {name:'圖書館員',dx:-340,dy:240,c:'#7a8a5a',act:'wiki',hint:'攻略圖鑑',spr:'4_m_03'},
  {name:'排行榜',dx:340,dy:240,c:'#e05a5a',act:'ach',hint:'紀錄',spr:'4_m_01'},
  {name:'轉生師',dx:-120,dy:340,c:'#d8d8e8',act:'rebirth',hint:'轉生',spr:'4_m_priest'},
  {name:'幸運商人',dx:120,dy:340,c:'#3fe08a',act:'lucky',hint:'買翅膀',spr:'4_m_05'},
@@ -2152,11 +2160,32 @@ function drawNpc(){
  if(G.nearNpc){const t='按 E：傳送／出發探險';cx.font='bold 12px sans-serif';cx.strokeText(t,n.x,ly-16);cx.fillStyle='#fff';cx.fillText(t,n.x,ly-16)}
 }
 // 出發探險：選地圖和週目
+const WIKI=[
+ ['新手快速上手','跟卡普拉職員出發選地圖，撿經驗球升級選技能，撐過 10 分鐘打倒所有頭目通關。升級選項有本職業主動技能，可以解鎖或專屬強化；重抽每局 3 次，也可以放棄換點數。Job Lv 50 二轉、Base Lv 70 三轉。'],
+ ['難度與掉落','出發清單有修煉場滑桿：敵人數量／傷害／HP／速度／事件數量 50%～300%，刷關等級 Lv1～20。難度越高，點數與掉寶倍率越高；打不贏就先拉低。'],
+ ['周目','通關一張地圖解鎖下一周目，怪更強、掉改卡（改、改²…改⁵），卡片效果倍增。共六周目。'],
+ ['章節','第一章普隆德拉周邊、第二章斐揚吉芬海底、第三章迷宮沙漠金字塔教堂。裝備分數夠才能進後面的圖。'],
+ ['裝備強化','怪物會掉裝備（含原版名裝備，帶固定屬性），用不到的在背包賣出換點數。精煉、升星、打孔、洗鍊都在裝備選單，礦石找礦石商人兌換。'],
+ ['轉生','Base Lv 70 找轉生師轉生，Base 回到 1，素質點 +25，可以多次轉生。'],
+ ['交易與市場','點數是全帳號共用。賣裝備、回收重複卡（卡片回收員，100 點抽一張）、每日任務都是點數來源。'],
+ ['轉蛋機','主城轉蛋機 1000 點抽一次：卡片、裝備或蝴蝶翅膀。'],
+ ['遠征副本','遠征副本管理員或出發清單最下面：5 個副本、普通／噩夢／地獄三種難度，通關給勳章、點數和高品質裝備。'],
+ ['主城與 NPC','六個主城：普隆德拉、斐揚、艾爾貝塔、吉芬、夢羅克、伊斯魯得島，找卡普拉職員傳送和設主城。主城 NPC 走近按 E 互動。'],
+ ['PvP','競技場管理員或上方 PvP 按鈕：開房間把代碼給朋友，朋友加入回傳代碼，連上就開打，贏的拿 5000 點。'],
+];
+function openWiki(i=0){
+ paused=true;$('wiki').classList.add('on');
+ $('wikiList').innerHTML=WIKI.map(([t],j)=>`<button class="btn${j===i?'':' alt'}" data-wiki="${j}" style="text-align:left">${t}</button>`).join('');
+ $('wikiBody').innerHTML='<h3 style="margin:0 0 6px">'+WIKI[i][0]+'</h3><p style="margin:0">'+WIKI[i][1]+'</p>';
+ $('wikiList').querySelectorAll('[data-wiki]').forEach(b=>b.onclick=()=>openWiki(+b.dataset.wiki));
+}
+$('wikiClose').onclick=()=>{$('wiki').classList.remove('on');paused=false};
 function npcAct(){
  const n=G.nearNpcObj;if(!n){openMaps();return}
  if(n.act==='kafra')openKafra();
  else if(n.act==='maps')openMaps();
  else if(n.act==='look'){running=false;$('start').classList.add('on');renderClassList()}
+ else if(n.act==='wiki')openWiki()
  else if(n.act==='pvp'){$('pvp').classList.add('on')}
  else if(n.act==='ach'){toast('成就 '+Object.keys(meta.ach).length+'／'+ACHS.length+'・總擊殺 '+meta.totalKills.toLocaleString()+'・收集卡片 '+Object.keys(meta.seen||{}).length+'／228 種')}
  else if(n.act==='daily'){paused=true;renderMenu();$('menu').classList.add('on');toast('每日任務在選單上方')}
