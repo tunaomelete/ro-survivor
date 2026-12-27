@@ -2468,21 +2468,37 @@ function renderArena(){
   <div class="note">全服積分榜需要伺服器，這裡先記自己的積分。</div>`;
  $('arenaPvp').onclick=()=>{$('shop').classList.remove('on');paused=false;$('pvp').classList.add('on')};
 }
+let fuseQ='',fuseFilter='all';
 function renderFuse(){
  $('shopTitle').textContent='卡片合成師';
  $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・同卡同等級：一般 6 張／小王 5 張／王卡 3 張合成高一級';
+ $('shopList').innerHTML=`<div class="row" style="margin:0 0 8px;align-items:center">
+   <input id="fuseSearch" placeholder="搜尋卡片名稱" value="${fuseQ}" style="flex:1;padding:8px;border-radius:8px;border:2px solid var(--br)">
+   <select id="fuseFilter" style="padding:8px;border-radius:8px">
+    <option value="all">全部</option><option value="can">可以合成</option>
+    <option value="normal">一般卡</option><option value="mini">小王卡</option><option value="mvp">王卡</option>
+   </select></div><div id="fuseRows"></div>`;
+ $('fuseFilter').value=fuseFilter;
+ $('fuseSearch').oninput=e=>{fuseQ=e.target.value.trim();renderFuseRows()};
+ $('fuseFilter').onchange=e=>{fuseFilter=e.target.value;renderFuseRows()};
+ renderFuseRows();
+}
+function renderFuseRows(){
  const cnt={};
  for(const c of meta.cards){const k=c.id+'|'+c.g;cnt[k]=(cnt[k]||0)+1}
- const rows=Object.entries(cnt).map(([k,n])=>{const[id,g]=k.split('|');return{id,g:+g,n}})
+ let rows=Object.entries(cnt).map(([k,n])=>{const[id,g]=k.split('|');return{id,g:+g,n}})
   .filter(r=>CARDS[r.id]).sort((a,b)=>b.n-a.n);
- $('shopList').innerHTML=rows.length?rows.map(r=>{
+ if(fuseQ)rows=rows.filter(r=>CARDS[r.id].name.includes(fuseQ));
+ if(fuseFilter==='can')rows=rows.filter(r=>r.n>=(FUSE_NEED[CARDS[r.id].tier]||6));
+ else if(fuseFilter!=='all')rows=rows.filter(r=>CARDS[r.id].tier===fuseFilter);
+ $('fuseRows').innerHTML=rows.length?rows.map(r=>{
   const need=FUSE_NEED[CARDS[r.id].tier]||6,fee=1000*(r.g+1),ok=r.n>=need&&meta.zeny>=fee;
   return `<div style="display:flex;gap:8px;align-items:center;margin:4px 0">
    <span style="flex:1"><b>${CARDS[r.id].name}${r.g?'・'+GRADES[r.g]:''}</b>
    <span class="note">持有 ${r.n}／需要 ${need}・手續費 ${fee} 點</span></span>
    <button class="btn" data-fuse="${r.id}|${r.g}" ${ok?'':'disabled'}>合成 1 張</button></div>`}).join('')
-  :'<div class="note">還沒有卡片</div>';
- $('shopList').querySelectorAll('[data-fuse]').forEach(b=>b.onclick=()=>{
+  :'<div class="note">沒有符合的卡片</div>';
+ $('fuseRows').querySelectorAll('[data-fuse]').forEach(b=>b.onclick=()=>{
   const[id,g]=b.dataset.fuse.split('|'),need=FUSE_NEED[CARDS[id].tier]||6,fee=1000*(+g+1);
   let removed=0;meta.cards=meta.cards.filter(c=>{
    if(c.id===id&&c.g===+g&&removed<need){removed++;return false}return true});
