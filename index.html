@@ -1560,6 +1560,8 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;
  if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();toggleMenu()}
  if((e.key==='e'||e.key==='E'||e.key==='Enter')&&G&&G.hub&&G.nearNpc&&!paused){e.preventDefault();npcAct()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy=null;joyEl.style.display='none'});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=0;joy=null;joyEl.style.display='none'}});
 const joyEl=document.getElementById('joy'),joyKnob=joyEl.querySelector('i');
 let joy=null;
 cv.addEventListener('pointerdown',e=>{
