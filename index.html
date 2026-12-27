@@ -1396,7 +1396,41 @@ const SKIC_KW=[[/治癒|回復|聖域|淨化/,'💚'],[/盾|防禦|霸體|金剛
  [/水|波|海/,'💧'],[/風|嵐/,'🌪️'],[/地|岩|石|大地/,'🪨'],[/聖|光|神|天使|主/,'✨'],
  [/車|機甲|機械/,'⚙️'],[/藥|酸|瓶|植物|孢子/,'🧪'],[/修練|精通|熟練|知識|研究/,'📖'],
  [/加速|速度|疾風|閃電步/,'💨'],[/祝福|賜福|祈福|加護/,'🙏'],[/手裏劍|苦無|忍/,'🥷'],[/太陽/,'☀️'],[/月亮/,'🌙']];
+// 原版技能圖示：從使用者自己的 GRF 讀 data\texture\유저인터페이스\skill\<內部名>.bmp，讀不到用自製圖示
+const SKICON={fire_bolt:'mg_firebolt',cold_bolt:'mg_coldbolt',lightning_bolt:'mg_lightningbolt',fire_ball:'mg_fireball',
+ meteor_storm:'wz_meteor',storm_gust:'wz_stormgust',lord_of_vermilion:'wz_vermilion',frost_nova:'wz_frostnova',
+ crimson_rock:'wl_crimsonrock',jack_frost:'wl_jackfrost',chain_lightning:'wl_chainlightning',comet:'wl_comet',
+ psychic_wave:'so_psychic_wave',varetyr_spear:'so_varetyr_spear',diamond_dust:'so_diamond_dust',
+ heal:'al_heal',blessing:'al_blessing',increase_agi:'al_incagi',angelus:'al_angelus',ruwach:'al_ruwach',
+ magnus:'pr_magnus',sanctuary:'pr_sanctuary',kyrie:'pr_kyrie',impositio:'pr_impositio',gloria:'pr_gloria',
+ judex:'ab_judex',adoramus:'ab_adoramus',coluceo:'ab_clementia',
+ bash:'sm_bash',magnum_break:'sm_magnum',endure:'sm_endure',hp_recovery:'sm_recovery',
+ pierce:'kn_pierce',bowling_bash:'kn_bowlingbash',brandish_spear:'kn_brandishspear',
+ dragon_breath:'rk_dragonbreath',hundred_spear:'rk_hundredspear',ignition_break:'rk_ignitionbreak',
+ banishing_point:'lg_banishingpoint',cannon_spear:'lg_cannonspear',earth_drive:'lg_earthdrive',
+ double_strafe:'ac_double',arrow_shower:'ac_shower',owls_eye:'ac_owl',vultures_eye:'ac_vulture',concentration:'ac_concentration',
+ blitz_beat:'ht_blitzbeat',land_mine:'ht_landmine',freezing_trap:'ht_freezingtrap',
+ arrow_storm:'ra_arrowstorm',aimed_bolt:'ra_aimedbolt',warg_strike:'ra_wugstrike',fear_breeze:'ra_fearbreeze',
+ double_attack:'tf_double',improve_dodge:'tf_miss',steal:'tf_steal',envenom:'tf_poison',sand_attack:'tf_sprinklesand',
+ sonic_blow:'as_sonicblow',grimtooth:'as_grimtooth',katar_mastery:'as_katar',
+ back_stab:'rg_backstap',raid:'rg_raid',snatcher:'rg_snatcher',
+ rolling_cutter:'gc_rollingcutter',cross_impact:'gc_crossimpact',
+ triangle_shot:'sc_triangleshot',fatal_menace:'sc_fatalmenace',feint_bomb:'sc_feintbomb',
+ mammonite:'mc_mammonite',cart_revolution:'mc_cartrevolution',crazy_uproar:'mc_loud',
+ hammer_fall:'bs_hammerfall',adrenaline:'bs_adrenaline',
+ acid_terror:'am_acidterror',demonstration:'am_demonstration',
+ axe_tornado:'nc_axetornado',arm_cannon:'nc_armcannon',flame_launcher:'nc_flamelauncher',
+ cart_tornado:'gn_cart_tornado',cart_cannon:'gn_cartcannon',hells_plant:'gn_hells_plant',
+ triple_attack:'mo_tripleattack',finger_offensive:'mo_fingeroffensive',asura:'mo_extremityfist',
+ sky_net:'sr_skynetblow',rampage:'sr_rampageblaster',tiger_cannon:'sr_tigercannon',
+ earth_spike:'sa_earthspike',heavens_drive:'sa_heavensdrive',auto_spell:'sa_autospell',volcano:'sa_volcano',
+ grand_cross:'cr_grandcross',shield_charge:'cr_shieldcharge',shield_boomerang:'cr_shieldboomerang',faith:'cr_faith',auto_guard:'cr_autoguard',
+ musical_strike:'ba_musicalstrike',dissonance:'ba_dissonance',poem_bragi:'ba_poembragi',assassin_sunset:'ba_assassincross',
+ severe_rainstorm:'wm_severe_rainstorm',reverberation:'wm_reverberation',metallic_sound:'wm_metallic_sound',
+};
+let SKICON_IMG={};
 function skIcon(S){
+ if(SKICON_IMG[S.id])return `<span class="skic" style="background:#2a2a3a"><img src="${SKICON_IMG[S.id]}" alt="" style="width:38px;height:38px;image-rendering:pixelated"></span>`;
  const el=(SKFX[S.id]||{}).el||(S.t==='p'?'holy':'phys');
  const[,c1,c2]=SKIC_EL[el]||SKIC_EL.phys;
  let g=(SKIC_EL[el]||SKIC_EL.phys)[0];
@@ -3021,7 +3055,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-27-gunner1'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-27-skicon1'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -3463,15 +3497,27 @@ async function loadGrfs(fileList,onlyMissing){
    for(const L of S.layers)for(const t of L.tex)if(!(t in tex))tex[t]=await getExact('data\\texture\\effect\\'+t)}
   if(fxN){await MAPDB.put('fx',{strs,tex});for(const k in FXSTR)delete FXSTR[k];await loadFx({strs,tex})}
  }catch(e){console.warn(e)}
- meta.loadedLook=lookSig;saveMeta();try{localStorage.removeItem(SPR_KEY)}catch(e){} renderClassList();msg('載入完成：'+(got.join('、')||'無')+(miss.length?'。找不到：'+miss.join('、'):'')+'。地圖：'+(mapGot.join('、')||'無')+(mapMiss.length?'（找不到 '+mapMiss.join('、')+'）':'')+'。技能特效 '+fxN+'／'+FX_NAMES.length+' 個。');
+ // 技能圖示（原版 bmp，只從使用者自己的 GRF 讀，快取在 MAPDB 'skicons'）
+ let icN=0;
+ try{msg('讀取技能圖示…');const cache=onlyMissing?await MAPDB.get('skicons').catch(()=>null):null;
+  const icons=cache?{...cache}:{};
+  for(const[id,name]of Object.entries(SKICON)){if(icons[id]){icN++;continue}
+   const hit=findFile(grfs,n=>n.includes('\\skill\\'+name+'.bmp')||n.endsWith('\\'+name+'.bmp'));
+   if(!hit)continue;const b=await grfGet(hit[0],hit[1]);if(!b)continue;
+   icons[id]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);
+    fr.readAsDataURL(new Blob([b],{type:'image/bmp'}))});if(icons[id])icN++}
+  if(icN){await MAPDB.put('skicons',icons);SKICON_IMG=icons}
+ }catch(e){console.warn(e)}
+ meta.loadedLook=lookSig;saveMeta();try{localStorage.removeItem(SPR_KEY)}catch(e){} renderClassList();msg('載入完成：'+(got.join('、')||'無')+(miss.length?'。找不到：'+miss.join('、'):'')+'。地圖：'+(mapGot.join('、')||'無')+(mapMiss.length?'（找不到 '+mapMiss.join('、')+'）':'')+'。技能特效 '+fxN+'／'+FX_NAMES.length+' 個，技能圖示 '+icN+' 個。');
 }
 $('grfIn').onchange=e=>{const f=[...e.target.files];if(f.length)loadGrfs(f)};
 $('grfClear').onclick=async()=>{for(const k in SPRITES)delete SPRITES[k];for(const k in ANIM)delete ANIM[k];try{localStorage.removeItem(SPR_KEY)}catch(e){}try{await IDB.clear()}catch(e){}try{await MAPDB.clear()}catch(e){}MAP_HAVE.clear();for(const k in WORLD)delete WORLD[k];for(const k in FXSTR)delete FXSTR[k];$('grfMsg').textContent='已清除，改回色塊和空地。'};
 // 上次讀過的素材：新版在 IndexedDB（有動畫）；舊版靜態圖在 localStorage，重選一次 GRF 就會換成動畫
 (async()=>{
  let n=0;
- try{for(const k of await MAPDB.keys())if(k!=='fx')MAP_HAVE.add(k)}catch(e){}
+ try{for(const k of await MAPDB.keys())if(k!=='fx'&&k!=='skicons'&&k!=='bgm'&&k!=='handles')MAP_HAVE.add(k)}catch(e){}
  try{const r=await MAPDB.get('fx');if(r)await loadFx(r)}catch(e){console.warn(e)}
+ try{const ic=await MAPDB.get('skicons');if(ic)SKICON_IMG=ic}catch(e){}
  try{const all=await IDB.all();for(const[k,rec]of Object.entries(all)){const A=buildAnim(rec);if(A){ANIM[k]=A;n++}}}catch(e){}
  if(n){$('grfMsg').textContent='已載入上次讀取的 '+n+' 組 RO 動畫。';renderClassList();return}
  try{const old=JSON.parse(localStorage.getItem(SPR_KEY)||'{}');const ks=Object.keys(old);for(const k of ks){const im=new Image();im.onload=()=>{SPRITES[k]=im};im.src=old[k]}if(ks.length)$('grfMsg').textContent='已載入上次讀取的 '+ks.length+' 張 RO 圖（靜態，重新選 GRF 可換成動畫）。'}catch(e){}
