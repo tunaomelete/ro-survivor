@@ -3170,8 +3170,8 @@ function drawMob(m,p){
 }
 function drawPlayer(p){
  if(meta.charName){cx.font='bold 13px sans-serif';cx.textAlign='center';
-  cx.strokeStyle='#000a';cx.lineWidth=3;cx.strokeText(meta.charName,G.p.x,G.p.y-52);
-  cx.fillStyle='#fff';cx.fillText(meta.charName,G.p.x,G.p.y-52)}
+  cx.strokeStyle='#000a';cx.lineWidth=3;cx.strokeText(meta.charName,G.p.x,G.p.y+34);
+  cx.fillStyle='#fff';cx.fillText(meta.charName,G.p.x,G.p.y+34)}
  cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(p.x,p.y+14,14,5,0,0,7);cx.fill();
  const PA=pAnim(),ps=SPRITES['player_'+G.cls.id];
  if(PA){if(p.inv>0&&Math.floor(p.inv*20)%2)cx.globalAlpha=.6;const atk=p.atk>0,hu=!atk&&p.hurt>0;
@@ -4097,7 +4097,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-cursor2'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-28-cursor3'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -4582,9 +4582,12 @@ async function loadGrfs(fileList,onlyMissing){
  catch(e){console.warn(e)}
  // 原版游標（spr 第一幀或 bmp）
  try{let url=null;
-  const hit=findFile(grfs,n=>n.includes('cursor')&&n.endsWith('.spr'));
-  if(hit){const b=await grfGet(hit[0],hit[1]);
-   if(b){const imgs=sprImages(b);if(imgs&&imgs[0])url=imgs[0].toDataURL()}}
+  for(const g of grfs){if(url)break;
+   for(const name of g.files.keys()){if(!name.includes('cursor')||!name.endsWith('.spr'))continue;
+    const b=await grfGet(g,g.files.get(name));
+    if(b){const imgs=sprImages(b);
+     const im=imgs&&imgs.find(i=>i.width>4&&i.height>4);
+     if(im){url=im.toDataURL();break}}}}
   if(!url){const hit2=findFile(grfs,n=>n.includes('cursor')&&n.endsWith('.bmp'));
    if(hit2){const b=await grfGet(hit2[0],hit2[1]);
     if(b)url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);
