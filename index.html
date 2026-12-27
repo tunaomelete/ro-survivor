@@ -3416,6 +3416,7 @@ function loop(now){
  requestAnimationFrame(loop);
  if(!G)return;
  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now; // rAF 的時間可能比 performance.now() 早一點，避免負的 dt
+ if(paused&&running&&!document.querySelector('.ov.on'))paused=false; // 防卡死
  if(running&&!paused){const sp=meta.speed||1;for(let i=0;i<sp;i++)update(dt)}
  if(meta.sound)roBgmCheck();
  draw();hud();
