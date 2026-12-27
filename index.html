@@ -241,10 +241,17 @@ button{font:inherit;cursor:pointer}
   <div class="row"><button class="btn alt" id="chestKeep">先保留，之後再開</button></div>
 </div></div>
 
-<div class="ov" id="lvup"><div class="pn">
-  <h2>升級！</h2><p>選一個強化（技能選項是本職業的主動技能）</p>
-  <div class="grid" id="lvOpts"></div>
-  <div class="row"><button class="btn alt" id="lvReroll">🎲 重抽</button><button class="btn alt" id="lvSkip">放棄（+300 點）</button></div>
+<div class="ov" id="lvup" style="background:rgba(8,10,24,.82)"><div class="pn" style="background:transparent;box-shadow:none;color:#fff;max-width:860px">
+  <div class="row" style="justify-content:center">
+   <span class="tag" id="lvSavedCards">卡片 0</span>
+   <span class="tag" id="lvSavedChests">寶箱 0</span>
+   <span class="tag">繼續保存</span></div>
+  <h2 style="color:#fff;font-size:34px;margin:8px 0 2px">Level Up !</h2>
+  <p style="color:#cfe0ff;margin:0 0 12px">挑選技能（本職業主動技能）</p>
+  <div class="grid" id="lvOpts" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+  <div class="row" style="justify-content:center">
+   <button class="btn" id="lvReroll">重抽整組</button>
+   <button class="btn alt" id="lvSkip">放棄（+300 點）</button></div>
 </div></div>
 
 <div class="ov" id="menu"><div class="pn">
@@ -2731,7 +2738,7 @@ function upgradeOptions(){
  const pick=[];const ev=evoCandidate();
  // 本職業主動技能：解鎖或專屬強化（依技能型態給不同項目）
  const jobIds=Object.values(JOB).filter(j=>j.line===c.line&&j.tier<=c.tier).map(j=>j.id);
- const actives=Object.values(SK).filter(x=>x.t==='a'&&jobIds.includes(x.job));
+ const actives=Object.values(SK).filter(x=>x.t==='a'&&jobIds.includes(x.job)&&!(G.banished&&G.banished[x.id]));
  const skOpt=()=>{if(!actives.length)return null;const S=actives[Math.random()*actives.length|0],a=S.a;
   const has=(G.ch.sk[S.id]>0)||G.runSk[S.id];
   if(!has)return{k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）'};
@@ -2755,13 +2762,31 @@ function upgradeOptions(){
 function levelUp(){
  paused=true;sfx('lvup');
  const opts=upgradeOptions();
- $('lvOpts').innerHTML=opts.map((o,i)=>`<div style="display:flex;flex-direction:column;gap:4px">
-  <button class="opt" data-i="${i}" style="flex:1${o.god?';outline:3px solid var(--gold);background:#fff3c4':''}"><b>${o.n}</b><small>${o.d}</small></button>
-  <button class="btn alt" data-lock="${i}">${G.lockedOpt===o?'🔒 已保留':'保留這個'}</button></div>`).join('');
+ $('lvSavedCards').textContent='卡片 '+(G.lockedOpt?1:0);
+ $('lvSavedChests').textContent='寶箱 '+(G.keptChests||0);
+ $('lvOpts').innerHTML=opts.map((o,i)=>`<div style="display:flex;flex-direction:column;gap:6px">
+  <button class="opt" data-i="${i}" style="flex:1;min-height:190px;border-radius:16px;background:linear-gradient(180deg,#f4f8ff,#dbe8ff);border:3px solid ${o.k==='evo'?'#e8b93f':'#7aa5e8'};box-shadow:0 8px 24px #0008">
+   <span class="tag" style="background:${o.k==='evo'?'#e8b93f':'#4a7ad0'};color:#fff">${o.k==='evo'?'進化':o.attr==='unlock'?'新技能':'強化'}</span>
+   <b style="display:block;font-size:18px;margin:10px 0">${o.n}</b><small>${o.d}</small></button>
+  <div class="row" style="justify-content:center;margin:0">
+   <button class="btn alt" data-reroll1="${i}">重抽</button>
+   <button class="btn alt" data-lock="${i}">${G.lockedOpt===o?'🔒 專注中':'專注'}</button>
+   <button class="btn alt" data-banish="${i}" ${o.sid?'':'disabled'}>放逐</button>
+  </div></div>`).join('');
  $('lvOpts').querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{
   const o=opts[+b.dataset.lock];
   G.lockedOpt=G.lockedOpt===o?null:o;
-  toast(G.lockedOpt?'已保留，下次升級還會出現':'取消保留');levelUp()});
+  toast(G.lockedOpt?'已專注，下次升級還會出現':'取消專注');levelUp()});
+ $('lvOpts').querySelectorAll('[data-reroll1]').forEach(b=>b.onclick=()=>{
+  if(G.reroll<=0){toast('重抽次數用完了');return}
+  G.reroll--;const keep=G.lockedOpt;G.lockedOpt=opts[+b.dataset.reroll1]===keep?null:keep;
+  const others=opts.filter((_,j)=>j!==+b.dataset.reroll1);
+  G.lockedOpt=others[0]||null;levelUp();G.lockedOpt=keep});
+ $('lvOpts').querySelectorAll('[data-banish]').forEach(b=>b.onclick=()=>{
+  const o=opts[+b.dataset.banish];if(!o.sid)return;
+  G.banished=G.banished||{};G.banished[o.sid]=1;
+  if(G.lockedOpt===o)G.lockedOpt=null;
+  toast('放逐 '+SK[o.sid].name+'，這局不會再出現');levelUp()});
  $('lvup').classList.add('on');
  const done=()=>{calcStats();$('lvup').classList.remove('on');paused=false;last=performance.now();if(G.xp>=G.need)gainXp(0)};
  $('lvOpts').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(G.lockedOpt===o)G.lockedOpt=null;
@@ -2769,7 +2794,7 @@ function levelUp(){
   else if(o.k==='sk'){if(o.attr==='unlock'){G.runSk[o.sid]=1;toast('解鎖技能：'+SK[o.sid].name)}else{G.enh[o.sid]=G.enh[o.sid]||{};G.enh[o.sid][o.attr]=(G.enh[o.sid][o.attr]||0)+1;toast(SK[o.sid].name+' 強化了')}sfx('card')}
   else{G.up[o.k]+=o.god?3:1;if(o.god)sfx('god');if(o.k==='hp')G.p.hp=G.st.maxHp}
   done()});
- $('lvReroll').textContent='🎲 重抽（剩 '+G.reroll+' 次）';$('lvReroll').disabled=G.reroll<=0;
+ $('lvReroll').textContent='重抽整組（剩 '+G.reroll+' 次）';$('lvReroll').disabled=G.reroll<=0;
  $('lvReroll').onclick=()=>{if(G.reroll<=0)return;G.reroll--;levelUp()};
  $('lvSkip').onclick=()=>{meta.zeny+=300;G.zeny+=300;saveMeta();toast('放棄強化，+300 點');done()};
  
