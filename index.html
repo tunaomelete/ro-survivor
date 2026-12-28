@@ -1129,6 +1129,14 @@ sk('genetic',[
  arrow:'arrow_rain arrow_repel retreat beast_strafing phantasmic_arrow',plant:'call_homunculus elemental_spirit'};
  for(const[el,ids]of Object.entries(E))for(const id of ids.split(' '))if(SK[id]&&!SKFX[id])SKFX[id]={el};
  for(const id in SK)if(SK[id].t==='a'&&!SKFX[id])SKFX[id]={el:'phys'}}
+// 各招對應的 RO 特效檔（data\\texture\\effect 底下的路徑）和音效檔（data\\wav 底下的路徑）；檔案只從使用者自己的 GRF 讀
+for(const[k,v]of Object.entries({"back_stab":{"str":"shadow_stab\\shadow_stab\\shadow_stab"},"rogue_x2":{"str":"shadow_stab\\shadow_stab\\shadow_stab"},"intimidate":{"str":"dfear"},"graffiti":{"str":"new_peintbomb\\new_peintbomb\\new_peintbomb"},"shadow_chaser_x2":{"str":"new_peintbomb\\new_peintbomb\\new_peintbomb"},"fatal_menace":{"str":"new_fatal_menace\\new_fatal_menace\\new_fatal_menace"},"triangle_shot":{"str":"new_triangleshot\\new_triangleshot\\new_triangleshot"},"reproduce":{"str":"new_reproduce\\new_reproduce\\new_reproduce"},"cross_impact":{"str":"new_crossimpact\\new_crossimpact\\new_crossimpact"},"rolling_cutter":{"str":"new_rollingcutter\\new_rollingcutter\\new_rollingcutter"},"dark_claw":{"str":"gc_darkcrow"},"cross_ripper_slasher":{"str":"new_crossripperslasher\\new_crossripperslasher\\new_crossripperslasher"},"gc_poison_smoke":{"str":"new_poisonsmoke\\new_poisonsmoke\\new_poisonsmoke_1"},"venom_knife":{"hit":"invenom"},"mage_x1":{"str":"stonecurse"},"mage_x2":{"str":"firewall"},"fire_wall":{"str":"firewall"},"soul_strike":{"hit":"hit"},"wizard_x1":{"str":"firepillar"},"jupitel_thunder":{"hit":"lightning"},"sage_x1":{"hit":"water_splash\\water_splash"},"deluge":{"str":"water_splash\\water_splash"},"crimson_rock":{"str":"new_crimsonrock\\new_crimsonrock\\new_crimsonrock"},"warlock_x1":{"str":"new_hellinferno\\new_hellinferno\\new_hellinferno"},"warlock_x2":{"str":"new_soulexpansion\\new_soulexpansion_loop\\new_soulexpansion_loop"},"jack_frost":{"str":"new_jackfrost\\new_jackfrost\\new_jackfrost_00"},"chain_lightning":{"str":"new_chainlightning\\new_chainlightning_target\\new_chainlightning_target"},"comet":{"str":"new_comet\\new_comet\\new_comet"},"tetra_vortex":{"str":"tetravortex\\tetra_01_fire_explosion\\tetra_01_fire_expn"},"frost_misty":{"str":"frostbite\\frostbite\\frostbite"},"psychic_wave":{"str":"new_psychicwave\\new_psychicwave\\new_psychicwave"},"varetyr_spear":{"str":"new_varetyrspear\\new_varetyrspear\\new_varetyrspear"},"diamond_dust":{"str":"new_diamonddust\\new_diamonddust\\new_diamonddust"},"sorcerer_x1":{"str":"poison_mist"},"sorcerer_x2":{"str":"lightningstrike\\lightningstrike"},"vacuum_extreme":{"str":"windhit"},"double_strafe":{"hit":"hit"},"r_double_strafe":{"hit":"hit"},"arrow_rain":{"str":"arrowstorm"},"arcane_shot":{"str":"aimed"},"fire_arrow":{"hit":"firehit1"},"claymore_trap":{"str":"claymore"},"sandman":{"str":"sandman"},"hunter_x1":{"str":"blastmine"},"beast_strafing":{"hit":"hit"},"arrow_storm":{"str":"new_arrowstorm\\new_arrowstorm_00\\new_arrowstorm_00"},"warg_strike":{"str":"bite_scar\\bite_scar"},"ranger_x2":{"str":"bite_scar\\bite_scar"},"ranger_x1":{"str":"flametrap\\flametrap\\flametrap"},"cluster_bomb":{"str":"claymore"},"electric_shocker":{"str":"lightning_land\\lightning_land\\lightning_land"},"musical_strike":{"hit":"note_1"},"arrow_vulcan":{"hit":"note_1"},"lullaby":{"str":"sleep"},"reverberation":{"str":"new_soundofdestruction\\new_soundofdestruction_target\\new_soundofdestruction_target"},"metallic_sound":{"str":"new_metalicsound\\new_metalicsound\\new_metalicsound"},"great_echo":{"str":"soundblend\\soundblend\\soundblend"},"severe_rainstorm":{"str":"new_severerainstorm\\new_severerainstorm\\new_severerainstorm"},"sword_dance":{"str":"brandish2"},"demoralizing_shout":{"str":"spirit_handler\\sh_howling_of_chul_ho\\howling_of_chul_ho\\howling_of_chul_ho"},"knight_x1":{"str":"brandish"},"spear_boomerang":{"hit":"hit"},"crusader_x2":{"str":"devotion"},"dragon_breath":{"str":"mineffect\\new_dragonbreath\\new_dragonbreath_fire_bomb\\new_dragonbreath_fire_bomb"},"ignition_break":{"str":"new_ignitionbreak\\new_ignitionbreak\\new_ignitionbreak"},"rune_knight_x1":{"str":"stormslash\\stormslash\\stormslash_1"},"dragon_howling":{"str":"spirit_handler\\sh_howling_of_chul_ho\\howling_of_chul_ho\\howling_of_chul_ho"},"wind_cutter":{"str":"new_windcutter\\new_windcutter\\new_windcutter"},"banishing_point":{"str":"new_banishingpoint\\new_banishingpoint_target\\new_banishingpoint_target"},"earth_drive":{"str":"new_earthdrive\\new_earthdrive\\new_earthdrive"},"shield_press":{"str":"shield_shooting\\shield_shooting\\shield_shooting"},"royal_guard_x2":{"str":"new_rayofgenesis\\new_rayofgenesis\\new_rayofgenesis"},"decrease_agi":{"str":"slowp"},"signum_crucis":{"str":"cross"},"aqua_benedicta":{"str":"aspersio"},"priest_x2":{"str":"silence"},"benedictio":{"str":"benedictio"},"monk_x1":{"hit":"hit"},"chain_combo":{"str":"연환"},"combo_finish":{"str":"sr_flashcombo"},"judex":{"str":"new_judex\\new_judex_target\\new_judex_target"},"adoramus":{"str":"new_adoramus\\new_adoramus\\new_adoramus"},"arch_bishop_x2":{"str":"new_clearence\\new_clearence\\new_clearence"},"epiclesis":{"str":"mineffect\\new_epiclesis\\new_epiclesis_combine"},"highness_heal":{"str":"recovery"},"rampage":{"str":"new_rampageblaster\\new_rampageblaster\\new_rampageblaster"},"tiger_cannon":{"str":"new_tigercannon\\new_tigercannon"},"knuckle_arrow":{"hit":"hit"},"sura_x1":{"str":"new_gateofhell\\new_gateofhell_target\\new_gateofhell_target"},"sura_x2":{"str":"new_howlingoflion\\new_howlingoflion\\new_howlingoflion"},"axe_tornado_b":{"str":"new_axetornado\\new_axetornado\\new_axetornado"},"axe_tornado":{"str":"new_axetornado\\new_axetornado\\new_axetornado"},"axe_boomerang":{"hit":"hit"},"rush_quake":{"str":"new_rush_quake\\new_rush_quake\\new_rush_quake"},"ore_discovery":{"str":"dust"},"blacksmith_x1":{"str":"hit"},"demonstration":{"str":"firewall1"},"potion_pitcher":{"str":"recovery"},"arm_cannon":{"str":"new_armscannon\\new_armscannon_explosion\\new_armscannon_explosion"},"mechanic_x1":{"hit":"new_armscannon\\new_armscannon_explosion\\new_armscannon_explosion"},"cold_slower":{"str":"icecrash"},"vulcan_arm":{"hit":"hit"},"cart_tornado":{"str":"new_cart_tornado\\new_cart_tornado\\new_cart_tornado"},"cart_cannon":{"str":"new_cart_cannon\\new_cart_cannon_explosion\\new_cart_cannon_explosion"},"spore":{"str":"biolo\\mayhemic_thorns\\mayhemic_thorns\\mayhemic_thorns"},"mandragora_howl":{"str":"new_mandragora\\new_mandragora\\new_mandragora"},"acid_demonstration":{"str":"venomsplasher"},"tk_heel":{"str":"flash_kick\\flash_kick"},"taekwon_x2":{"hit":"hit"},"sg_sun":{"str":"solar_burst\\solar_burst"},"star_gladiator_x1":{"str":"solar_burst\\solar_burst"},"solar_burst":{"str":"solar_burst\\solar_burst"},"full_moon_kick":{"str":"fullmoon_kick\\fullmoon_kick"},"new_moon_kick":{"str":"newmoon_kick\\newmoon_kick"},"falling_star":{"str":"falling_star\\falling_star"},"huuma":{"hit":"hit"},"nj_fire":{"str":"firehit"},"flaming_petals":{"str":"firehit"},"lightning_strike":{"str":"lightning"},"kagerou_x2":{"hit":"landmine"},"kunai_splash":{"hit":"hit"},"cross_slash":{"str":"jyumonjikiri"},"shadow_warrior":{"str":"shinkiro_shiranui\\ss_tokedasu\\tokedasu\\tokedasu"},"rapid_shower":{"hit":"hit"},"triple_action":{"hit":"hit"},"tracking":{"str":"aimed"},"gunslinger_x2":{"hit":"hit"},"spread_attack":{"str":"firepillarbomb"},"ground_drift":{"str":"landmine"},"rb_fire_rain":{"str":"rl_fire_rain\\fire_rain"},"fire_dance":{"hit":"firehit1"},"round_trip":{"hit":"hit"},"crimson_marker":{"str":"rl_c_maker\\cm"},"dragon_tail":{"str":"rl_d_tail\\dtdt"},"hammer_of_god":{"str":"rl_hamer_god\\hogg"},"howling_mine":{"str":"rl_h_mine\\mine"},"dk_breath":{"str":"dragon_knight\\dragonic_breath\\dragonic_breath\\dragonic_breath"},"dk_blade":{"str":"servantweapon\\servantweapon\\servantweapon"},"dragon_knight_x1":{"str":"dragon_h"},"ig_shield":{"hit":"shield_shooting\\shield_shooting\\shield_shooting"},"imperial_guard_x1":{"str":"overslash\\overslash\\overslash"},"imperial_guard_x2":{"str":"crossrain\\cross_rain\\cross_rain"},"sc_dance":{"str":"dancing_knife\\dancing_knife\\dancing_knife_skill_01"},"sc_impact":{"str":"impact_crater\\impact_crater\\impact_crater"},"shadow_cross_x1":{"str":"shadow_cross\\shc_cross_slash\\cross_slash\\cross_slash"},"ac_stab":{"str":"deft_stab\\deft_stab\\deft_stab"},"ac_abyss":{"str":"from_the_abyss\\from_the_abyss_attack\\from_the_abyss_attack"},"abyss_chaser_x1":{"str":"abyss_square\\abyss_square\\abyss_square"},"am_frost":{"str":"frozen_slash\\frozen_slash\\frozen_slash"},"arch_mage_x1":{"str":"destructive_hurricane\\destructive_hurricane\\destructive_hurricane"},"em_storm":{"str":"elemental_buster\\elemental_buster\\elemental_buster_wind\\elemental_buster_wind"},"elemental_master_x1":{"str":"elemental_buster\\elemental_buster\\elemental_buster_fire\\elemental_buster_fire"},"elemental_master_x2":{"str":"procella\\procella_storm\\min_procella_storm"},"em_spear":{"str":"new_varetyrspear\\new_varetyrspear\\new_varetyrspear"},"wh_gale":{"hit":"hit"},"wh_storm":{"str":"galestorm\\galestorm\\galestorm"},"windhawk_x1":{"str":"windhawk\\crescive_bolt\\crescivebolt_hit\\min_crescivebolt_hit"},"tb_note":{"str":"soundblend\\soundblend\\soundblend"},"troubadour_x2":{"str":"metalicfury\\metalicfury\\metalicfury"},"cd_judgement":{"str":"arbitrium\\arbitrium\\arbitrium"},"cardinal_x1":{"str":"new_pramen\\new_pramen\\new_pramen"},"iq_fist":{"str":"4ig_judge\\judge\\judge"},"iq_wave":{"str":"4iq_secondjudgement\\secondjudgement\\secondjudgement"},"inquisitor_x1":{"str":"4iq_massivefblaster\\massivefblaster\\massivefblaster"},"ms_tornado":{"str":"new_axe_stomp\\new_axe_stomp\\new_axe_stomp"},"meister_x1":{"str":"meister\\spark_blaster\\spark_blaster\\spark_blaster"},"bl_acid":{"str":"toxin_of_mandara\\toxin_of_mandara_bomb\\toxin_of_mandara_bomb"},"bl_cart":{"str":"biolo\\explosive_powder\\explosive_powder\\explosive_powder"},"biolo_x1":{"str":"biolo\\explosive_powder\\explosive_powder\\explosive_powder"},"se_sun":{"str":"sky_emperor\\ske_sky_sun\\sky_sun\\sky_sun"},"se_stars":{"str":"sky_emperor\\ske_star_cannon\\star_cannon\\ske_star_cannon"},"sky_emperor_x1":{"str":"sky_emperor\\ske_rising_sun\\ske_rising_sun_00"},"sk_flame":{"str":"shinkiro_shiranui\\ss_reiketsuhou\\reiketsuhou\\reiketsuhou"},"shinkiro_x1":{"str":"shinkiro_shiranui\\ss_antenpou\\antenpou"},"nw_grenade":{"str":"night_watch\\nw_basic_grenade\\basic_grenade\\basic_grenade"}}))SKFX[k]={...SKFX[k],...v};
+const WAV_SK={"grimtooth":"effect\\assasin_sonicblow","back_stab":"effect\\rog_back stap","raid":"effect\\shc_savage_impact","rogue_x2":"effect\\rog_back stap","intimidate":"effect\\rog_intimidate","graffiti":"effect\\bodypaint","shadow_chaser_x2":"effect\\bodypaint","fatal_menace":"effect\\shc_savage_impact","feint_bomb":"effect\\feintbomb","triangle_shot":"effect\\triangle","reproduce":"effect\\reproduce","cross_impact":"effect\\shc_cross_slash","rolling_cutter":"effect\\shc_eternal_slash","dark_claw":"effect\\shc_fatal_shadow_crow","cross_ripper_slasher":"effect\\shc_cross_slash","gc_poison_smoke":"effect\\assasin_venomdust","envenom":"effect\\thief_invenom","sand_attack":"effect\\hunter_sandman","throw_stone":"effect\\bo_throwrock","fan_of_knives":"effect\\shc_dancing_knife","poison_bomb":"effect\\assasin_venomsplasher","caltrops":"effect\\hunter_trap_on","shadowstep":"effect\\ef_hiding","sonic_blow":"effect\\assasin_sonicblow","venom_dust":"effect\\assasin_venomdust","venom_knife":"effect\\thief_invenom","assassin_x2":"effect\\assasin_enchantpoison","fire_bolt":"ef_firearrow1","cold_bolt":"effect\\ef_icearrow1","lightning_bolt":"effect\\ef_lightbolt1","fire_ball":"effect\\ef_fireball","mage_x1":"effect\\ef_stonecurse","mage_x2":"effect\\ef_firewall","fire_wall":"effect\\ef_firewall","soul_strike":"effect\\ef_soulstrike","napalm":"effect\\ef_napalmbeat","sight":"effect\\ef_sight","thunderstorm":"effect\\magician_thunderstorm","meteor_storm":"effect\\wizard_meteor","storm_gust":"effect\\wizard_stormgust","lord_of_vermilion":"effect\\ef_thunderstorm","frost_nova":"effect\\ef_frostdiver","earth_spike":"effect\\wizard_earthspike","heavens_drive":"effect\\wizard_earthspike","wizard_x1":"effect\\wizard_fire_pillar_b","wizard_x2":"effect\\wizard_icewall","jupitel_thunder":"effect\\hyper_novice\\hu_jupitel_thunder_storm","sage_x1":"effect\\wizard_waterball_chulung","deluge":"effect\\ef_aqua","abracadabra":"effect\\sage_magic rod","crimson_rock":"effect\\wizard_meteo","warlock_x1":"effect\\rl_fire_rain","warlock_x2":"effect\\ef_soulstrike","jack_frost":"effect\\wl_jackfrost","chain_lightning":"effect\\ef_lightbolt3","comet":"effect\\wizard_meteor","tetra_vortex":"effect\\wl_tetravortex","frost_misty":"effect\\wl_frostmisty","summon_spheres":"effect\\wl_recognizedspell","psychic_wave":"effect\\s사이킥웨이브","varetyr_spear":"effect\\s바레티르스피어","diamond_dust":"effect\\em_diamond_storm","sorcerer_x1":"effect\\s클라우드킬","sorcerer_x2":"effect\\ef_lightbolt2","vacuum_extreme":"effect\\s바큠익스트림","fire_walk":"effect\\s파이어워크","double_strafe":"attack_bow1","r_double_strafe":"attack_bow1","arrow_shower":"arrowstorm","arrow_rain":"effect\\rainstorm","retreat":"attack_bow2","arcane_shot":"attack_bow2","fire_arrow":"effect\\ef_firearrow2","archer_x2":"attack_bow2","blitz_beat":"effect\\hunter_blitzbeat","land_mine":"effect\\hunter_landmine","freezing_trap":"effect\\hunter_freezingtrap","claymore_trap":"effect\\hunter_claymoretrap","sandman":"effect\\hunter_sandman","hunter_x1":"effect\\hunter_blastmine","beast_strafing":"attack_bow1","phantasmic_arrow":"attack_bow","arrow_storm":"arrowstorm","aimed_bolt":"attack_bow2","warg_strike":"effect\\ef_hit6","ranger_x2":"effect\\ef_hit6","ranger_x1":"effect\\wh_flametrap_hit","cluster_bomb":"effect\\hunter_claymoretrap","electric_shocker":"effect\\em_lightning_land","musical_strike":"attack_bow1","arrow_vulcan":"effect\\애로우 발칸","dissonance":"effect\\metalic","lullaby":"effect\\widesleep","reverberation":"effect\\reverberation","metallic_sound":"effect\\metalic","great_echo":"effect\\그레이트에코","severe_rainstorm":"effect\\rainstorm","bash":"effect\\ef_bash","magnum_break":"effect\\ef_magnumbreak","sword_dance":"effect\\knight_twohandquicken","shield_bash":"effect\\lg_shieldpress","demoralizing_shout":"effect\\swordman_provoke","pierce":"effect\\knight_autocounter","bowling_bash":"effect\\knight_bowling_bash","brandish_spear":"knight_brandish_spear","knight_x1":"knight_brandish_spear","charge_attack":"effect\\knight_bowling_bash","spear_boomerang":"effect\\knight_spear_boomerang","grand_cross":"effect\\cru_grand cross","holy_cross":"cru_holy cross","shield_charge":"effect\\lg_shieldpress","shield_boomerang":"effect\\cru_shield boomerang","crusader_x2":"effect\\priest_lexdivina","dragon_breath":"effect\\dk_dragonic_breath","hundred_spear":"effect\\lg_cannonspear","ignition_break":"effect\\ef_magnumbreak","rune_knight_x1":"effect\\dk_stormslash1","dragon_howling":"effect\\dragonfear","wind_cutter":"effect\\lg_moonslasher","banishing_point":"effect\\lg_banishingpoint","cannon_spear":"effect\\lg_cannonspear","earth_drive":"effect\\lg_earthdrive","shield_press":"effect\\lg_shieldpress","royal_guard_x2":"effect\\lg_rayofgenesis","heal":"effect\\ef_healsp","ruwach":"effect\\ef_ruwach","holy_light":"effect\\ef_ruwach","acolyte_x1":"effect\\ef_ruwach","decrease_agi":"effect\\ef_decagility","signum_crucis":"effect\\ef_signum","aqua_benedicta":"effect\\ef_aqua","holy_smite":"_hit_mace","magnus":"effect\\priest_magnus","sanctuary":"effect\\priest_sanctuary","priest_x1":"effect\\priest_turn_undead","priest_x2":"_silence","benedictio":"effect\\priest_benedictio","finger_offensive":"effect\\mon_탄지신통","asura":"effect\\mon_아수라 패황권","monk_x1":"effect\\mon_침투경","call_spirits":"effect\\mon_폭기","chain_combo":"effect\\mon_연환","combo_finish":"effect\\mon_맹룡과강","judex":"effect\\ab_judex","adoramus":"effect\\ab_adoramus","coluceo":"effect\\acolyte_cure","arch_bishop_x1":"effect\\priest_lexdivina","arch_bishop_x2":"effect\\ab_renovatio","epiclesis":"effect\\ab_ancilla","highness_heal":"effect\\priest_recovery","sky_net":"effect\\sr_skynetblow","rampage":"effect\\sr_rampageblaster","tiger_cannon":"effect\\sr_tigercannon","knuckle_arrow":"effect\\sr_knucklearrow","sura_x1":"effect\\sr_gateofhell","sura_x2":"effect\\sr_howlingoflion","mammonite":"effect\\merch_maemor","zeny_rain":"effect\\ef_coin2","cart_revolution":"effect\\g카트부스트","cart_rush":"effect\\g카트부스트","vending":"effect\\ef_coin1","hammer_fall":"black_hammerfall","axe_tornado_b":"effect\\mt_axe_stomp","axe_tornado":"effect\\mt_axe_stomp","axe_boomerang":"_hit_axe","rush_quake":"effect\\mt_rush_quake","ore_discovery":"effect\\bo_throwrock","blacksmith_x1":"_hit_axe","acid_terror":"effect\\bo_mystery_powder_hit","demonstration":"effect\\ef_firehit","bio_cannibalize":"su_roottwist","alchemist_x2":"effect\\bo_acidified_zone_ground","potion_pitcher":"effect\\priest_recovery","call_homunculus":"effect\\h_mental_change","arm_cannon":"effect\\mt_energy_cannonade","mechanic_x1":"effect\\mt_energy_cannonade","flame_launcher":"effect\\ef_fireball","cold_slower":"effect\\ef_frostdiver2","vulcan_arm":"gunfire","silver_sniper":"gunfire","cart_tornado":"effect\\g카트토네이도","cart_cannon":"effect\\g카트캐논","spore":"effect\\g스포어익스플로젼","hells_plant":"effect\\g크레이지위드","genetic_x1":"effect\\g가시나무덫","mandragora_howl":"effect\\g하울링오브만드라고라","acid_demonstration":"effect\\assasin_venomsplasher","tk_run":"effect\\t_날라차기","tk_heel":"t_돌려차기","tk_tornado":"effect\\t_회오리차기","heel_drop":"effect\\t_내려찍기","roundhouse":"t_돌려차기","taekwon_x2":"effect\\t_날라차기","tk_skip":"effect\\t_점프","sg_sun":"effect\\t_에너지방출","sg_moon":"effect\\t_바람방출","sg_star":"effect\\t_피링","star_gladiator_x1":"effect\\t_에너지방출","warmth_sun":"effect\\t_따듯한마법","solar_burst":"effect\\t_에너지방출","full_moon_kick":"t_돌려차기","new_moon_kick":"effect\\t_내려찍기","falling_star":"effect\\t_치잉","nj_shuriken":"effect\\닌자_던지기","nj_kunai":"effect\\닌자_던지기","huuma":"effect\\shinkiro_shiranui\\ss_fuumashouaku","nj_fire":"effect\\폭염룡","nj_water":"effect\\빙정락","flaming_petals":"effect\\화염진","lightning_strike":"effect\\뇌격쇄","ninja_x1":"effect\\뇌격쇄","ninja_x2":"effect\\다다미뒤집기","kg_swirl":"effect\\shinkiro_shiranui\\ss_fuumashouaku","kagerou_x2":"effect\\shinkiro_shiranui\\ss_fuumakouchiku","kg_explode":"effect\\shinkiro_shiranui\\ss_fuumakouchiku_blast","kunai_splash":"effect\\shinkiro_shiranui\\ss_kunaiwaikyoku","cross_slash":"effect\\그림자베기","shadow_warrior":"effect\\shinkiro_shiranui\\ss_tokedasu","nj_decoy":"effect\\안개베기","gs_rapid":"effect\\래피드샤워","rapid_shower":"effect\\래피드샤워","triple_action":"effect\\트리플액션","gs_desperado":"effect\\데스페라도","gs_tracking":"_hit_권총","tracking":"_hit_라이플","gs_pierce":"effect\\피어싱샷","gunslinger_x1":"_hit_샷건","gunslinger_x2":"_hit_라이플","spread_attack":"_hit_샷건","ground_drift":"_hit_그레네이드런쳐","rb_fire_rain":"effect\\rl_fire_rain","rb_howling":"effect\\rl_banishing_buster","rb_binding":"effect\\rl_b_trap","rebellion_x1":"effect\\rl_flicker","fire_dance":"effect\\데스페라도","round_trip":"effect\\트리플액션","crimson_marker":"effect\\rl_c_marker","dragon_tail":"effect\\rl_d_tail","hammer_of_god":"effect\\rl_hammer_of_god","howling_mine":"effect\\rl_h_mine","sw_break":"effect\\knight_bowling_bash","mg_shift":"effect\\ef_teleportation","al_step":"effect\\ef_teleportation","gs_roll":"effect\\hunter_flasher","dk_breath":"effect\\dk_dragonic_breath","dk_blade":"effect\\dk_servantweapon","dragon_knight_x1":"effect\\dragonfear","ig_cannon":"effect\\lg_cannonspear","ig_shield":"effect\\ig_shield_shooting","imperial_guard_x1":"effect\\ig_overslash","imperial_guard_x2":"effect\\ig_cross_rain","sc_dance":"effect\\shc_dancing_knife","sc_impact":"effect\\shc_impact_crater","shadow_cross_x1":"effect\\shc_cross_slash","ac_stab":"effect\\abc_deft_stab1","ac_abyss":"effect\\abc_from_the_abyss","abyss_chaser_x1":"effect\\abc_abyss_square","am_meteor":"effect\\wizard_meteor","am_frost":"effect\\ag_frozen_slash","arch_mage_x1":"effect\\ag_destructive_hurricane","em_storm":"effect\\em_elemetal_buster_wind","elemental_master_x1":"effect\\em_elemetal_buster_fire","elemental_master_x2":"effect\\em_summon_elemental_procella_1","em_spear":"effect\\s바레티르스피어","wh_gale":"effect\\wh_galestorm","wh_storm":"effect\\wh_hawkrush","windhawk_x1":"effect\\wh_crescive_bolt","tb_song":"effect\\tr_mystic_symphony","tb_note":"effect\\tr_soundblend_hit","troubadour_x2":"effect\\tr_metalic_fury","cd_judgement":"effect\\cd_arbitrium","cardinal_x1":"effect\\cd_framen","cd_sanctuary":"effect\\cd_dilectio_heal","iq_fist":"effect\\iq_judge","iq_wave":"effect\\iq_second_judgement","inquisitor_x1":"effect\\iq_massive_f_blaster","ms_cannon":"effect\\mt_energy_cannonade","ms_tornado":"effect\\mt_axe_stomp","meister_x1":"effect\\mt_spark_blaster","bl_acid":"effect\\bo_acidified_zone","bl_cart":"effect\\bo_explosive_powder","biolo_x1":"effect\\bo_explosive_powder","se_sun":"effect\\sky_emperor\\ske_sky_sun","se_stars":"effect\\sky_emperor\\ske_star_cannon","sky_emperor_x1":"effect\\sky_emperor\\ske_rising_sun_moon","sk_shadow":"effect\\shinkiro_shiranui\\ss_kunaiarea","sk_flame":"effect\\shinkiro_shiranui\\ss_reiketsuhou","shinkiro_x1":"effect\\shinkiro_shiranui\\ss_antenpou","nw_barrage":"effect\\night_watch\\nw_wild_fire","nw_grenade":"effect\\night_watch\\nw_basic_grenade","night_watch_x1":"effect\\night_watch\\nw_midnight_fallen"};
+const WAV_EL={"fire":"effect\\ef_firehit","ice":"effect\\ef_icearrow2","wind":"effect\\ef_lightbolt2","lightning":"effect\\ef_lightbolt2","earth":"effect\\wizard_earthspike","holy":"effect\\ef_ruwach","dark":"effect\\ef_napalmbeat","poison":"effect\\thief_invenom","phys":"effect\\ef_hit2","arrow":"attack_bow1","sound":"effect\\metalic","heal":"effect\\ef_healsp","gold":"effect\\ef_coin1","plant":"su_roottwist"},WAV_WP={"swordsman":"_hit_sword","mage":"_hit_rod","archer":"_hit_arrow","acolyte":"_hit_mace","merchant":"_hit_axe","thief":"_hit_dagger","taekwon":"_hit_fist1","ninja":"_hit_dagger","gunslinger":"_hit_권총"},WAV_SW={"swordsman":"attack_sword","mage":"attack_rod","archer":"attack_bow1","acolyte":"attack_mace","merchant":"attack_axe","thief":"attack_short_sword","taekwon":"attack_fist","ninja":"attack_short_sword","gunslinger":"gunfire"},WAV_HIT=["effect\\ef_hit2","effect\\ef_hit3","effect\\ef_hit4","ef_hit5"];
+const WAV_NAMES=[...new Set([...Object.values(WAV_SK),...Object.values(WAV_EL),...Object.values(WAV_WP),...Object.values(WAV_SW),...WAV_HIT])];
+SKFX.ninja_x2={...SKFX.ninja_x2,str:'earthhit'};
+SKFX.genetic_x1={...SKFX.genetic_x1,str:'earthhit'};
+SKFX.tk_tornado={el:'phys',hit:'hit'};SKFX.demoralizing_shout={...SKFX.demoralizing_shout,str:'dfear'};SKFX.lord_of_vermilion.a=.45;
 const FX_NAMES=[...new Set(Object.values(SKFX).flatMap(f=>[f.str,f.hit].flat()).filter(Boolean))];
 // 怪物基礎數值（實際數值再乘地圖倍率、週目倍率、時間成長）。卡片 id 預設等於怪物 id。
 // 數值是這個遊戲自己訂的；名稱照 HANS 粉絲維基。
@@ -2225,7 +2233,7 @@ function fixMeta(){
  {const a=meta.auto||{};meta.auto={on:a.on!==false,lv:AUTO_LV[a.lv]?a.lv:'new',chest:AUTO_CH[a.chest]?a.chest:'god',hold:!!a.hold}}
  meta.godLock=!!meta.godLock;
  {const v=meta.save||{};meta.save={lv:!!v.lv,ch:v.ch===undefined?!!meta.auto.hold:!!v.ch}} // 自動保存：升級、寶箱分開設定
- meta.fx=[0,1,2].includes(meta.fx)?meta.fx:2;meta.num=NUM_MODE[meta.num]?meta.num:'all';meta.dps=meta.dps!==false;
+ meta.fx=[0,1,2].includes(meta.fx)?meta.fx:2;meta.sfxV=[0,1,2,3].includes(meta.sfxV)?meta.sfxV:2;meta.num=NUM_MODE[meta.num]?meta.num:'all';meta.dps=meta.dps!==false;
  {const d=meta.autoDis||{};meta.autoDis={q:[-1,0,1,2].includes(d.q)?d.q:1,always:!!d.always}}
  if(meta.diffLv){const L=diffLvOf();for(const k in L)L[k]=Math.max(1,Math.min(k==='lv'?20:10,Math.round(+L[k])||1));meta.diffLv=L}
  if(!['none','fast','horde','noheal'].includes(meta.challenge))meta.challenge='none';
@@ -2727,7 +2735,7 @@ function newRun(cls,mapId){
  if(meta.dungeonSel){const d=DUNGEONS.find(x=>x.id===meta.dungeonSel.id),df=DUN_DIFF[meta.dungeonSel.diff||0];
   if(d&&d.map===map.id){G.dun={...d,diff:df};toast('遠征副本：'+d.name+'（'+df.name+'）王 '+dunBoss(d))}meta.dungeonSel=null;saveMeta()}
  setWorld(WORLD[map.id]||null);placePlayer(null);
- calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
+ calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();if(!SIM)fxPrep(G.cls.line).catch(()=>{});
  running=true;paused=false;last=performance.now();
  ['start','over','menu','lvup','maps'].forEach(i=>$(i).classList.remove('on'));
  hubUi();fbStart();
@@ -2774,7 +2782,7 @@ function newHub(cls){
  for(let k=0;k<6;k++)zones.forEach((z,zi)=>{const n=by[z[k]];if(!n||n.x!==undefined)return;const a=a0+zi*Math.PI/2,R0=(5+k*1.3)*CELL;const p=place(G.p.x+Math.cos(a)*R0,G.p.y+Math.sin(a)*R0);n.x=p.x;n.y=p.y});
  for(const n of G.npcs)if(n.x===undefined){const p=place(G.p.x,G.p.y);n.x=p.x;n.y=p.y}
  {const folk=shuf(TOWN_FOLK[TOWN_STYLE[T.id]]||[]).filter(f=>ANIM['npca_'+f]);shuf(FOLK_ACTS).slice(0,folk.length).forEach((act,i)=>{by[act].look='npca_'+folk[i]})}
- calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
+ calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();if(!SIM)fxPrep(G.cls.line).catch(()=>{});
  running=true;paused=false;last=performance.now();
  ['start','over','menu','lvup','maps'].forEach(i=>$(i).classList.remove('on'));
  hubUi();fbStart();
@@ -3073,7 +3081,16 @@ function modelMesh(m){
  return{n:nt,pos,uv,tex,texs:m.texs};
 }
 // 模型貼圖：洋紅色（255,0,255）是透明
+function tgaCanvas(b){
+ const il=b[0],ct=b[1],ty=b[2],w=b[12]|b[13]<<8,h=b[14]|b[15]<<8,bp=b[16],fl=b[17],n=bp>>3;
+ if(ct||ty!==2&&ty!==10||n!==3&&n!==4||!w||!h||w>2048||h>2048)return null;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),id=g.createImageData(w,h),d=id.data;let o=18+il,i=0;const N=w*h;
+ const put=s=>{const x=i%w,y=i/w|0,q=((fl&32?y:h-1-y)*w+(fl&16?w-1-x:x))*4;d[q]=b[s+2];d[q+1]=b[s+1];d[q+2]=b[s];d[q+3]=n===4?b[s+3]:255;i++};
+ if(ty===2)for(;i<N&&o+n<=b.length;o+=n)put(o);
+ else while(i<N&&o<b.length){const k=b[o++],m=(k&127)+1;if(k&128){for(let j=0;j<m&&i<N;j++)put(o);o+=n}else for(let j=0;j<m&&i<N;j++,o+=n)put(o)}
+ g.putImageData(id,0,0);return c}
 async function keyedTexture(b){
+ if(!(b[0]===66&&b[1]===77)){const t=tgaCanvas(b);if(t)return t}
  const bm=await createImageBitmap(new Blob([b],{type:'image/bmp'})),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;
  const g=c.getContext('2d');g.drawImage(bm,0,0);const id=g.getImageData(0,0,c.width,c.height),d=id.data;let r=0,gg=0,bb=0,n=0;
  for(let i=0;i<d.length;i+=4){if(d[i]>=245&&d[i+1]<=10&&d[i+2]>=245)d[i+3]=0;else{r+=d[i];gg+=d[i+1];bb+=d[i+2];n++}}
@@ -3826,7 +3843,7 @@ function hurt(m,base,kbx,kby,src){ // src：傭兵的數值（不給就是主人
  {const A=ANIM[m.def.id];if(A&&m.hurt<=0&&m.hp>0){m.hurtLen=Math.min(.35,animDur(A,3,m.dir));m.hurt=m.hurtLen;m.atk=0}}
 if(s.stun&&!m.boss&&Math.random()<s.stun)m.stun=1;if(kbx!==undefined&&!m.boss){m.kb.x+=kbx;m.kb.y+=kby}
  if(!src&&s.steal)G.p.hp=Math.min(s.maxHp,G.p.hp+dmg*s.steal*.05);
- pushHit(m,dmg,crit);
+ pushHit(m,dmg,crit);if(!src&&m.dotK!==.5)hitWav(m,crit);
  if(m.hp<=0&&!m.dead)kill(m);
 }
 function kill(m){
@@ -3855,7 +3872,7 @@ function attack(){G.curSrc='普攻';
  if(tgt)p.face=Math.atan2(tgt.y-p.y,tgt.x-p.x);
  // 攻擊動畫：播完整個攻擊動作，但不超過下一次攻擊的間隔
  const PA=pAnim(),grp=pGrp();
- if(tgt||a.type==='whirl'){p.dir=DIR(Math.cos(p.face),Math.sin(p.face));p.atkLen=Math.min(a.cd/s.as*.95,PA?animDur(PA,grp,p.dir):.3);p.atk=p.atkLen;p.atkSpd=PA?animDur(PA,grp,p.dir)/p.atkLen:1}
+ if(tgt||a.type==='whirl'){p.dir=DIR(Math.cos(p.face),Math.sin(p.face));p.atkLen=Math.min(a.cd/s.as*.95,PA?animDur(PA,grp,p.dir):.3);p.atk=p.atkLen;p.atkG=0;p.atkSpd=PA?animDur(PA,grp,p.dir)/p.atkLen:1;if(tgt)playWav(WAV_SW[G.cls.line],.35,.16,7)}
  if(a.type==='holy'){ // 服事系：神聖之光直接打最近的怪（多重投射物＝多打幾隻）
   for(const m of nearestN(p.x,p.y,a.range*s.area,1+s.proj)){hurt(m,a.dmg);G.fx.push({k:'bolt',x:m.x,y:m.y,r:m.def.r+6,t:.2,c:'#fff6a0'})}
  }else if(a.type==='axe'){ // 商人系：往前方大揮一下並擊退
@@ -3916,7 +3933,7 @@ function skillTick(dt){
   const enh=(G.enh||{})[id]||{};
   let t=G.skT[id];if(t===undefined)t=Math.random()*.8;t-=dt*G.st.cdSpd;
   if(t<=0){const ok=castSkill(S,lv);
-   if(ok)procCast(S,lv);
+   if(ok){procCast(S,lv);castFeel(S,lv)}
    if(ok&&enh.double&&Math.random()<enh.double*.15)castSkill(S,lv); // 雙倍施放
    t=ok?Math.max(.3,skv(S.a.cd,lv)*(G.evo[id]?.7:1)*Math.pow(.88,enh.cd||0)):.3}
   G.skT[id]=t}
@@ -4488,6 +4505,7 @@ function update(dt){
   }
  }
  G.shots=G.shots.filter(s=>s.life>0);
+ if(G.say&&G.say.t>0)G.say.t-=dt;if(G.shk>0)G.shk-=dt;
  if(G.later&&G.later.length)for(let i=G.later.length-1;i>=0;i--){const l=G.later[i];l.t-=dt;if(l.t<=0){G.later.splice(i,1);const cs=G.curSrc;G.curSrc=l.src||cs;try{l.f()}catch(e){console.warn(e)}G.curSrc=cs}}
  for(let i=G.delayFx.length-1;i>=0;i--){const d=G.delayFx[i];d.t-=dt;if(d.t>0)continue;G.delayFx.splice(i,1);
   if(!d.m.dead){if(d.fn){const cs=G.curSrc;G.curSrc=d.S.name;d.fn(d.m);G.curSrc=cs}else{hurt(d.m,d.dmg);if(d.stun&&!d.m.boss&&Math.random()<d.stun)d.m.stun=Math.max(d.m.stun,1)}
@@ -4542,7 +4560,7 @@ function drawMob(m,p){
  if(m.elite){cx.strokeStyle='#ffd23f';cx.lineWidth=3;cx.beginPath();cx.ellipse(m.x,m.y+m.def.r*.8,m.def.r*1.25,m.def.r*.45,0,0,7);cx.stroke();
   cx.font='bold 13px sans-serif';cx.textAlign='center';cx.fillStyle='#ffd23f';cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText('⭐精英',m.x,m.y-m.def.r-16);cx.fillText('⭐精英',m.x,m.y-m.def.r-16)}
  const r=m.def.r,A=ANIM[m.def.id],spr=SPRITES[m.def.id];
- if(A){if(m.hit>0)cx.globalAlpha=.5;const hu=m.hurt>0,atk=!hu&&m.atk>0;drawAnim(cx,A,hu?3:atk?2:m.stun>0?0:1,m.dir,hu?m.hurtLen-m.hurt:atk?m.atkLen-m.atk:m.at,m.x,m.y+r*.8,hu||atk);cx.globalAlpha=1}
+ if(A){const hu=m.hurt>0,atk=!hu&&m.atk>0;drawAnim(cx,A,hu?3:atk?2:m.stun>0?0:1,m.dir,hu?m.hurtLen-m.hurt:atk?m.atkLen-m.atk:m.at,m.x,m.y+r*.8,hu||atk);if(m.hit>0&&meta.fx&&flashN++<70){cx.globalCompositeOperation='lighter';cx.globalAlpha=.75;drawAnim(cx,A,hu?3:atk?2:m.stun>0?0:1,m.dir,hu?m.hurtLen-m.hurt:atk?m.atkLen-m.atk:m.at,m.x,m.y+r*.8,hu||atk);cx.globalCompositeOperation='source-over'}cx.globalAlpha=1}
  else if(spr){if(m.hit>0)cx.globalAlpha=.5;const fl=p.x>m.x;cx.save();cx.translate(m.x,m.y);if(fl)cx.scale(-1,1);cx.drawImage(spr,-spr.width/2,-spr.height+r);cx.restore();cx.globalAlpha=1}
  else{cx.fillStyle=m.hit>0?'#fff':m.def.color;cx.beginPath();cx.arc(m.x,m.y,r,0,7);cx.fill();cx.strokeStyle='#0008';cx.lineWidth=2;cx.stroke();
   cx.fillStyle='#111';cx.beginPath();cx.arc(m.x-r*.3,m.y-r*.15,r*.13,0,7);cx.arc(m.x+r*.3,m.y-r*.15,r*.13,0,7);cx.fill()}
@@ -4555,7 +4573,7 @@ function drawPlayer(p){
  const PA=pAnim(),ps=SPRITES['player_'+G.cls.id];
  if(PA){if(p.inv>0&&Math.floor(p.inv*20)%2)cx.globalAlpha=.6;const atk=p.atk>0,hu=!atk&&p.hurt>0;
   if(G.dead)drawAnim(cx,PA,8,p.dir,G.deadT,p.x,p.y+14,true);
-  else drawAnim(cx,PA,atk?pGrp():hu?6:p.moving?1:4,p.dir,atk?(p.atkLen-p.atk)*p.atkSpd:hu?.3-p.hurt:p.at,p.x,p.y+14,atk||hu);cx.globalAlpha=1}
+  else drawAnim(cx,PA,atk?(p.atkG||pGrp()):hu?6:p.moving?1:4,p.dir,atk?(p.atkLen-p.atk)*p.atkSpd:hu?.3-p.hurt:p.at,p.x,p.y+14,atk||hu);cx.globalAlpha=1}
  else if(ps)cx.drawImage(ps,p.x-ps.width/2,p.y-ps.height+14+12); // 合成圖腳底在離底部 10px（×1.2）
  else{cx.fillStyle=p.inv>0&&Math.floor(p.inv*20)%2?'#fff':(lookColor()||G.cls.color);cx.beginPath();cx.arc(p.x,p.y,15,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();
   cx.strokeStyle='#fff';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+Math.cos(p.face)*22,p.y+Math.sin(p.face)*22);cx.stroke()}
@@ -4594,11 +4612,16 @@ function parseStr(b){
  return {fps,maxKey,layers,R:Math.max(30,ext.length?ext[Math.floor(ext.length*.85)]:100)};
 }
 // 特效貼圖：BMP，洋紅色透明（加亮的圖層黑色本來就看不到）
+const fxDir=n=>n.slice(0,n.lastIndexOf('\\')+1);
+const FXTEX={};let FXRAW={};
 async function loadFx(rec){
- const tex={};
- for(const[n,b]of Object.entries(rec.tex||{})){if(!b)continue;try{tex[n]=await keyedTexture(b)}catch(e){}}
- for(const[n,b]of Object.entries(rec.strs||{})){const S=parseStr(b);if(!S)continue;for(const L of S.layers)L.img=L.tex.map(t=>tex[t]||null);FXSTR[n]=S}
+ FXRAW=rec.tex||{};for(const k in FXTEX)delete FXTEX[k];
+ for(const[n,b]of Object.entries(rec.strs||{})){const S=parseStr(b);if(S){S.name=n;FXSTR[n]=S}}
 }
+function fxReady(S){if(S.rdy)return S.rdy;const D=fxDir(S.name),raw=FXRAW,get=t=>{const k=raw[D+t]?D+t:t;return FXTEX[k]||(FXTEX[k]=raw[k]?keyedTexture(raw[k]).catch(()=>null):Promise.resolve(null))};
+ return S.rdy=Promise.all(S.layers.flatMap(L=>L.tex.map((t,i)=>get(t).then(c=>{L.img[i]=c}))))}
+async function fxPrep(line){const ids=Object.values(SK).filter(S=>S.t==='a'&&JOB[S.job]&&JOB[S.job].line===line&&JOB[S.job].tier<=JOB[G.cls.id].tier).map(S=>S.id);
+ for(const id of ids){const F=SKFX[id]||{};for(const n of [F.str,F.hit].flat())if(n&&FXSTR[n]){await fxReady(FXSTR[n]);await new Promise(r=>setTimeout(r))}}}
 // 有顏色的圖層：先做一張乘上顏色的貼圖（顏色分 16 階快取）
 function tinted(c,r,g,b){
  r=Math.max(0,Math.min(255,r))|0;g=Math.max(0,Math.min(255,g))|0;b=Math.max(0,Math.min(255,b))|0;
@@ -4635,19 +4658,20 @@ function drawStr(ctx,S,k,x,y,sc,al){
  ctx.setTransform(B);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
 }
 const SFX_MAX=24; // 同時最多幾個 RO 特效（超過就改用自己畫的粒子）
-function strFx(name,x,y,sc,o){const S=FXSTR[name];if(!S||!meta.fx||G.sfx.length>=(meta.fx===1?Math.min(10,SFX_MAX):SFX_MAX))return false;if(meta.fx===1)o={...o,al:((o&&o.al)||1)*.55};G.sfx.push(Object.assign({S,x,y,sc,t:0,fade:-1},o));return true}
+function strFx(name,x,y,sc,o){const S=FXSTR[name];if(S&&!S.rdy)fxReady(S);if(!S||!meta.fx||G.sfx.length>=(meta.fx===1?Math.min(10,SFX_MAX):SFX_MAX))return false;if(meta.fx===1)o={...o,al:((o&&o.al)||1)*.55};G.sfx.push(Object.assign({S,x,y,sc,t:0,fade:-1},o));return true}
 // 技能打到某個位置時的特效：有 RO 特效就放 RO 的，沒有就放自己畫的粒子。y 是地面，r 是範圍（0＝打單隻），h 是怪物大小
 // 個別 RO 特效的調整：k 大小倍率、a 不透明度（原圖加亮後會整片白的）
-const FXTUNE={brandish:{k:.6,a:.35},firepillarbomb:{k:.85,a:.7},venomdust:{a:.75},arrowstorm:{a:.8},firehit1:{k:.8,a:.85},icecrash:{k:.8,a:.85}};
+const fxTune=n=>FXTUNE[n.slice(n.lastIndexOf('\\')+1)]||{};
+const FXTUNE={brandish2:{k:.75,a:.65},stonecurse:{k:.7,a:.6},stormgust:{a:.65},lord:{a:.5},sr_flashcombo:{k:.6,a:.7},dfear:{k:.75,a:.5},new_axetornado:{k:.8,a:.6},new_rush_quake:{k:.8,a:.6},new_comet:{k:.8,a:.6},new_adoramus:{k:.8,a:.7},new_cart_tornado:{k:.8,a:.6},dragon_h:{k:.8,a:.5},solar_burst:{k:.8,a:.6},brandish:{k:.6,a:.35},firepillarbomb:{k:.85,a:.7},venomdust:{a:.75},arrowstorm:{a:.8},firehit1:{k:.8,a:.85},icecrash:{k:.8,a:.85}};
 function skFx(S,x,y,r,kind,h=14,small,o){
  const F=(S&&SKFX[S.id])||{},el=F.el||'phys';let name=F.str;if(Array.isArray(name))name=pick(name);
- if(name&&FXSTR[name]){const R=F.R||FXSTR[name].R,sc=r?Math.max(.3,Math.min(1.8,r/R)):Math.max(.4,Math.min(1,(h+20)/60));const T=FXTUNE[name]||{};if(strFx(name,x,y,sc*(T.k||1),Object.assign({al:F.a||T.a},o)))return}
+ if(name&&FXSTR[name]){const R=F.R||FXSTR[name].R,sc=r?Math.max(.3,Math.min(1.8,r/R)):Math.max(.4,Math.min(1,(h+20)/60));const T=fxTune(name);if(strFx(name,x,y,sc*(T.k||1),Object.assign({al:F.a||T.a},o)))return}
  burst(el,x,y,r||h+16,kind,h,small);
 }
 // 持續範圍：RO 特效跟著範圍，播完了範圍還在就重播，範圍結束時淡出
 function zoneFx(S,z){
  const F=SKFX[S.id]||{};let name=F.str;if(Array.isArray(name))name=name[0];
- if(name&&FXSTR[name]){const sc=Math.max(.3,Math.min(1.8,z.r/(F.R||FXSTR[name].R)));if(strFx(name,z.x,z.y,sc,{z,follow:z.follow?1:0,al:F.a}))z.str=1}
+ if(name&&FXSTR[name]){const sc=Math.max(.3,Math.min(1.8,z.r/(F.R||FXSTR[name].R)));if(strFx(name,z.x,z.y,sc,{z,follow:z.follow?1:0,al:F.a||fxTune(name).a}))z.str=1}
 }
 // 投射物打中：RO 的打擊特效（同時太多就跳過），沒有就畫小爆點
 function shotHitFx(sh,m){
@@ -4789,10 +4813,11 @@ function drawZone(z){
  cx.strokeStyle=C[1];cx.lineWidth=2;cx.setLineDash(['holy','heal','sound','wind','dark'].includes(z.el)?[14,10]:[]);cx.lineDashOffset=-G.t*40;
  cx.beginPath();cx.arc(z.x,z.y,z.r,0,7);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;
 }
+let flashN=0;
 function draw(){
- const p=G.p;
+ const p=G.p;flashN=0;
  cx.imageSmoothingEnabled=false;
- const ox=Math.round(W/2-p.x),oy=Math.round(H/2-p.y);
+ const sk=G.shk>0?G.shk/.2*4:0,ox=Math.round(W/2-p.x+Math.sin(G.t*90)*sk),oy=Math.round(H/2-p.y+Math.cos(G.t*77)*sk);
  if(MAPW)drawGround(ox,oy);
  else{ // 沒有地圖資料：草地＋格線
   cx.fillStyle='#3f6b2c';cx.fillRect(0,0,W,H);
@@ -4925,6 +4950,7 @@ function draw(){
  for(const a of G.ants){cx.save();cx.translate(a.x,a.y);cx.rotate(a.a);cx.globalAlpha=Math.min(1,a.t/2);cx.fillStyle='#5a2e1a';cx.beginPath();cx.ellipse(-6,0,6,4,0,0,7);cx.ellipse(3,0,4,3,0,0,7);cx.ellipse(9,0,3.5,3,0,0,7);cx.fill();cx.strokeStyle='#5a2e1a';cx.lineWidth=1.5;cx.beginPath();for(const lx of[-3,2,6]){cx.moveTo(lx,-7);cx.lineTo(lx,7)}cx.stroke();cx.restore()}cx.globalAlpha=1;
  cx.textAlign='center';
  drawNums(inView);
+ if(G.say&&G.say.t>0&&meta.fx){const q=G.say,k=1.1-q.t,sc=k<.12?1.5-k/.12*.5:1;cx.save();cx.translate(p.x,p.y-92);cx.scale(sc,sc);cx.globalAlpha=Math.min(1,q.t*3);cx.textAlign='center';cx.font='bold '+(q.big?17:14)+'px sans-serif';cx.lineWidth=4;cx.lineJoin='round';cx.strokeStyle='#000c';cx.strokeText(q.n,0,0);cx.fillStyle=q.big?'#ffe14a':'#fff';cx.fillText(q.n,0,0);cx.restore();cx.textAlign='left'}
  cx.globalAlpha=1;cx.restore();
  if(MAPW&&meta.mini)drawMini();
 }
@@ -5138,10 +5164,10 @@ function renderEsc(){
  const run=!G.hub,seg=(k,t,opts,cur,note)=>`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px"><span style="flex:1 1 170px"><b>${t}</b>${note?`<br><span class="note">${note}</span>`:''}</span><span class="row" style="margin:0;gap:6px">${opts.map(([v,n])=>`<button class="btn${v===cur?'':' alt'}" style="padding:5px 12px;min-height:36px" data-set="${k}|${v}" aria-pressed="${v===cur}">${n}</button>`).join('')}</span></div>`,oo=[[1,'開'],[0,'關']];
  $('escBody').innerHTML=(run?`<div class="slot" style="margin-bottom:10px"><div class="row" style="margin:0"><button class="btn alt" id="escLv" ${G.pendLv?'':'disabled'}>待選升級 ×${G.pendLv}</button><button class="btn alt" id="escCh" ${G.kept.length?'':'disabled'}>${uiIcon('ch2',22,'')} 待開寶箱 ×${G.kept.length}</button></div></div>`:'')
  +`<div class="slot" style="margin-bottom:10px">${seg('slv','升級自動保存',oo,meta.save.lv?1:0,'開：不跳視窗，存起來按 U 再選')}${seg('sch','寶箱自動保存',oo,meta.save.ch?1:0,'開：不跳視窗，存起來按 H 再開')}${seg('aut','自動選擇',oo,meta.auto.on?1:0,'通關過的週目才有效；上面兩個開著時以保存為準')}</div>`
- +`<div class="slot" style="margin-bottom:10px">${seg('fx','技能特效',[[2,'完整'],[1,'精簡'],[0,'關閉']],meta.fx,'')}${seg('num','傷害數字',Object.entries(NUM_MODE),meta.num,'')}${seg('dps','輸出統計',oo,meta.dps?1:0,'')}${seg('snd','聲音',oo,meta.sound?1:0,'')}${seg('spd','遊戲速度',[[1,'1 倍'],[2,'2 倍']],meta.speed||1,'')}</div>`
+ +`<div class="slot" style="margin-bottom:10px">${seg('fx','技能特效',[[2,'完整'],[1,'精簡'],[0,'關閉']],meta.fx,'')}${seg('num','傷害數字',Object.entries(NUM_MODE),meta.num,'')}${seg('dps','輸出統計',oo,meta.dps?1:0,'')}${seg('snd','聲音',oo,meta.sound?1:0,'')}${seg('sfv','技能音效',[[0,'關閉'],[1,'小'],[2,'中'],[3,'大']],meta.sfxV,'')}${seg('spd','遊戲速度',[[1,'1 倍'],[2,'2 倍']],meta.speed||1,'')}</div>`
  +`<div class="row" style="justify-content:center"><button class="btn" id="escBack">繼續遊戲（Esc）</button>${run?`<button class="btn alt" id="escWing" ${meta.items.bfly>0?'':'disabled'}>${uiIcon('bfly',22,'')} 用蝴蝶翅膀回城</button>`:`<button class="btn alt" id="escBag">${uiIcon('bag',22,'')} 背包</button>`}</div>`;
  $('escBody').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.set.split('|'),n=+v;
-  if(k==='slv')meta.save.lv=!!n;else if(k==='sch')meta.save.ch=!!n;else if(k==='aut')meta.auto.on=!!n;else if(k==='fx'){meta.fx=n;if(!n){G.parts=[];G.sfx=[];for(const z of G.zones)z.str=0}}else if(k==='num')meta.num=v;else if(k==='dps')meta.dps=!!n;else if(k==='spd')meta.speed=n;else if(k==='snd'&&!!meta.sound!==!!n)$('soundBtn').click();
+  if(k==='slv')meta.save.lv=!!n;else if(k==='sch')meta.save.ch=!!n;else if(k==='aut')meta.auto.on=!!n;else if(k==='fx'){meta.fx=n;if(!n){G.parts=[];G.sfx=[];for(const z of G.zones)z.str=0}}else if(k==='num')meta.num=v;else if(k==='sfv'){meta.sfxV=n;saveMeta();playWav(WAV_HIT[0],1,0)}else if(k==='dps')meta.dps=!!n;else if(k==='spd')meta.speed=n;else if(k==='snd'&&!!meta.sound!==!!n)$('soundBtn').click();
   saveMeta();renderEsc()});
  const go=(id,f)=>{const b=$(id);if(b)b.onclick=()=>{closeEscQuiet();f()}},closeEscQuiet=()=>{$('esc').classList.remove('on');paused=escPrev;last=performance.now()};
  $('escBack').onclick=closeEsc;go('escLv',()=>tryLevel(true));go('escCh',()=>tryChest(true));go('escWing',()=>useButterflyWing());go('escBag',()=>toggleMenu())}
@@ -5504,6 +5530,26 @@ const BGM={hub:{bpm:112,notes:[523,587,659,784,659,587,523,440,523,587,659,587,5
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
 function tone(f,t0,dur,type,vol){const ac=audio();if(!ac||!meta.sound)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;
  g.gain.setValueAtTime(vol||.08,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+dur+.02)}
+// RO 原版音效：檔案內容放 WAVB，第一次用到才解碼；同一個聲音太密或同時太多就略過
+const WAVB={},WAVBUF={},WAVT={};let wavOn=0,hitWavT=0;
+function setWavs(o){for(const k in WAVB)delete WAVB[k];for(const k in WAVBUF)delete WAVBUF[k];for(const k in o||{})if(o[k])WAVB[k]=o[k]}
+function playWav(name,vol=1,gap=.12,max=10){
+ if(SIM||!meta.sound||!meta.sfxV||!name||!WAVB[name]||document.hidden)return false;const ac=audio();if(!ac)return false;const now=ac.currentTime;
+ if(now-(WAVT[name]===undefined?-9:WAVT[name])<gap||wavOn>=max)return true;WAVT[name]=now;
+ const go=b=>{if(!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=.96+Math.random()*.08;g.gain.value=vol*[0,.18,.38,.7][meta.sfxV];s.connect(g).connect(ac.destination);wavOn++;s.onended=()=>{wavOn--};s.start();if(b.duration>3){g.gain.setValueAtTime(g.gain.value,now+2.4);g.gain.linearRampToValueAtTime(.0001,now+3);s.stop(now+3)}};
+ const b=WAVBUF[name];if(b!==undefined){go(b);return true}
+ WAVBUF[name]=null;const u=WAVB[name];ac.decodeAudioData(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength)).then(x=>{WAVBUF[name]=x;go(x)},()=>{});return true}
+const skWav=S=>WAV_SK[S.id]||WAV_EL[(SKFX[S.id]||{}).el]||WAV_EL.phys;
+// 施放技能：角色擺出攻擊（法師、服事是詠唱）動作、頭上喊出招名、放原版音效；大招讓畫面輕輕震一下
+const CAST_POSE={mage:1,acolyte:1};
+function castFeel(S,lv){
+ if(SIM)return;const p=G.p,cd=skv(S.a.cd||0,lv),big=cd>=7&&S.a.dmg!==undefined;
+ playWav(skWav(S),cd<1.5?.55:big?1:.8,cd<1.5?.25:.12);
+ const PA=pAnim();if(PA&&(cd>=1.5||p.atk<=0)){const g=CAST_POSE[G.cls.line]&&animPick(PA.body,12,p.dir,0)?12:pGrp(),L=animDur(PA,g,p.dir);p.atkG=g;p.atkLen=p.atk=Math.max(.25,Math.min(.55,L));p.atkSpd=L/p.atkLen}
+ if(cd>=2)G.say={n:S.name+' !!',t:1.1,big};
+ if(big&&meta.fx===2)G.shk=.2}
+function hitWav(m,crit){if(SIM||G.t-hitWavT<.07&&G.t>=hitWavT)return;hitWavT=G.t;
+ playWav(G.curSrc==='普攻'?WAV_WP[G.cls.line]:WAV_HIT[Math.random()*WAV_HIT.length|0],crit?.6:.35,.06,7)}
 function sfx(kind){if(SIM||!meta.sound)return;const ac=audio();if(!ac)return;const t=ac.currentTime;
  if(kind==='click'){tone(880,t,.08,'triangle',.15);tone(1320,t+.03,.06,'sine',.1)}
  else if(kind==='hit')tone(180+Math.random()*80,t,.07,'square',.03);
@@ -5821,7 +5867,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-29-bag',BUILD_TIME='2026-12-29 03:30'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-29-feel',BUILD_TIME='2026-12-29 05:00'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -6011,7 +6057,7 @@ const GRFDES=(()=>{
 
 // 只留 .spr、.act（sprite\ 底下）、地圖 .gnd／.gat／.rsw、模型 .rsm（model\ 底下）、貼圖 .bmp（texture\ 底下）、特效 .str（texture\effect\ 底下）
 const extOf=nb=>{const L=nb.length;if(L<5||nb[L-4]!==46)return '';return String.fromCharCode(nb[L-3]|32,nb[L-2]|32,nb[L-1]|32)};
-const KEEP_EXT={spr:'sprite\\',act:'sprite\\',gnd:'',gat:'',rsw:'',rsm:'model\\',bmp:'texture\\',str:'texture\\effect\\',wav:'wav\\'};
+const KEEP_EXT={spr:'sprite\\',act:'sprite\\',gnd:'',gat:'',rsw:'',rsm:'model\\',bmp:'texture\\',str:'texture\\effect\\',wav:'wav\\',tga:'texture\\effect\\'};
 const isSpr=nb=>extOf(nb) in KEEP_EXT;
 async function openGrf(file,msg){
  const h=await readBytes(file,0,46);
@@ -6288,7 +6334,7 @@ async function loadGrfs(fileList,onlyMissing){
   const strs=cache?{...cache.strs}:{},tex=cache?{...cache.tex}:{};
   for(const n of FX_NAMES){if(strs[n]){fxN++;continue}
    const b=await getExact('data\\texture\\effect\\'+n.toLowerCase()+'.str'),S=parseStr(b);if(!S)continue;strs[n]=b;fxN++;
-   for(const L of S.layers)for(const t of L.tex)if(!(t in tex))tex[t]=await getExact('data\\texture\\effect\\'+t)}
+   for(const L of S.layers)for(const t of L.tex){const q=fxDir(n)+t;if(q in tex||t in tex&&q===t)continue;const v=await getExact('data\\texture\\effect\\'+q);if(v)tex[q]=v;else if(!(t in tex))tex[t]=await getExact('data\\texture\\effect\\'+t)}}
   if(fxN){await MAPDB.put('fx',{strs,tex});for(const k in FXSTR)delete FXSTR[k];await loadFx({strs,tex})}
  }catch(e){console.warn(e)}
  // 技能圖示（原版 bmp，只從使用者自己的 GRF 讀，快取在 MAPDB 'skicons'）
@@ -6302,6 +6348,9 @@ async function loadGrfs(fileList,onlyMissing){
     fr.readAsDataURL(new Blob([b],{type:'image/bmp'}))});if(icons[id]){icons[id]=await iconKey(icons[id]);icN++}}
   if(icN){await MAPDB.put('skicons',icons);SKICON_IMG=icons}
  try{msg('讀取介面圖和傷害數字…');const ui=await loadUi(grfs,onlyMissing?await MAPDB.get('ui').catch(()=>null):null);if(Object.keys(ui).length){await MAPDB.put('ui',ui);setUi(ui)}}catch(e){console.warn(e)}
+ try{msg('讀取技能音效…');const o=onlyMissing?{...await MAPDB.get('wavs').catch(()=>null)}:{};
+  for(const n of WAV_NAMES)if(!o[n]){const b=await getExact('data\\wav\\'+n+'.wav');if(b)o[n]=b}
+  if(Object.keys(o).length){await MAPDB.put('wavs',o);setWavs(o)}}catch(e){console.warn(e)}
  // 原版音效 wav（登入/按鈕聲）
  try{const names=['_cursor','cursor','click','button','_button','login','select','_select','ok','_ok'];
   for(const nm of names){const hit=findFile(grfs,n=>n.endsWith('\\'+nm+'.wav'));
@@ -6332,13 +6381,14 @@ $('grfClear').onclick=async()=>{for(const k in SPRITES)delete SPRITES[k];for(con
 // 上次讀過的素材：新版在 IndexedDB（有動畫）；舊版靜態圖在 localStorage，重選一次 GRF 就會換成動畫
 (async()=>{
  let n=0;
- try{for(const k of await MAPDB.keys())if(k!=='fx'&&k!=='ui'&&k!=='skicons'&&k!=='sfxwav'&&k!=='cursor'&&k!=='bgm'&&k!=='handles')MAP_HAVE.add(k)}catch(e){}
+ try{for(const k of await MAPDB.keys())if(k!=='fx'&&k!=='ui'&&k!=='skicons'&&k!=='sfxwav'&&k!=='wavs'&&k!=='cursor'&&k!=='bgm'&&k!=='handles')MAP_HAVE.add(k)}catch(e){}
  try{const r=await MAPDB.get('fx');if(r)await loadFx(r)}catch(e){console.warn(e)}
  try{const u=await MAPDB.get('ui');if(u)setUi(u)}catch(e){}
  try{const ic=await MAPDB.get('skicons');if(ic){SKICON_IMG=ic;
   // 舊快取是原始 BMP（洋紅底）：轉一次透明 PNG 再存回去
   const old=Object.keys(ic).filter(k=>String(ic[k]).startsWith('data:image/bmp'));
   if(old.length){for(const k of old)ic[k]=await iconKey(ic[k]);await MAPDB.put('skicons',ic)}}}catch(e){}
+ try{setWavs(await MAPDB.get('wavs'))}catch(e){}
  try{const w=await MAPDB.get('sfxwav');if(w)window.__roClickWav=w}catch(e){}
  try{const c=await MAPDB.get('cursor');if(c){const st=document.createElement('style');
  st.textContent='*{cursor:url('+c+') 0 0,auto!important}';document.head.appendChild(st)}}catch(e){}
@@ -6376,15 +6426,16 @@ async function packCollect(withBgm){
  for(const id of [...TOWNS,...MAPS].map(m=>m.id)){const r=await MAPDB.get(id);if(r){map[id]=await ser(r);bump('map');if(r.mini)bump('mini')}}
  const fx=await MAPDB.get('fx');
  if(fx){const strs={},tex={};for(const n of FX_NAMES){const S=fx.strs[n]&&parseStr(fx.strs[n]);if(!S)continue;strs[n]=fx.strs[n];bump('fx');
-   for(const L of S.layers)for(const t of L.tex)if(fx.tex[t])tex[t]=fx.tex[t]}
+   for(const L of S.layers)for(const t0 of L.tex)for(const t of [fxDir(n)+t0,t0])if(fx.tex[t]){tex[t]=fx.tex[t];break}}
   map.fx=await ser({strs,tex})}
  const ic=await MAPDB.get('skicons');if(ic){map.skicons={};for(const k in ic)if(SKICON[k]){map.skicons[k]=ic[k];bump('icon')}}
  {const u=await MAPDB.get('ui');if(u){map.ui={};for(const k in u)if(UI_SRC[k]){map.ui[k]=u[k];bump('ui')}}}
+ {const w=await MAPDB.get('wavs');if(w){map.wavs={};for(const k of WAV_NAMES)if(w[k]){map.wavs[k]=await ser(w[k]);bump('wavs')}}}
  for(const k of ['cursor','sfxwav']){const v=await MAPDB.get(k);if(v){map[k]=await ser(v);bump(k)}}
  if(withBgm){const r=await MAPDB.get('bgm');if(r){map.bgm={};for(const k in r)if(BGM_WANT.includes(k)){map.bgm[k]=await ser(r[k]);bump('bgm')}}}
  return{files,cnt,man:{app:PACK_APP,fmt:PACK_FMT,build:BUILD,created:new Date().toISOString(),look:meta.loadedLook||'',counts:cnt,spr,map}};
 }
-const PACK_LABEL={mob:'怪物',job:'職業',npc:'NPC',merc:'傭兵',map:'地圖',mini:'小地圖',fx:'技能特效',icon:'技能圖示',ui:'介面圖',cursor:'游標',sfxwav:'音效',bgm:'音樂'};
+const PACK_LABEL={mob:'怪物',job:'職業',npc:'NPC',merc:'傭兵',map:'地圖',mini:'小地圖',fx:'技能特效',icon:'技能圖示',ui:'介面圖',cursor:'游標',sfxwav:'按鈕音效',wavs:'技能音效',bgm:'音樂'};
 const packCounts=c=>Object.keys(PACK_LABEL).filter(k=>c&&c[k]).map(k=>PACK_LABEL[k]+' '+(+c[k])).join('、');
 // 預估大小：每 10 個檔抽 1 個實際壓縮，推算整包；音樂本來就壓過，直接算原大小
 async function packEstimate(P){
@@ -6437,7 +6488,7 @@ async function packImport(file){
   if('$f' in v)return new Blob([await read('b/'+v.$f)],{type:v.t});
   const o={},ks=Object.keys(v);for(const k of ks)o[k]=null; // 先排好順序，再分批平行解壓
   for(let i=0;i<ks.length;i+=12)await Promise.all(ks.slice(i,i+12).map(async k=>{o[k]=await de(v[k])}));return o};
- const sk=Object.keys(man.spr),mk=Object.keys(man.map).filter(k=>['fx','ui','skicons','cursor','sfxwav','bgm'].includes(k)||TOWNS.some(t=>t.id===k)||MAPS.some(m=>m.id===k)),tot=sk.length+mk.length;let n=0;
+ const sk=Object.keys(man.spr),mk=Object.keys(man.map).filter(k=>['fx','ui','skicons','cursor','sfxwav','wavs','bgm'].includes(k)||TOWNS.some(t=>t.id===k)||MAPS.some(m=>m.id===k)),tot=sk.length+mk.length;let n=0;
  const step=()=>{n++;if(n%5===0||n===tot)packMsg('匯入素材包… '+Math.round(n/tot*100)+'%（請不要關閉或切換畫面）')};
  const lookOf=()=>meta.look.sex+'/'+meta.look.hair+'/'+(meta.look.hairColor||0);
  try{
@@ -6449,6 +6500,7 @@ async function packImport(file){
    else if(k==='skicons')SKICON_IMG=r;
    else if(k==='ui')setUi(r);
    else if(k==='sfxwav')window.__roClickWav=r;
+   else if(k==='wavs')setWavs(r);
    else if(k==='cursor'){const st=document.createElement('style');st.textContent='*{cursor:url('+r+') 0 0,auto!important}';document.head.appendChild(st)}
    else if(k==='bgm'){await loadRoBgm();roCur='';clearTimeout(bgmTimer);bgmTimer=null}
    else{MAP_HAVE.add(k);delete WORLD[k]}
