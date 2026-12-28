@@ -5236,6 +5236,16 @@ function doReforge(sl,i){
  saveMeta();renderMenu();
 }
 let bagSlot=null; // 背包只看某個部位（從裝備頁點進來時）
+// 換上某件後能力差多少：真的套上去算一次再還原，和狀態頁的數字一致
+const WEAR_STATS=[['maxHp','最大 HP',0],['dmg','傷害',1],['skDmg','技能傷害',1],['as','攻速',1],['crit','暴擊率',1],['critDmg','暴擊傷害',1],['area','範圍',1],['cdSpd','冷卻速度',1],['armor','護甲',0],['dr','傷害減免',1],['flee','閃避',1],['spd','移速',2],['stun','暈眩機率',1],['steal','吸血',1],['regen','HP 回復/秒',0],['boss','對頭目傷害',1],['drop','掉寶率',1],['zenyMul','點數獲得',1],['xp','經驗',1],['magnet','拾取範圍',0]];
+function wearDiff(list){ // 回傳 [每件的說明 HTML]
+ const hp=G.p.hp,snap=()=>{calcStats();return {...G.st}},out=[];
+ const base=snap();
+ for(const g of list){const old=meta.gear[g.sl];let a;try{meta.gear[g.sl]=g;a=snap()}finally{meta.gear[g.sl]=old}
+  const p=[];for(const[k,n,t]of WEAR_STATS){const d=(a[k]||0)-(base[k]||0),v=t===1?Math.round(d*1000)/10:t===2?Math.round(d/base.spd*1000)/10:Math.round(d*10)/10;if(!v)continue;
+   p.push(`<span style="white-space:nowrap;color:${v>0?'#2f7a2a':'#c0392b'}">${n} ${v>0?'+':'−'}${Math.abs(v)}${t?'%':''}</span>`)}
+  out.push(p.length?p.join('、'):'能力相同')}
+ calcStats();G.p.hp=hp;return out}
 function renderBag(){
  const ore=meta.mats[REFORGE_ORE]||0;
  if(bagSlot&&!meta.bag.some(g=>g.sl===bagSlot))bagSlot=null;
@@ -5244,7 +5254,8 @@ function renderBag(){
  if(meta.bag.length)h+=`<div class="row" style="margin:0 0 6px;flex-wrap:wrap">`+[[null,'全部',meta.bag.length],...SLOTS.map(sl=>[sl,sl,meta.bag.filter(g=>g.sl===sl).length]).filter(x=>x[2])]
   .map(([sl,nm,n])=>`<button class="btn${bagSlot===sl?'':' alt'}" style="padding:4px 10px;min-height:32px" data-bagsl="${sl||''}">${nm} ${n}</button>`).join('')+'</div>';
  const list=meta.bag.map((g,i)=>({g,i})).filter(({g})=>!bagSlot||g.sl===bagSlot);
- h+=list.length?list.reverse().map(({g,i})=>{const cur=meta.gear[g.sl];return `<div class="card"><span><span class="nm">${g.sl}・${gearName(g)}${g.lap?'（'+LAPS[g.lap].name+'）':''}</span><br><span class="ef">${gearLines(g)}</span><br><span class="ef">身上：${QUALITY[cur.q]}｜${gearLines(cur)}</span></span><span class="row" style="margin:0">${wtOk(g)?`${gsDiff(gearGs(g)-gearGs(cur))}<button class="btn alt" data-wear="${i}">換上</button>`:`<button class="btn alt" disabled title="${LINE_NAME(curLine())}系不能用">職業不符</button>`}<button class="btn alt" data-sell="${i}">賣出 ${gearPrice(g).toLocaleString()} 點</button><button class="btn alt" data-toss="${i}">分解（${DIS[g.q].join(' ×')}）</button></span></div>`}).join(''):'<p class="note">還沒有裝備。打倒 MVP 會掉一件隨機部位的裝備（稀有以上），週目越高越容易出傳說。換裝只換品質和詞條，精煉、升星、孔和卡片都留在欄位上。</p>';
+ const wear=list.filter(x=>wtOk(x.g)),wd=wearDiff(wear.map(x=>x.g)),wdOf=new Map(wear.map((x,k)=>[x.i,wd[k]]));
+ h+=list.length?list.reverse().map(({g,i})=>{const cur=meta.gear[g.sl];return `<div class="card"><span><span class="nm">${g.sl}・${gearName(g)}${g.lap?'（'+LAPS[g.lap].name+'）':''}</span><br><span class="ef">${gearLines(g)}</span><br><span class="ef">身上：${gearDisplayName(cur)}・${QUALITY[cur.q]}｜${gearLines(cur)}</span>${wdOf.has(i)?`<br><span class="ef"><b>換上後：</b>${wdOf.get(i)}</span>`:''}</span><span class="row" style="margin:0">${wtOk(g)?`<span style="display:inline-block;min-width:72px">${gsDiff(gearGs(g)-gearGs(cur))}</span><button class="btn alt" data-wear="${i}">換上</button>`:`<button class="btn alt" disabled title="${LINE_NAME(curLine())}系不能用">職業不符</button>`}<button class="btn alt" data-sell="${i}">賣出 ${gearPrice(g).toLocaleString()} 點</button><button class="btn alt" data-toss="${i}">分解（${DIS[g.q].join(' ×')}）</button></span></div>`}).join(''):'<p class="note">還沒有裝備。打倒 MVP 會掉一件隨機部位的裝備（稀有以上），週目越高越容易出傳說。換裝只換品質和詞條，精煉、升星、孔和卡片都留在欄位上。</p>';
  $('bagList').innerHTML=h;
  $('bagList').querySelectorAll('[data-bagsl]').forEach(b=>b.onclick=()=>{bagSlot=b.dataset.bagsl||null;renderBag()});
  // 材料：所有礦石／素材一次列出（之前只在狀態頁列了幾種）
@@ -5252,7 +5263,7 @@ function renderBag(){
   $('matBox').innerHTML=`<div class="row" style="margin:0 0 6px;flex-wrap:wrap;gap:6px">`
    +[['卡普拉點數',meta.zeny||0],['遠征勳章',meta.medal||0],...mats].map(([k,n])=>`<span class="tag" style="background:#fff8e6;color:#3b2611;border:2px solid var(--br);padding:4px 10px;font-size:14px">${k} <b>×${(+n).toLocaleString()}</b></span>`).join('')
    +`</div>${mats.length?'':'<p class="note" style="margin:0">還沒有材料。打怪會掉礦石，也可以找主城礦石商人兌換。</p>'}<p class="note" style="margin:4px 0 0">精煉、升星、打孔找鐵匠恩克連；礦石兌換找礦石商人。</p>`}
- $('bagList').querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const w=meta.bag[+b.dataset.wear];if(w&&!wtOk(w)){toast(LINE_NAME(curLine())+'系不能裝'+WT[w.wt].n);return}const it=meta.bag.splice(+b.dataset.wear,1)[0];if(!it)return;const old=meta.gear[it.sl];meta.gear[it.sl]=it;if(old&&old.q>0)meta.bag.push(old);toast(it.sl+' 換上 '+QUALITY[it.q]);saveMeta();renderMenu()});
+ $('bagList').querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const w=meta.bag[+b.dataset.wear];if(w&&!wtOk(w)){toast(LINE_NAME(curLine())+'系不能裝'+WT[w.wt].n);return}const it=w;if(!it)return;const i=+b.dataset.wear,old=meta.gear[it.sl];meta.gear[it.sl]=it;if(old&&old.q>0)meta.bag[i]=old;else meta.bag.splice(i,1);calcStats();toast(it.sl+' 換上 '+gearDisplayName(it)+'・'+QUALITY[it.q]+(old&&old.q>0?'（舊的放回同一格，再按一次可換回來）':''));saveMeta();renderMenu()});
  $('bagList').querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.sell,1)[0];if(!it)return;const pr=gearPrice(it);meta.zeny+=pr;toast('賣出 '+(gearDisplayName(it)+'・'+QUALITY[it.q])+'，+'+pr.toLocaleString()+' 點');sfx('card');saveMeta();renderMenu()});
  $('bagList').querySelectorAll('[data-toss]').forEach(b=>b.onclick=()=>{const it=meta.bag.splice(+b.dataset.toss,1)[0];if(it)toast('分解 '+gearDisplayName(it)+'，得到 '+decompose(it));saveMeta();renderMenu()});
  $('disQ').onchange=e=>{meta.autoDis.q=+e.target.value;saveMeta();renderMenu()};$('disAll').onchange=e=>{meta.autoDis.always=e.target.checked;saveMeta()};
@@ -5810,7 +5821,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-29-knives',BUILD_TIME='2026-12-29 03:00'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-29-bag',BUILD_TIME='2026-12-29 03:30'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
