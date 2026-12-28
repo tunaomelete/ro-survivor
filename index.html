@@ -136,7 +136,7 @@ button{font:inherit;cursor:pointer}
 .thumb canvas{width:56px;height:64px;display:block;margin:0 auto}
 .thumb.sel{outline:3px solid var(--gold);background:#ffe9a8}
 .thumb.locked{filter:grayscale(.9);opacity:.6}
-#menu,#shop,#char{z-index:45} /* 蓋過左下聊天框（z 40），不然選單底部按鈕被擋住 */
+#login,#start{z-index:41}#menu,#shop,#char{z-index:45} /* 蓋過左下聊天框（z 40），不然選單底部按鈕被擋住 */
 #toast{z-index:60;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;font-weight:700;display:none;pointer-events:none;text-align:center}
 </style>
 <canvas id="cv"></canvas>
@@ -192,7 +192,7 @@ button{font:inherit;cursor:pointer}
     <label><span>密碼</span><input id="loginPw" type="password" autocomplete="current-password" placeholder="至少 4 個字"></label>
     <label><span>伺服器</span><select id="loginServer"><option>個人伺服器（本機）</option></select></label>
     <button id="loginBtn">進 入 遊 戲</button>
-    <button class="btn alt" id="updateBtn">一鍵更新素材（GRF＋音樂）</button><button class="btn alt" id="loginSoundBtn" style="width:100%;margin-top:8px">🔊 音樂：開</button>
+    <button class="btn alt" id="updateBtn">一鍵更新素材（GRF＋音樂）</button><button class="btn alt" id="packIn2" style="width:100%;margin-top:8px">匯入素材包（手機用）</button><button class="btn alt" id="loginSoundBtn" style="width:100%;margin-top:8px">🔊 音樂：開</button>
     <p class="note" id="loginMsg"></p>
     <p class="note">帳號和存檔都存在這台電腦的瀏覽器裡；第一次登入後在角色選擇畫面選一次 GRF 和 BGM，之後瀏覽器會記住檔案位置；遊戲更新後按「一鍵更新素材」或直接登入，就會自動重讀。</p>
    </div>
@@ -219,7 +219,10 @@ button{font:inherit;cursor:pointer}
     <h4>RO 素材（選用）</h4>
     <p class="note" style="margin:0 0 8px">選你電腦裡 RO 安裝資料夾的 <b>data.grf</b>（可以多選，例如 rdata.grf）。檔案只在你的瀏覽器裡讀取，不會上傳；讀到的圖會記在這個瀏覽器，下次不用再選。</p>
     <div class="row" style="margin:0"><button class="btn alt" id="grfPick">選擇 .grf 檔</button><input id="grfIn" type="file" accept=".grf" multiple style="display:none"><button class="btn alt" id="grfClear">清除素材</button><button class="btn alt" id="backLogin">回登入畫面</button><button class="btn alt" id="switchAcct">切換帳號</button></div>
+    <div class="row" style="margin:8px 0 0"><button class="btn alt" id="packOut">匯出素材包</button><button class="btn alt" id="packIn">匯入素材包</button><input id="packFile" type="file" style="display:none"></div>
+    <div id="packBox" style="display:none;margin:8px 0 0"><p class="note" id="packEst" style="margin:0 0 6px"></p><div class="row" style="margin:0;align-items:center"><label class="note"><input type="checkbox" id="packBgm"> 包含音樂（檔案會大很多）</label><button class="btn" id="packGo">下載素材包</button></div></div><a class="note" id="packLink" style="display:none">沒有自動下載？點這裡存檔</a>
     <p class="note" id="grfMsg" style="margin:8px 0 0"></p>
+    <p class="note" style="margin:8px 0 0">手機沒有 GRF：在電腦讀好素材後按「匯出素材包」，把檔案傳到自己的手機，再按「匯入素材包」選它。只供自己的裝置使用。</p>
     <div class="row" style="margin:8px 0 0"><button class="btn alt" id="bgmPick">選擇 RO 音樂（BGM 資料夾的 mp3，可多選）</button><input id="bgmIn" type="file" accept="audio/*,.mp3" multiple style="display:none"></div>
     <p class="note" id="bgmMsg" style="margin:8px 0 0">選你 RO 資料夾裡 BGM 的 mp3（全選就好），只會存用到的 13 首在這個瀏覽器，不會上傳。沒選就用合成旋律。</p>
   </div>
@@ -4884,7 +4887,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-icons'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-28-pack'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -5232,7 +5235,7 @@ const ANIM={};window.ROLIKE.ANIM=ANIM;
 const IDB={
  db:null,
  open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('rolike-assets',1);r.onupgradeneeded=()=>r.result.createObjectStore('spr');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
- async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('spr',mode),s=t.objectStore('spr'),out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)})},
+ async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('spr',mode),s=t.objectStore('spr'),out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=t.onabort=()=>rej(t.error)})},
  put(k,v){return this.tx('readwrite',s=>{s.put(v,k)})},
  clear(){return this.tx('readwrite',s=>{s.clear()})},
  async all(){const keys=await this.tx('readonly',s=>s.getAllKeys()),vals=await this.tx('readonly',s=>s.getAll());const o={};keys.forEach((k,i)=>o[k]=vals[i]);return o},
@@ -5241,7 +5244,7 @@ const IDB={
 const MAPDB={
  db:null,
  open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('rolike-maps',1);r.onupgradeneeded=()=>r.result.createObjectStore('map');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
- async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('map',mode),s=t.objectStore('map'),out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)})},
+ async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('map',mode),s=t.objectStore('map'),out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=t.onabort=()=>rej(t.error)})},
  put(k,v){return this.tx('readwrite',s=>{s.put(v,k)})},
  get(k){return this.tx('readonly',s=>s.get(k))},
  keys(){return this.tx('readonly',s=>s.getAllKeys())},
@@ -5404,6 +5407,142 @@ $('grfClear').onclick=async()=>{for(const k in SPRITES)delete SPRITES[k];for(con
  if(n){$('grfMsg').textContent='已載入上次讀取的 '+n+' 組 RO 動畫。';renderClassList();return}
  try{const old=JSON.parse(localStorage.getItem(SPR_KEY)||'{}');const ks=Object.keys(old);for(const k of ks){const im=new Image();im.onload=()=>{SPRITES[k]=im};im.src=old[k]}if(ks.length)$('grfMsg').textContent='已載入上次讀取的 '+ks.length+' 張 RO 圖（靜態，重新選 GRF 可換成動畫）。'}catch(e){}
 })();
+
+// ---------- 素材包：電腦匯出、手機匯入（個人裝置之間傳檔用，不上傳） ----------
+// 檔案是標準 ZIP：manifest.json 放兩個資料庫的結構，b/0、b/1… 是素材位元組（內容相同的只存一份）。
+// 素材存法（IDB、MAPDB 的紀錄結構）改到舊包不能用時才把 PACK_FMT +1；BUILD 只用來提示「包比較舊」。
+const PACK_APP='ro-survivor-assets',PACK_FMT=1;
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+const packPipe=async(b,T)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+const packMB=n=>(n/1048576).toFixed(n<10485760?1:0)+' MB';
+const packMsg=t=>{$('grfMsg').textContent=t;$('loginMsg').textContent=t};
+// 收集遊戲現在用得到的素材；舊版留下、已經沒人用的不包
+async function packCollect(withBgm){
+ const files=[],seen=new Map(),cnt={},bump=k=>cnt[k]=(cnt[k]||0)+1;
+ const add=(b,type)=>{const crc=crc32(b),k=b.length+':'+crc;
+  for(const i of seen.get(k)||[]){const a=files[i].b;let q=0;while(q<b.length&&a[q]===b[q])q++;if(q===b.length)return i}
+  const i=files.push({b,crc,raw:!!type})-1;seen.set(k,[...(seen.get(k)||[]),i]);return i};
+ const ser=async v=>{
+  if(v instanceof ArrayBuffer)v=new Uint8Array(v);
+  if(v instanceof Uint8Array)return{$b:add(v)};
+  if(v instanceof Blob)return{$f:add(new Uint8Array(await v.arrayBuffer()),'audio'),t:v.type||'audio/mpeg'};
+  if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=await ser(v[k]);return o}
+  return v};
+ const spr={},map={},all=await IDB.all();
+ for(const k in all){
+  const kind=MOBDEF[k]?'mob':k.startsWith('player_')&&JOB[k.slice(7)]?'job':k.startsWith('merc_')&&MERCS[k.slice(5)]?'merc':
+   k==='npc_kafra'||/^npc_\d+$/.test(k)&&HUB_NPCS[+k.slice(4)]?'npc':'';
+  if(kind){spr[k]=await ser(all[k]);bump(kind)}}
+ for(const id of [...TOWNS,...MAPS].map(m=>m.id)){const r=await MAPDB.get(id);if(r){map[id]=await ser(r);bump('map');if(r.mini)bump('mini')}}
+ const fx=await MAPDB.get('fx');
+ if(fx){const strs={},tex={};for(const n of FX_NAMES){const S=fx.strs[n]&&parseStr(fx.strs[n]);if(!S)continue;strs[n]=fx.strs[n];bump('fx');
+   for(const L of S.layers)for(const t of L.tex)if(fx.tex[t])tex[t]=fx.tex[t]}
+  map.fx=await ser({strs,tex})}
+ const ic=await MAPDB.get('skicons');if(ic){map.skicons={};for(const k in ic)if(SKICON[k]){map.skicons[k]=ic[k];bump('icon')}}
+ for(const k of ['cursor','sfxwav']){const v=await MAPDB.get(k);if(v){map[k]=await ser(v);bump(k)}}
+ if(withBgm){const r=await MAPDB.get('bgm');if(r){map.bgm={};for(const k in r)if(BGM_WANT.includes(k)){map.bgm[k]=await ser(r[k]);bump('bgm')}}}
+ return{files,cnt,man:{app:PACK_APP,fmt:PACK_FMT,build:BUILD,created:new Date().toISOString(),look:meta.loadedLook||'',counts:cnt,spr,map}};
+}
+const PACK_LABEL={mob:'怪物',job:'職業',npc:'NPC',merc:'傭兵',map:'地圖',mini:'小地圖',fx:'技能特效',icon:'技能圖示',cursor:'游標',sfxwav:'音效',bgm:'音樂'};
+const packCounts=c=>Object.keys(PACK_LABEL).filter(k=>c&&c[k]).map(k=>PACK_LABEL[k]+' '+(+c[k])).join('、');
+// 預估大小：每 10 個檔抽 1 個實際壓縮，推算整包；音樂本來就壓過，直接算原大小
+async function packEstimate(P){
+ let raw=0,sr=0,sz=0,au=0;
+ for(let i=0;i<P.files.length;i++){const f=P.files[i];if(f.raw){au+=f.b.length;continue}raw+=f.b.length;
+  if(i%10===0){sr+=f.b.length;sz+=(await packPipe(f.b,CompressionStream)).length}}
+ return (sr?raw*sz/sr:0)+au+P.files.length*100;
+}
+async function packBuild(P,prog){
+ const parts=[],dir=[];let off=0;
+ const put=(name,b,crc,z)=>{
+  const nm=new TextEncoder().encode(name),stored=!z||z.length>=b.length,d=stored?b:z,h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
+  h.setUint32(0,0x04034b50,true);c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);
+  for(const[v,o]of[[h,4],[c,6]]){v.setUint16(o,20,true);v.setUint16(o+4,stored?0:8,true);v.setUint16(o+8,33,true);
+   v.setUint32(o+10,crc,true);v.setUint32(o+14,d.length,true);v.setUint32(o+18,b.length,true);v.setUint16(o+22,nm.length,true)}
+  c.setUint32(42,off,true);parts.push(h.buffer,nm,d);dir.push(c.buffer,nm);off+=30+nm.length+d.length};
+ const mb=new TextEncoder().encode(JSON.stringify(P.man));put('manifest.json',mb,crc32(mb),await packPipe(mb,CompressionStream));
+ for(let i=0;i<P.files.length;i+=8){
+  const g=P.files.slice(i,i+8),zs=await Promise.all(g.map(f=>f.raw?null:packPipe(f.b,CompressionStream)));
+  g.forEach((f,j)=>put('b/'+(i+j),f.b,f.crc,zs[j]));if(i%80===0)prog(i/P.files.length)}
+ const n=P.files.length+1,cd=new Blob(dir),e=new DataView(new ArrayBuffer(22));
+ if(n>65535||off+cd.size>4294967295)throw new Error('素材包太大');
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,n,true);e.setUint16(10,n,true);e.setUint32(12,cd.size,true);e.setUint32(16,off,true);
+ return new Blob([...parts,cd,e.buffer],{type:'application/zip'});
+}
+// 讀 ZIP 目錄；只在用到時才讀出各檔內容，手機不用一次載入整包
+async function packOpen(file){
+ const bad=()=>new Error('這不是素材包，或檔案沒有傳完整。請重新傳一次。');
+ const tail=await readBytes(file,Math.max(0,file.size-65557),65557);let p=tail.length-22;while(p>=0&&u32(tail,p)!==0x06054b50)p--;
+ if(p<0)throw bad();
+ const cdOff=u32(tail,p+16),cd=await readBytes(file,cdOff,u32(tail,p+12)),ent=new Map(),dec=new TextDecoder();
+ for(let o=0;o+46<=cd.length;){if(u32(cd,o)!==0x02014b50)throw bad();const nl=u16(cd,o+28);
+  ent.set(dec.decode(cd.subarray(o+46,o+46+nl)),{m:u16(cd,o+10),crc:u32(cd,o+16),comp:u32(cd,o+20),off:u32(cd,o+42)});o+=46+nl+u16(cd,o+30)+u16(cd,o+32)}
+ const read=async name=>{const e=ent.get(name);if(!e)throw bad();const h=await readBytes(file,e.off,e.comp+158);if(h.length<30||u32(h,0)!==0x04034b50)throw bad();
+  const at=30+u16(h,26)+u16(h,28);let b=at+e.comp<=h.length?h.slice(at,at+e.comp):await readBytes(file,e.off+at,e.comp); // 多讀一點，檔頭和內容一次拿到
+  if(e.m===8)try{b=await packPipe(b,DecompressionStream)}catch(x){throw bad()}
+  if(crc32(b)!==e.crc)throw bad();return b};
+ if(!ent.has('manifest.json'))throw bad();
+ let man;try{man=JSON.parse(new TextDecoder().decode(await read('manifest.json')))}catch(x){throw bad()}
+ if(!man||man.app!==PACK_APP||!man.spr||!man.map)throw bad();
+ return{man,read};
+}
+async function packImport(file){
+ packMsg('檢查素材包…');
+ const{man,read}=await packOpen(file);
+ if(man.fmt>PACK_FMT)throw new Error('素材包格式（第 '+man.fmt+' 版）比這個遊戲新。請重新整理網頁更新遊戲，再匯入一次。');
+ if(man.fmt!==PACK_FMT)throw new Error('素材包格式（第 '+man.fmt+' 版）和目前遊戲（第 '+PACK_FMT+' 版）不相容。請在電腦版更新後重新匯出素材包。');
+ try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+ const de=async v=>{if(!v||typeof v!=='object')return v;if('$b' in v)return await read('b/'+v.$b);
+  if('$f' in v)return new Blob([await read('b/'+v.$f)],{type:v.t});
+  const o={},ks=Object.keys(v);for(const k of ks)o[k]=null; // 先排好順序，再分批平行解壓
+  for(let i=0;i<ks.length;i+=12)await Promise.all(ks.slice(i,i+12).map(async k=>{o[k]=await de(v[k])}));return o};
+ const sk=Object.keys(man.spr),mk=Object.keys(man.map).filter(k=>['fx','skicons','cursor','sfxwav','bgm'].includes(k)||TOWNS.some(t=>t.id===k)||MAPS.some(m=>m.id===k)),tot=sk.length+mk.length;let n=0;
+ const step=()=>{n++;if(n%5===0||n===tot)packMsg('匯入素材包… '+Math.round(n/tot*100)+'%（請不要關閉或切換畫面）')};
+ const lookOf=()=>meta.look.sex+'/'+meta.look.hair+'/'+(meta.look.hairColor||0);
+ try{
+  for(const k of sk){const r=await de(man.spr[k]),A=buildAnim(r);if(A){await IDB.put(k,r);ANIM[k]=A;delete SPRITES[k]}step()}
+  for(const k of mk){const r=await de(man.map[k]);
+   if((k==='cursor'||k==='skicons')&&![r].flatMap(x=>typeof x==='string'?x:Object.values(x)).every(x=>/^data:image\/[a-z-]+;base64,[\w+/=]*$/.test(x)))throw new Error('素材包內容不正確，請重新匯出。');
+   await MAPDB.put(k,r);
+   if(k==='fx'){for(const x in FXSTR)delete FXSTR[x];await loadFx(r)}
+   else if(k==='skicons')SKICON_IMG=r;
+   else if(k==='sfxwav')window.__roClickWav=r;
+   else if(k==='cursor'){const st=document.createElement('style');st.textContent='*{cursor:url('+r+') 0 0,auto!important}';document.head.appendChild(st)}
+   else if(k==='bgm'){await loadRoBgm();roCur='';clearTimeout(bgmTimer);bgmTimer=null}
+   else{MAP_HAVE.add(k);delete WORLD[k]}
+   step()}
+ }catch(e){
+  if(e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||'')))throw new Error('這台裝置的瀏覽器空間不夠，請清出空間後再匯入（不要用無痕／私密瀏覽）。');
+  throw e}
+ // 職業圖是匯出時的性別髮型，外觀設定跟著對上
+ const lk=/^([mf])\/(\d+)\/(\d+)$/.exec(man.look||'');
+ if(lk){meta.look.sex=lk[1];meta.look.hair=+lk[2];meta.look.hairColor=+lk[3]}
+ meta.loadedLook=lookOf();meta.assetVer=BUILD;saveMeta();renderClassList();
+ packMsg('✅ 素材包匯入成功：'+packCounts(man.counts)+'。素材版本 '+man.build+(man.build===BUILD?'':'（目前遊戲是 '+BUILD+'，可以照常玩；有新圖沒出現時再從電腦匯出一次）')+'。之後直接進遊戲就好。');
+ return man;
+}
+let packP=null,packBusy=false,packUrl='';
+async function packRun(fn){if(packBusy)return;packBusy=true;for(const id of ['packOut','packGo','packIn','packIn2'])$(id).disabled=true;
+ try{await fn()}catch(e){console.warn(e);packMsg('⚠ '+(e&&e.message||'素材包處理失敗'))}
+ finally{packBusy=false;for(const id of ['packOut','packGo','packIn','packIn2'])$(id).disabled=false}}
+const packPrep=()=>packRun(async()=>{
+ $('packBox').style.display='none';packP=null;
+ if(!('CompressionStream' in window))throw new Error('這個瀏覽器不支援壓縮，請改用新版 Chrome、Edge 或 Safari。');
+ packMsg('計算素材包大小…');const P=await packCollect($('packBgm').checked);
+ if(!Object.keys(P.man.spr).length)throw new Error('還沒有素材可以匯出：先選擇 .grf 檔，讀完再匯出。');
+ const est=await packEstimate(P);packP=P;
+ $('packEst').textContent='預估約 '+packMB(est)+'（'+packCounts(P.cnt)+'）';$('packBox').style.display='';packMsg('大小算好了，按「下載素材包」開始打包。')});
+$('packOut').onclick=packPrep;
+$('packBgm').onchange=packPrep;
+$('packGo').onclick=()=>packRun(async()=>{const P=packP;if(!P)return;
+ const z=await packBuild(P,f=>packMsg('打包中… '+Math.round(f*100)+'%'));
+ if(packUrl)URL.revokeObjectURL(packUrl);packUrl=URL.createObjectURL(z);
+ const a=$('packLink');a.href=packUrl;a.download='ro-assets-'+BUILD+'.zip';a.style.display='';a.click();
+ packP=null;$('packBox').style.display='none';
+ packMsg('素材包打包好了，開始下載：'+a.download+'（'+packMB(z.size)+'）。瀏覽器沒有開始下載的話，點上面的「點這裡存檔」。傳到自己的手機後按「匯入素材包」。只給自己的裝置用，請不要公開分享。')});
+$('packIn').onclick=$('packIn2').onclick=()=>$('packFile').click();
+$('packFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)packRun(()=>packImport(f))};
 
 // 背景畫面：開始前先畫一個空場地
 G=null;
