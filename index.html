@@ -2731,7 +2731,7 @@ function shopStock(){
 }
 function renderShop(){
  const items=shopStock();
- $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・今天還能買 '+(3-(meta.shopBought||0))+'／3 件・每小時整點換貨';
+ $('shopInfo').textContent='點數 '+meta.zeny.toLocaleString()+'・這個小時還能買 '+(3-(meta.shopBought||0))+'／3 件・每小時整點換貨並重置次數';
  $('shopList').innerHTML=items.map((it,i)=>{
   const price=Math.round(gearPrice(it)*1.8);
   return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
@@ -2739,7 +2739,7 @@ function renderShop(){
    <button class="btn" data-buy="${i}" ${it.sold?'disabled':''}>${it.sold?'已售出':'購買'}</button></div>`}).join('');
  $('shopList').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
   const it=items[+b.dataset.buy],price=Math.round(gearPrice(it)*1.8);
-  if((meta.shopBought||0)>=3){toast('今天買滿 3 件了');return}
+  if((meta.shopBought||0)>=3){toast('這個小時已經買滿 3 件，整點換貨後再來');return}
   if(meta.zeny<price){toast('點數不夠');return}
   if(meta.bag.length>=BAG_MAX){toast('背包滿了');return}
   meta.zeny-=price;it.sold=1;meta.shopBought=(meta.shopBought||0)+1;meta.bag.push(it);
