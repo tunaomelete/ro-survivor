@@ -137,7 +137,7 @@ button{font:inherit;cursor:pointer}
 .thumb.sel{outline:3px solid var(--gold);background:#ffe9a8}
 .thumb.locked{filter:grayscale(.9);opacity:.6}
 #login,#start{z-index:41}#menu,#shop,#char{z-index:45} /* 蓋過左下聊天框（z 40），不然選單底部按鈕被擋住 */
-#toast{z-index:60;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;font-weight:700;display:none;pointer-events:none;text-align:center}
+#toast{white-space:pre-line;z-index:60;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;font-weight:700;display:none;pointer-events:none;text-align:center}
 body:has(.ov.on) :is(#hud,#dpsPanel,#skillBar,#bossBar,#chatBox){visibility:hidden!important}
 body.inrun #chatBox{display:none}
 #toast{pointer-events:none}
@@ -164,6 +164,7 @@ body:has(#lvup.on,#chest.on) #toast{top:6px!important;bottom:auto!important}
   <button id="spdBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px" title="目前的遊戲速度，點一下切換 1x／2x">速度 1x</button>
   <button id="miniMinus" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">地圖－</button>
   <button id="miniPlus" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">地圖＋</button>
+  <button id="escBtn" title="選單：保存、特效、傷害數字、聲音（快捷鍵 Esc）" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">選單</button>
   <button id="autoBtn" title="自動選技能、自動開寶箱（通關該週目後解鎖）" style="display:none">自動 🔒</button>
   <button id="lvBtn" title="選累積的升級（快捷鍵 U）" style="display:none">⬆ ×0</button>
   <button id="chestBtn" title="打開保留的寶箱（快捷鍵 H）" style="display:none">🎁 ×0</button>
@@ -174,7 +175,7 @@ body:has(#lvup.on,#chest.on) #toast{top:6px!important;bottom:auto!important}
   <button id="charBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">角色</button>
   <button id="soundBtn" title="音樂／音效開關" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">🔊</button>
   <button id="tradeBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">🤝 交易</button><button id="pvpBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px">⚔ PvP</button>
-  <button id="pauseBtn" title="裝備・背包・材料・卡片（快捷鍵 Tab／Esc，主城才能開）">🎒 背包</button>
+  <button id="pauseBtn" title="裝備・背包・材料・卡片（快捷鍵 Tab，主城才能開）">🎒 背包</button>
 </div>
 <div id="joy"><i></i></div>
 <div id="toast"></div>
@@ -249,7 +250,7 @@ body:has(#lvup.on,#chest.on) #toast{top:6px!important;bottom:auto!important}
 </div></div>
 
 <div class="ov" id="chest"><div class="pn">
-  <h2 id="chestTitle">🎁 寶箱！</h2><p>選一個獎勵</p>
+  <h2 id="chestTitle">🎁 寶箱！</h2><p>選一個獎勵　<b id="chLeft"></b></p>
   <div id="chestGod" class="slot" style="margin:0 0 10px"></div>
   <div class="grid" id="chestOpts"></div>
   <label class="note" style="display:block;margin:8px 0"><input type="checkbox" id="chLock"> 停用神格切換：之後的寶箱不再出現其他神格（同一個神格仍可升階）</label>
@@ -266,7 +267,8 @@ body:has(#lvup.on,#chest.on) #toast{top:6px!important;bottom:auto!important}
   <div class="grid" id="lvOpts" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
   <div class="row" style="justify-content:center">
    <button class="btn" id="lvReroll">重抽整組</button>
-   <button class="btn alt" id="lvSkip">放棄（+300 點）</button><button class="btn alt" id="lvSkipAll" style="display:none">全部跳過</button></div>
+   <button class="btn alt" id="lvSkip">放棄（+300 點）</button><button class="btn alt" id="lvMergeBtn" style="display:none"></button></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="lvSave">先保存，之後再選</button></div>
   <label style="display:block;text-align:center;margin-top:8px;color:#cfe0ff"><input type="checkbox" id="lvAuto"> <span id="lvAutoT"></span></label>
 </div></div>
 
@@ -312,6 +314,8 @@ body:has(#lvup.on,#chest.on) #toast{top:6px!important;bottom:auto!important}
  <div id="gachaLog" style="text-align:left;font-size:12px;max-height:140px;overflow:auto;margin-top:8px"></div>
  <div class="row"><button class="btn alt" id="gachaClose">關閉</button></div>
 </div></div>
+<div class="ov" id="settle"><div class="pn" style="max-width:520px"><h2 style="margin-top:0">結算前還有寶箱沒開</h2><p id="settleText" style="line-height:2"></p><div class="row"><button class="btn" id="settleOne">逐個選</button><button class="btn alt" id="settleAll">全部自動選</button></div></div></div>
+<div class="ov" id="esc" style="z-index:45"><div class="pn" style="max-width:560px"><h2 style="margin-top:0">選單</h2><div id="escBody"></div></div></div>
 <div class="ov" id="dev" style="z-index:50"><div class="pn" style="max-width:900px;width:96%"><h2 style="margin-top:0">測試工具</h2><div id="devBody"></div><div class="row" style="justify-content:center"><button class="btn" id="devClose">關閉（F2）</button></div></div></div>
 <div id="devTag" style="display:none;position:fixed;left:50%;top:50px;transform:translateX(-50%);z-index:4;background:#a02020;color:#fff;font-size:12px;padding:2px 10px;border-radius:8px;pointer-events:none"></div>
 <div id="verTag" style="position:fixed;right:6px;bottom:2px;z-index:5;color:#ffffffa0;font-size:11px;text-shadow:0 1px 2px #000;cursor:default"></div>
@@ -1536,7 +1540,7 @@ function gearDisplayName(g){
  const adj=GEAR_ADJ[seed%GEAR_ADJ.length],nouns=(g.sl==='武器'&&WT[g.wt]?WT[g.wt].nouns:null)||GEAR_NOUN[g.sl]||[g.sl];
  return adj+nouns[seed%nouns.length];
 }
-const gearName=g=>`<b style="color:${Q_COLOR[g.q]}">${gearDisplayName(g)}・${QUALITY[g.q]}</b>${wtTag(g)} ${gsTag(gearGs(g))}`;
+const gearName=g=>`${gearIcon(g)} <b style="color:${Q_COLOR[g.q]}">${gearDisplayName(g)}・${QUALITY[g.q]}</b>${wtTag(g)} ${gsTag(gearGs(g))}`;
 const slotFx=sl=>{const b=SLOT_BASE[sl];if(!b)return null;const m=refineMul(meta.refine[sl]||0)*starMul(meta.star[sl]||0)*QUALITY_MUL[(meta.gear[sl]||{}).q|0],fx={};for(const[k,v]of Object.entries(b))fx[k]=v*m;return fx};
 // 卡片：原值、部位、分級參考 RO倖存者（HANS）粉絲維基 hans-ro-fanwiki.github.io 公開整理的資料（2026-12 版）。
 // fx 是「一般」階的原值；tier：normal 一般卡、mini 小王卡、mvp 王卡。
@@ -2072,6 +2076,7 @@ let KEY='rolike-meta-v1'+(ACCT?':'+ACCT:''); // 每個帳號一份存檔；訪�
 let meta={cards:[],equip:{},seen:{},lapOpen:0,lap:0,zeny:0,refine:{},star:{},mats:{},medal:0,gear:{},bag:[],items:{fly:5,bfly:1}};
 try{const s=localStorage.getItem(KEY);if(s)meta=Object.assign(meta,JSON.parse(s))}catch(e){}
 const diffLvOf=()=>Object.assign({count:5,dmg:5,hp:5,speed:5,event:5,lv:1},meta.diffLv||{});
+const FX_MODE=['關閉','精簡','完整'],NUM_MODE={all:'全部',big:'只顯示大傷害',off:'關閉'};
 const AUTO_LV={new:'優先新技能',enh:'優先強化技能',stat:'優先能力值',zeny:'全部放棄換點數'},AUTO_CH={god:'優先神格',buff:'優先加成藥水',enh:'優先技能強化',gear:'優先裝備',card:'優先卡片',zeny:'優先點數',medal:'優先勳章'};
 // 舊存檔轉換：蜂后卡→蟻后卡；卡片部位改過，插錯部位的卡退回收藏
 function fixMeta(){
@@ -2113,6 +2118,8 @@ function fixMeta(){
  if(typeof meta.endless!=='boolean')meta.endless=false;
  {const a=meta.auto||{};meta.auto={on:a.on!==false,lv:AUTO_LV[a.lv]?a.lv:'new',chest:AUTO_CH[a.chest]?a.chest:'god',hold:!!a.hold}}
  meta.godLock=!!meta.godLock;
+ {const v=meta.save||{};meta.save={lv:!!v.lv,ch:v.ch===undefined?!!meta.auto.hold:!!v.ch}} // 自動保存：升級、寶箱分開設定
+ meta.fx=[0,1,2].includes(meta.fx)?meta.fx:2;meta.num=NUM_MODE[meta.num]?meta.num:'all';meta.dps=meta.dps!==false;
  {const d=meta.autoDis||{};meta.autoDis={q:[-1,0,1,2].includes(d.q)?d.q:1,always:!!d.always}}
  if(meta.diffLv){const L=diffLvOf();for(const k in L)L[k]=Math.max(1,Math.min(k==='lv'?20:10,Math.round(+L[k])||1));meta.diffLv=L}
  if(!['none','fast','horde','noheal'].includes(meta.challenge))meta.challenge='none';
@@ -2152,7 +2159,9 @@ addEventListener('resize',resize);resize();
 const keys={};
 // Esc 先關最上面的視窗；都沒開才打開背包
 function escClose(){const on=id=>$(id).classList.contains('on');
- if(on('lvup')||on('chest')||on('over')||on('login')||on('start'))return true;
+ if(on('esc')){closeEsc();return true}
+ if(on('lvup')){$('lvSave').click();return true}if(on('chest')){if($('chestKeep').style.display!=='none')$('chestKeep').click();return true}
+ if(on('over')||on('settle')||on('login')||on('start'))return true;
  if(on('maps')){closeMaps();return true}if(on('char')){closeChar();return true}if(on('menu')){closeMenu();return true}
  for(const id of ['dev','shop','gacha','wiki','pvp'])if(on(id)){if(id==='dev'){closeDev();return true}$(id).classList.remove('on');paused=false;last=performance.now();return true}
  return false}
@@ -2175,7 +2184,8 @@ addEventListener('keydown',e=>{const tg=e.target;
   if(e.key==='m'||e.key==='M'){meta.mini=!meta.mini;saveMeta();return}
  if(e.key==='f'||e.key==='F'){useFlyWing();return}
  if(e.key==='b'||e.key==='B'){useButterflyWing();return}
- if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();toggleMenu()}
+ if(e.key==='Escape'){e.preventDefault();openEsc();return}
+ if(e.key==='Tab'){e.preventDefault();toggleMenu()}
  if((e.key==='e'||e.key==='E'||e.key==='Enter')&&G&&G.hub&&G.nearNpc&&!paused){e.preventDefault();npcAct()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy=null;joyEl.style.display='none'});
@@ -2404,6 +2414,59 @@ const SKICON={sw_break:'kn_chargeatk',mg_shift:'wl_whiteimprison',al_step:'al_te
 };
 let SKICON_IMG={};
 // RO 的 BMP 圖示用洋紅色（#FF00FF）當透明色：去掉洋紅底，轉成透明 PNG 的 data URL
+// 介面圖全部從使用者自己的 GRF 讀，快取在 MAPDB 'ui'（key → dataURL）。[檔名結尾, 第幾格]
+const UI_SRC={miss:['이팩트\\msg.spr',0],crit:['이팩트\\msg.spr',3],nK:['이팩트\\숫자.spr',10],nM:['이팩트\\숫자.spr',11],stun:['이팩트\\status-stun.spr',0],
+ ch0:['아이템\\나무보물상자.spr',0],ch1:['아이템\\은보물상자.spr',0],ch2:['아이템\\금보물상자.spr',0]};
+for(let i=0;i<10;i++)UI_SRC['n'+i]=['이팩트\\숫자.spr',i];
+for(let i=0;i<9;i++)UI_SRC['mvp'+i]=['이팩트\\mvp.spr',i];
+for(let i=0;i<8;i++)UI_SRC['over'+i]=['이팩트\\gameover.spr',i];
+for(const[k,n]of Object.entries({fly:'파리의날개',bfly:'나비의날개',ore:'에르늄',ore2:'고농축에르늄',bag:'모험가배낭',card:'이름없는카드',
+ w_sword:'소드',w_twohand:'투핸드소드',w_spear:'스피어',w_dagger:'나이프',w_katar:'카타르',w_staff:'완드',w_bow:'보우',w_instrument:'바이올린',w_mace:'메이스',w_knuckle:'너클더스터',w_axe:'배틀액스',w_kick:'진홍색각반',w_huuma:'로얄풍마수리검',w_gun:'식스슈터',
+ s_頭部:'헬름',s_鎧甲:'메일',s_披肩:'후드',s_盾牌:'쉴드',s_鞋子:'부츠',s_飾品:'링'}))UI_SRC[k]=['item\\'+n+'.bmp',-1];
+let UI_IMG={};const UI_EL={};
+const uiEl=k=>{const u=k==='magnet'?SKICON_IMG.greed:UI_IMG[k];if(!u)return null;let e=UI_EL[k];if(!e||e.u!==u){e=UI_EL[k]={u,im:new Image()};e.im.src=u}return e.im.complete&&e.im.width?e.im:null};
+const uiIcon=(k,px,alt)=>{const u=k==='magnet'?SKICON_IMG.greed:UI_IMG[k];return u?`<img src="${u}" alt="" style="height:${px}px;vertical-align:middle;image-rendering:pixelated">`:alt};
+const gearIcon=g=>uiIcon(g.sl==='武器'?'w_'+(WT[g.wt]?g.wt:'sword'):'s_'+g.sl,20,'');
+function setUi(o){UI_IMG=o||{};for(const k in NUM_TINT)delete NUM_TINT[k];if($('escBtn')){try{wingUi();chestBtnUi()}catch(e){}}}
+async function loadUi(grfs,cache){
+ const out={...cache},need=new Map();for(const[k,[f]]of Object.entries(UI_SRC))if(!out[k])need.set(f,null);
+ if(need.size)for(const g of grfs)for(const[n,e]of g.files){const p=n.split('\\').slice(-2).join('\\');if(need.has(p)&&!need.get(p)&&!n.includes('\\로브\\'))need.set(p,[g,e])}
+ const spr={};for(const[k,[f,i]]of Object.entries(UI_SRC)){const h=need.get(f);if(out[k]||!h)continue;
+  try{if(i<0){const b=await grfGet(h[0],h[1]);out[k]=await iconKey(await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(new Blob([b],{type:'image/bmp'}))}))}
+   else{const im=(spr[f]=spr[f]||sprImages(await grfGet(h[0],h[1])))[i];if(!im)continue;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0);out[k]=c.toDataURL()}}catch(e){console.warn(k,e)}}
+ return out}
+// ---------- 傷害數字（原版 숫자.spr；沒讀 GRF 時用同尺寸的像素字） ----------
+const NUM_TINT={},PIX_NUM=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
+const NUM_COL={w:'#ffffff',c:'#ffe14a',m:'#ff5a4a',h:'#8dff96'};
+function pixGlyph(ch){const c=document.createElement('canvas');c.width=10;c.height=14;const q=c.getContext('2d');let P=PIX_NUM[+ch];if(ch==='K')P='101101110101101';if(ch==='M')P='101111111101101';
+ for(const[col,o]of[['#000',1],['#fff',0]]){q.fillStyle=col;for(let i=0;i<15;i++)if(P[i]==='1')q.fillRect(2+i%3*2-o,2+(i/3|0)*2-o,2+o*2,2+o*2)}return c}
+function numGlyph(ch,col){const key=ch+col;let t=NUM_TINT[key];if(t)return t;const im=uiEl('n'+ch);if(!im&&UI_IMG['n'+ch])return null; // 圖還在解碼
+ const src=im||pixGlyph(ch);t=document.createElement('canvas');t.width=src.width;t.height=src.height;const q=t.getContext('2d');q.drawImage(src,0,0);
+ if(col!=='w'){q.globalCompositeOperation='multiply';q.fillStyle=NUM_COL[col];q.fillRect(0,0,t.width,t.height);q.globalCompositeOperation='destination-in';q.drawImage(src,0,0)}
+ return NUM_TINT[key]=t}
+const numStr=v=>typeof v==='number'?(v>=1e9?Math.floor(v/1e6)+'M':v>=1e6?Math.floor(v/1e3)+'K':String(v)):String(v).replace(/[+-]/g,'');
+// 數字從頭上彈出、往上跳再落下；同一隻怪短時間連續受傷會錯開
+function numTick(dt){for(const n of G.nums){
+  if(!n.L){n.L=n.t=n.c?1.05:.85;n.vx=rnd(-26,26);n.vy=n.c?-260:-225;n.y-=8}
+  if(n.d>0){n.d-=dt;continue}n.t-=dt;n.x+=n.vx*dt;n.y+=n.vy*dt;n.vy+=540*dt}
+ G.nums=G.nums.filter(n=>n.t>0)}
+function pushHit(m,dmg,crit){if(SIM||meta.num==='off')return;const v=Math.round(dmg),av=G.nAvg=(G.nAvg||v)*.97+v*.03;if(meta.num==='big'&&v<av*1.8)return;
+ m.nq=G.t-(m.nt===undefined?-9:m.nt)<.22?Math.min(7,(m.nq||0)+1):0;m.nt=G.t;const q=m.nq;
+ G.nums.push({x:m.x+(q?((q*2)%5-2)*13:0),y:m.y-m.def.r-(q%3)*9,v,c:crit?1:0,t:.85,d:q*.045})}
+function drawNums(inView){
+ if(meta.num==='off')return;cx.imageSmoothingEnabled=false;
+ for(const n of G.nums){if(n.d>0||!n.L||!inView(n.x,n.y))continue;
+  const age=n.L-n.t,pop=age<.12?1.6-age*5:1,k=(n.c?2.9:n.me?2.3:2)*pop,str=numStr(n.v);cx.globalAlpha=Math.min(1,n.t*4);
+  if(str==='Miss'){const im=uiEl('miss');if(im)cx.drawImage(im,n.x-im.width*.75,n.y-im.height,im.width*1.5,im.height*1.5);else{cx.font='bold 18px sans-serif';cx.fillStyle='#fff';cx.strokeStyle='#000';cx.lineWidth=4;cx.strokeText('Miss',n.x,n.y);cx.fillText('Miss',n.x,n.y)}continue}
+  if(!/^\d+[KM]?$/.test(str))continue;
+  const col=n.heal?'h':n.me?'m':n.c?'c':'w',L=[...str].map(c=>numGlyph(c,col));if(L.some(x=>!x))continue;
+  let w=0;for(const im of L)w+=(im.width-1)*k;
+  if(n.c&&!n.me){const st=uiEl('crit');if(st){const a=cx.globalAlpha,z=Math.max(1.1,(w+26)/st.width);cx.globalAlpha=a*.85;cx.drawImage(st,n.x-st.width*z/2,n.y-10*k/2-st.height*z*.52,st.width*z,st.height*z);cx.globalAlpha=a}}
+  let x=n.x-w/2;for(const im of L){cx.drawImage(im,x,n.y-im.height*k,im.width*k,im.height*k);x+=(im.width-1)*k}}
+ // 暈眩的星星、MVP 彩帶
+ const st=uiEl('stun');cx.globalAlpha=1;if(st&&meta.fx){let n=0;for(const m of G.mobs)if(m.stun>.15&&inView(m.x,m.y)&&n++<40)for(let i=0;i<3;i++){const a=G.t*5+i*2.1;cx.drawImage(st,m.x+Math.cos(a)*13-6,m.y-m.def.r*2-12+Math.sin(a)*4,12,12)}}
+ if(G.mvpT>0){const im=uiEl('mvp'+Math.min(8,Math.floor((3-G.mvpT)*7)));if(im)cx.drawImage(im,G.p.x-im.width*.75,G.p.y-190,im.width*1.5,im.height*1.5)}
+ cx.imageSmoothingEnabled=true}
 function iconKey(url){return new Promise(res=>{const im=new Image();im.onload=()=>{try{
  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
  const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4)if(p[i]>=250&&p[i+1]<=6&&p[i+2]>=250)p[i+3]=0;
@@ -2472,7 +2535,7 @@ function makeG(cls,map,lap,hub){
   p:{x:0,y:0,hp:cls.hp,face:0,inv:0,dir:0,at:0,atk:0,atkLen:0,moving:false,hurt:0},
   up:{hp:0,spd:0,dmg:0,as:0,area:0,crit:0,regen:0,armor:0,proj:0,pierce:0,steal:0,magnet:0,skill:0},
   mobs:[],shots:[],gems:[],fx:[],parts:[],sfx:[],nums:[],zones:[],corpses:[],ants:[],antT:3,dead:0,deadT:0,
-  atkT:0,skT:{},spawnT:0,bossIdx:0,drops:[],st:null,stat:null,zeny:0,mats:{},medal:0,gear:[],merc:null,mst:null,mercXp:0,flow:null,npc:null,bxp0:0,pet:null,delayFx:[],chests:[],kept:[],loot:{},eliteT:60,treasure:[],buffs:{},god:null,pb:{},evT:80,pendLv:0,lvNext:0,chOpen:[0,0,0],pickups:[],evo:{},enh:{},runSk:{},reroll:3,dmgBy:{},dmgLog:[],dmgTotal:0,curSrc:'普攻',magnetN:3};
+  atkT:0,skT:{},spawnT:0,bossIdx:0,drops:[],st:null,stat:null,zeny:0,mats:{},medal:0,gear:[],merc:null,mst:null,mercXp:0,flow:null,npc:null,bxp0:0,pet:null,delayFx:[],chests:[],kept:[],loot:{},eliteT:60,treasure:[],buffs:{},god:null,pb:{},evT:80,pendLv:0,lvNext:0,lvSaved:0,chSaved:0,boxes:[],spI:0,chOpen:[0,0,0],pickups:[],evo:{},enh:{},runSk:{},reroll:3,dmgBy:{},dmgLog:[],dmgTotal:0,curSrc:'普攻',magnetN:3};
 }
 // 出發探險：mapId 不給就用上次選的地圖
 function newRun(cls,mapId){
@@ -2541,7 +2604,7 @@ async function goHub(cls){await loadWorld(townDef().id);newHub(cls)}
 function spawnMob(def,boss,forceElite){
  const L=LAPS[G.lap],sc=(1+G.t/(L.grow||150))*L.hp*G.map.mul.hp*(G.dun?G.dun.diff.hp:1);
  let x,y;const c=spawnCell();
- if(c){x=c.x;y=c.y}else{const a=Math.random()*Math.PI*2,d=Math.max(W,H)*.6+60;x=G.p.x+Math.cos(a)*d;y=G.p.y+Math.sin(a)*d}
+ if(c){x=c.x;y=c.y}else{const a=((G.spI=(G.spI+5)%997)%SECT+Math.random())/SECT*Math.PI*2,d=Math.max(W,H)*.6+60;x=G.p.x+Math.cos(a)*d;y=G.p.y+Math.sin(a)*d}
  const er=(diffOf().event+curseVal('elite')*50)*tu('chest'),elite=forceElite||(!boss&&G.t>G.eliteT&&Math.random()<.02*er);if(elite&&!boss)G.eliteT=G.t+Math.max(6,(20+Math.random()*14)/er); // 精英怪：2%，血量 8 倍、必掉卡＋寶箱
  const hp=def.hp*sc*tu('mobHp')*(boss?tu('bossHp'):1)*(elite?8:1)*diffOf().hp*(boss?1+curseVal('boss'):1+curseVal('skin'));
  G.mobs.push({def,boss:!!boss,elite,x,y,hp,max:hp,hit:0,stun:0,kb:{x:0,y:0},dir:0,at:Math.random()*2,atk:0,atkLen:0,hurt:0,hurtLen:0});
@@ -2552,13 +2615,14 @@ function spawnMob(def,boss,forceElite){
 // 怪潮：包圍（一圈圍上來）、衝鋒（一群快怪）、自爆（靠近後閃紅圈，要拉開距離）
 function hordeEvent(){
  const ids=G.map.mobs,step=300/ids.length,open=Math.min(ids.length,1+Math.floor(G.t/step)),def=MOBDEF[ids[Math.max(0,open-1-(Math.random()*3|0))]];
- const n=Math.min(60,Math.round((8+G.t/22)*Math.sqrt(diffOf().count)*(LAPS[G.lap].cnt||1)*1.2)),kind=['ring','rush','bomb'][Math.random()*3|0],p=G.p,c=spawnCell(),a0=Math.random()*7;
+ const n=Math.min(60,Math.round((8+G.t/22)*Math.sqrt(diffOf().count)*(LAPS[G.lap].cnt||1)*1.2)),kind=['ring','rush','bomb'][Math.random()*3|0],p=G.p,a0=Math.random()*7,gs=[0,1,2,3].map(k=>spawnCell((k+a0/7)/4%1));
  for(let i=0;i<n&&G.mobs.length<440;i++){
-  if(kind==='bomb'&&i>=n*.45)break;const m=spawnMob(def);
+  if(kind==='bomb'&&i>=n*.45)break;const m=spawnMob(def),c=gs[i%4];
   if(kind==='ring'){const a=a0+i/n*Math.PI*2,x=p.x+Math.cos(a)*400,y=p.y+Math.sin(a)*400;if(!MAPW||walkAt(x,y)){m.x=x;m.y=y}}
-  else if(c){m.x=c.x+(Math.random()-.5)*120;m.y=c.y+(Math.random()-.5)*120;if(MAPW&&!walkAt(m.x,m.y)){m.x=c.x;m.y=c.y}}
+  else if(!c){const a=a0+(i%4)*Math.PI/2+(Math.random()-.5)*.3;m.x=p.x+Math.cos(a)*(480+Math.random()*80);m.y=p.y+Math.sin(a)*(480+Math.random()*80)}
+  else{m.x=c.x+(Math.random()-.5)*120;m.y=c.y+(Math.random()-.5)*120;if(MAPW&&!walkAt(m.x,m.y)){m.x=c.x;m.y=c.y}}
   if(kind==='rush')m.rush=6;if(kind==='bomb')m.bomb=1}
- G.evN=(G.evN||0)+1;toast({ring:'⚠ 怪潮：'+def.name+'把你包圍了！',rush:'⚠ 怪潮：一群'+def.name+'衝過來了！',bomb:'⚠ 怪潮：自爆'+def.name+'靠近，看到紅圈就拉開距離！'}[kind])}
+ G.evN=(G.evN||0)+1;toast({ring:'⚠ 怪潮：'+def.name+'把你包圍了！',rush:'⚠ 怪潮：一群'+def.name+'從四面衝過來了！',bomb:'⚠ 怪潮：自爆'+def.name+'靠近，看到紅圈就拉開距離！'}[kind])}
 const mobHit=m=>Math.max(1,m.def.dmg*LAPS[G.lap].dmg*G.map.mul.dmg*(G.dun?G.dun.diff.dmg:1)*diffOf().dmg*tu('mobDmg')*(1+(m.boss?curseVal('boss'):curseVal('fang')))*(1+G.t/300)*(m.weakT>0?1-(m.weakP||0):1)-G.st.armor)*(1-G.st.dr);
 function bombTick(m,d,dt){
  if(m.fuse===undefined){if(d<75&&m.stun<=0){m.fuse=.9;G.fx.push({k:'ring',x:m.x,y:m.y,r:95,t:.9,c:'#ff3a2a'})}return false}
@@ -2631,10 +2695,15 @@ function flowUpdate(){
    d[j]=di;q[t++]=j;const e2=(nc-R)**2+(nr-R)**2;if(e2>=r2a&&e2<r2b)far.push(j)}}
  F.n=t;
 }
-// 生怪位置：畫面外、走得到玩家的格子（區域太小就挑比較遠的格子）
-function spawnCell(){
+// 生怪位置：畫面外、走得到玩家的格子（區域太小就挑比較遠的格子）。四周分成 12 個方向輪流出，不會擠在同一邊
+const SECT=12;
+function flowSect(F){
+ if(F.sc===F.c&&F.sr===F.r&&F.sec)return F.sec;F.sc=F.c;F.sr=F.r;const S=F.S,R=F.R,sec=Array.from({length:SECT},()=>[]),far=F.far.length?F.far:Array.from(F.q.subarray(Math.floor(F.n*.6),F.n));
+ for(const j of far){const r=(j/S)|0,c=j-r*S;sec[Math.floor((Math.atan2(r-R,c-R)/(Math.PI*2)+1)*SECT)%SECT].push(j)}
+ return F.sec=sec.filter(x=>x.length)}
+function spawnCell(dir){
  if(!MAPW)return null;flowUpdate();const F=G.flow;if(!F||F.n<2)return null;
- const j=F.far.length?F.far[Math.floor(Math.random()*F.far.length)]:F.q[Math.floor(F.n*(.6+Math.random()*.4))%F.n];
+ const sec=flowSect(F);if(!sec.length)return null;const L=sec[dir===undefined?(G.spI=(G.spI+5)%997)%sec.length:Math.floor(dir*sec.length)%sec.length],j=L[Math.random()*L.length|0];
  const r=(j/F.S)|0,c=j-r*F.S;return{x:(c+F.x0+.5)*CELL+(Math.random()-.5)*12,y:(r+F.y0+.5)*CELL+(Math.random()-.5)*12};
 }
 // 怪物（或傭兵）要往哪走：寫進 o.tx、o.ty
@@ -2969,7 +3038,7 @@ function hubUpdate(dt){
    const gb=$('goBtn');if(gb&&nearObj)gb.textContent=nearObj.name+'：'+nearObj.hint}
  for(const f of G.fx)f.t-=dt;G.fx=G.fx.filter(f=>f.t>0);
  fxTick(dt);
- for(const n of G.nums){n.t-=dt;n.y-=30*dt}G.nums=G.nums.filter(n=>n.t>0);
+ numTick(dt);if(G.mvpT>0)G.mvpT-=dt;
 }
 function hubUi(){
  const hub=!!(G&&G.hub);$('goBtn').style.display=hub&&G.nearNpc?'':'none';
@@ -3034,7 +3103,8 @@ function drawNpc(){
 const WIKI=[
  ['新手快速上手','跟卡普拉職員出發選地圖，撿經驗球升級選技能，撐過 10 分鐘打倒所有頭目通關。升級選項有本職業主動技能，可以解鎖或專屬強化；重抽每局 3 次，也可以放棄換點數。Job Lv 40 二轉；Base 99＋Job 50 三轉；Base 150＋Job 50 四轉。'],
  ['難度與掉落','出發清單有六條滑桿：怪物數量、事件數量、速度、血量、傷害各 Lv1～10，關卡等級 Lv1～20。六條合起來是難易度分數，分數越高，專屬秘寶的掉率成倍往上，點數、卡片和一般裝備也會增加。結算會顯示分數和倍率。'],
- ['自動選擇','通關某張地圖的某個週目後，再打那個週目就能自動選技能、自動開寶箱。策略在出發清單設定，局內可以用上方「自動」按鈕開關。沒解鎖時，累積太多級會合併成最多三次選擇。'],
+ ['自動選擇','通關某張地圖的某個週目後，再打那個週目就能自動選技能、自動開寶箱。策略在出發清單設定，局內可以用上方「自動」按鈕開關。升級和寶箱都可以「先保存」，之後按 U、H 或上方按鈕打開；Esc 選單可以分別設定自動保存。'],
+ ['選單','按 Esc 或上方「選單」：升級／寶箱自動保存、技能特效（完整／精簡／關閉）、傷害數字（全部／只顯示大傷害／關閉）、輸出統計、聲音、速度。'],
  ['周目','通關一張地圖解鎖下一周目，怪更強、掉改卡（改、改²…改⁵），卡片效果倍增。共六周目。'],
  ['章節','第一章普隆德拉周邊、第二章斐揚吉芬海底、第三章迷宮沙漠金字塔教堂、第四章時鐘塔熔岩冰洞深淵之湖。裝備分數夠才能進後面的圖。'],
  ['怪物掉落','每種怪有自己的專屬秘寶、素材和卡片，圖鑑可以按地圖查或搜尋。專屬秘寶很少見：精英和頭目約 10%、MVP 約 5%（一定是傳說），小怪極低；難易度分數越高掉率越高。精英、頭目、MVP 必掉自己的卡片，頭目和 MVP 另外必掉一件一般裝備。素材集滿可以在圖鑑打造那隻怪的專屬裝備。'],
@@ -3116,7 +3186,7 @@ function renderShop(){
   const price=Math.round(gearPrice(it)*1.8);
   return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
    <span style="flex:1"><b>${gearDisplayName(it)+'・'+QUALITY[it.q]}</b> ${gsTag(gearGs(it))} ${gsDiff(gearGs(it)-gearGs(meta.gear[it.sl]))} <span class="note">${it.sl}・${price.toLocaleString()} 點</span></span>
-   <button class="btn" data-buy="${i}" ${it.sold?'disabled':''}>${it.sold?'已售出':'購買'}</button></div>`}).join('')+'<h3 style="margin:12px 0 4px">道具（不限量）</h3>'+Object.entries(WINGS).map(([id,w])=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="flex:1"><b>${w.name}</b> <span class="note">有 ${meta.items[id]} 個・${w.price.toLocaleString()} 點・${w.desc}</span></span><button class="btn" data-wing="${id}|1" ${meta.zeny>=w.price?'':'disabled'}>買 1</button><button class="btn alt" data-wing="${id}|10" ${meta.zeny>=w.price*10?'':'disabled'}>買 10</button></div>`).join('');
+   <button class="btn" data-buy="${i}" ${it.sold?'disabled':''}>${it.sold?'已售出':'購買'}</button></div>`}).join('')+'<h3 style="margin:12px 0 4px">道具（不限量）</h3>'+Object.entries(WINGS).map(([id,w])=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="flex:1">${uiIcon(id,22,'')} <b>${w.name}</b> <span class="note">有 ${meta.items[id]} 個・${w.price.toLocaleString()} 點・${w.desc}</span></span><button class="btn" data-wing="${id}|1" ${meta.zeny>=w.price?'':'disabled'}>買 1</button><button class="btn alt" data-wing="${id}|10" ${meta.zeny>=w.price*10?'':'disabled'}>買 10</button></div>`).join('');
  $('shopList').querySelectorAll('[data-wing]').forEach(b=>b.onclick=()=>{const[id,n]=b.dataset.wing.split('|'),c=WINGS[id].price*+n;if(meta.zeny<c)return;meta.zeny-=c;meta.items[id]+=+n;saveMeta();renderShop();wingUi();toast(WINGS[id].name+' +'+n)});
  $('shopList').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
   const it=items[+b.dataset.buy],price=Math.round(gearPrice(it)*1.8);
@@ -3523,7 +3593,7 @@ function renderMaps(){
  const A=meta.auto,sel=(id,o,v)=>`<select id="${id}" style="padding:6px;border-radius:8px">${Object.entries(o).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('')}</select>`;
  const autoBar=`<details class="slot" style="margin-bottom:10px"><summary><b>自動選擇、寶箱設定</b> <span class="note">通關過的週目可以自動升級、自動開寶箱（目前：${A.on?AUTO_LV[A.lv]+'／'+AUTO_CH[A.chest]:'關'}）</span></summary>
   <div class="row" style="margin:0;align-items:center"><label class="note"><input type="checkbox" id="auOn" ${A.on?'checked':''}> 能用的時候自動開啟</label><label class="note">升級 ${sel('auLv',AUTO_LV,A.lv)}</label><label class="note">寶箱 ${sel('auCh',AUTO_CH,A.chest)}</label></div>
-  <div class="row" style="margin:6px 0 0"><label class="note"><input type="checkbox" id="auHold" ${A.hold?'checked':''}> 手動時寶箱先收起來，不跳視窗（結束時一次打開）</label><label class="note"><input type="checkbox" id="auLock" ${meta.godLock?'checked':''}> 保護目前的神格（寶箱不再出現其他神格）</label></div></details>`;
+  <div class="row" style="margin:6px 0 0"><label class="note"><input type="checkbox" id="svLv" ${meta.save.lv?'checked':''}> 升級自動保存（不跳視窗，之後按 U 選）</label><label class="note"><input type="checkbox" id="svCh" ${meta.save.ch?'checked':''}> 寶箱自動保存（之後按 H 開）</label><label class="note"><input type="checkbox" id="auLock" ${meta.godLock?'checked':''}> 保護目前的神格（寶箱不再出現其他神格）</label></div></details>`;
  const curseBar=`<div class="slot" style="margin-bottom:10px"><h4>無限之塔・詛咒 <span class="note">點數倍率 ×${curseScore().toFixed(2)}</span></h4>
   ${CURSES.map(c=>`<div style="display:flex;align-items:center;gap:8px;margin:2px 0">
    <span style="flex:1"><b>${c.name}</b> <span class="note">${c.desc}</span></span>
@@ -3538,7 +3608,7 @@ function renderMaps(){
  $('mapList').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{meta.chapter=+b.dataset.ch;saveMeta();renderMaps()});
  $('mapList').querySelectorAll('[data-diff]').forEach(r=>{r.oninput=()=>{r.nextElementSibling.textContent='Lv '+r.value;meta.diffLv=diffLvOf();meta.diffLv[r.dataset.diff]=+r.value;$('dfScore').textContent=diffScore();$('dfDrop').textContent=dropMul().toFixed(2);$('dfRew').textContent=diffReward().toFixed(2)};r.onchange=saveMeta});
  $('mapList').querySelectorAll('[data-dset]').forEach(b=>b.onclick=()=>{const v=DIFF_SET[b.dataset.dset];meta.diffLv=Object.fromEntries(['count','event','speed','hp','dmg','lv'].map((k,i)=>[k,v[i]]));saveMeta();renderMaps()});
- for(const[id,k]of[['auOn','on'],['auHold','hold']])$(id).onchange=e=>{meta.auto[k]=e.target.checked;saveMeta()};
+ $('auOn').onchange=e=>{meta.auto.on=e.target.checked;saveMeta()};for(const[id,k]of[['svLv','lv'],['svCh','ch']])$(id).onchange=e=>{meta.save[k]=e.target.checked;saveMeta()};
  $('auLock').onchange=e=>{meta.godLock=e.target.checked;saveMeta()};$('auLv').onchange=e=>{meta.auto.lv=e.target.value;saveMeta()};$('auCh').onchange=e=>{meta.auto.chest=e.target.value;saveMeta()};
  $('mapList').querySelectorAll('[data-curse]').forEach(b=>b.onclick=()=>{const[id,l]=b.dataset.curse.split(':');meta.curses=meta.curses||{};meta.curses[id]=+l;saveMeta();renderMaps()});
  const eb=$('endlessBtn');if(eb)eb.onclick=()=>{meta.endless=!meta.endless;saveMeta();renderMaps()};
@@ -3566,7 +3636,7 @@ function hurt(m,base,kbx,kby,src){ // src：傭兵的數值（不給就是主人
  {const A=ANIM[m.def.id];if(A&&m.hurt<=0&&m.hp>0){m.hurtLen=Math.min(.35,animDur(A,3,m.dir));m.hurt=m.hurtLen;m.atk=0}}
 if(s.stun&&!m.boss&&Math.random()<s.stun)m.stun=1;if(kbx!==undefined&&!m.boss){m.kb.x+=kbx;m.kb.y+=kby}
  if(!src&&s.steal)G.p.hp=Math.min(s.maxHp,G.p.hp+dmg*s.steal*.05);
- G.nums.push({x:m.x,y:m.y-m.def.r,v:Math.round(dmg),c:crit,t:.7});
+ pushHit(m,dmg,crit);
  if(m.hp<=0&&!m.dead)kill(m);
 }
 function kill(m){
@@ -3579,6 +3649,7 @@ function kill(m){
  if(m.boss||m.elite||Math.random()<.015)G.pickups.push({x:m.x,y:m.y,kind:'magnet',t:0});
  {const z=Math.round(m.def.xp*ZENY_PER_XP*xm*(G.st.zenyMul||1)*CHALLENGES[meta.challenge].zeny*(m.elite?5:1)*diffReward()*tu('zeny')*curseScore()*partyMul());meta.zeny+=z;G.zeny+=z}
  if(m.boss){meta.fest=(meta.fest||0)+1;const got=mvpMats(G.lap),txt=[],md=mvpMedal(G.lap);meta.medal+=md;G.medal+=md;txt.push('遠征勳章 ×'+md);for(const[k,n]of Object.entries(got))if(n>0){meta.mats[k]=(meta.mats[k]||0)+n;G.mats[k]=(G.mats[k]||0)+n;txt.push(k+' ×'+n)}{const it=monGear(m.def.id,G.lap,kind,luck);G.gear.push(it);txt.push(gearDisplayName(it)+'・'+QUALITY[it.q]+giveGear(it))}txt.push(MONGEAR[m.def.id].loot+' ×3');if(Math.random()<.25){const ids=Object.keys(PETS),id=ids[Math.random()*ids.length|0];meta.pet.eggs[id]++;txt.push(PETS[id].egg+'（在選單孵化）')}saveMeta();setTimeout(()=>toast('獲得 '+txt.join('、')),2300)}
+ if(kind==='mvp')G.mvpT=3;
  if(Math.random()<treasureRate(kind,G.st.drop||1))giveTreasure(m.def.id,kind);
  if(m.plg)plagueBurst(m);
  if(m.boss)giveLoot(m.def.id,3);else if(m.elite)giveLoot(m.def.id,2);else if(Math.random()<LOOT_RATE*(G.st.drop||1)*tu('loot'))giveLoot(m.def.id,1);
@@ -3992,7 +4063,7 @@ function applyOpt(o,k=1){
 const LV_RANK={new:{unlock:80,sk:60,stat:40},enh:{unlock:60,sk:80,stat:40},stat:{unlock:60,sk:50,stat:80}},ST_RANK={dmg:9,proj:9,skill:8,as:8,area:7,crit:7,pierce:5,hp:5,armor:5,steal:4,spd:3,regen:2,magnet:2};
 function autoLevels(){
  const w=LV_RANK[meta.auto.lv];let n=0;const got=[];
- while(G.pendLv>0&&n<300){n++;G.pendLv--;if(!w){meta.zeny+=300;G.zeny+=300;continue}
+ while(G.pendLv>G.lvSaved&&n<300){n++;G.pendLv--;if(!w){meta.zeny+=300;G.zeny+=300;continue}
   const v=o=>o.k==='evo'?200:o.tf?95:o.k==='res'?1:o.k==='sk'?(o.attr==='unlock'?(w.unlock+(SK[o.sid].a.dmg!==undefined?5:0)):w.sk):w.stat+(ST_RANK[o.k]||0)+(o.god?15:0);
   const o=upgradeOptions().sort((a,b)=>v(b)-v(a))[0];if(o)got.push(applyOpt(o))}
  calcStats();if(!n||SIM)return;sfx('lvup');const now=performance.now();if(now-(G.autoMsg||0)>2500){G.autoMsg=now;toast('⬆ 自動升級 ×'+n+(w?'：'+got.slice(-2).join('、').replace(/<[^>]*>/g,''):'，換成 '+(n*300).toLocaleString()+' 點'))}}
@@ -4002,19 +4073,36 @@ const autoOn=()=>!!(G&&!G.hub&&!G.pvp&&(SIM||meta.auto.on&&autoUnlocked()));
 const anyOv=()=>!!document.querySelector('.ov.on');
 function tryLevel(force){
  if(!G||G.hub||G.dead||paused||!(G.pendLv>0))return;
- if(autoOn()){autoLevels();return}
- if(anyOv()||!force&&G.lv>=15&&G.t<G.lvNext)return;
+ if(!force){
+  if(meta.save.lv&&!SIM){G.lvSaved=G.pendLv;return} // 自動保存：只累積，不跳視窗
+  if(autoOn()){G.lvSaved=0;autoLevels();return}
+  if(G.pendLv<=G.lvSaved)return;
+  if(anyOv()||G.lv>=15&&G.t<G.lvNext)return;
+ }else{if(anyOv())return;G.lvSaved=0;G.lvForce=true}
  levelUp()}
+// 寶箱：撿到（或磁鐵吸到）先入帳到 G.kept，再一個一個開。G.chSaved＝玩家說要先保存的數量
+function tryChest(force){
+ if(!G||G.hub||G.pvp||G.dead||paused||!G.kept.length)return;
+ if(!force){
+  if(meta.save.ch&&!SIM){G.chSaved=G.kept.length;return}
+  if(!autoOn()&&G.kept.length<=G.chSaved)return;
+  if(autoOn()){G.chSaved=0;const L=G.kept.splice(0).sort((a,b)=>b-a).map(g=>CHESTS[g].n+'：'+takeChest(autoChestPick(draw3(chestPool(g))),g));saveMeta();sfx('card');toast((L.length>1?'自動開了 '+L.length+' 個寶箱\n':'')+L.slice(0,6).join('\n')+(L.length>6?'\n…':''));return}
+  if(anyOv())return;
+ }else{if(anyOv())return;G.chSaved=0}
+ G.kept.sort((a,b)=>a-b);openChest(G.kept.pop())}
 function autoUi(){
  const run=G&&!G.hub&&!G.pvp,b=$('autoBtn'),l=$('lvBtn');b.style.display=run?'':'none';b.textContent=autoUnlocked()?(meta.auto.on?'自動：開':'自動：關'):'自動 🔒';
- l.style.display=run&&G.pendLv>0?'':'none';l.textContent='⬆ ×'+(G&&G.pendLv||0)}
+ l.style.display=run&&G.pendLv>0?'':'none';setHtml(l,'升級 ×'+(G&&G.pendLv||0));chestBtnUi()}
+const setHtml=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h}};
 $('autoBtn').onclick=()=>{if(!autoUnlocked()){toast('通關這張地圖的這個週目，就能自動選技能和開寶箱');return}meta.auto.on=!meta.auto.on;saveMeta();autoUi();toast('自動選擇：'+(meta.auto.on?'開（'+AUTO_LV[meta.auto.lv]+'／'+AUTO_CH[meta.auto.chest]+'）':'關'))};
 $('lvBtn').onclick=()=>tryLevel(true);
-function lvPendUi(){const n=Math.max(0,(G.pendLv||1)-(G.lvK||1)),a=$('lvPend'),b=$('lvSkipAll');a.style.display=b.style.display=n>0?'':'none';a.textContent='後面還有 '+n+' 次升級';b.textContent='全部跳過（+'+((G.pendLv||1)*300).toLocaleString()+' 點）'}
+const lvAvail=()=>Math.max(1,G.pendLv-G.lvSaved);
+function lvPendUi(){const n=lvAvail()-(G.lvK||1),a=$('lvPend'),b=$('lvMergeBtn');a.style.display=n>0||G.lvSaved?'':'none';a.textContent=(n>0?'後面還有 '+n+' 次升級':'')+(G.lvSaved?(n>0?'，':'')+'已保存 '+G.lvSaved+' 次':'');
+ b.style.display=lvAvail()>=4&&!G.lvMerge?'':'none';b.textContent='合併成 3 次選';$('lvSave').textContent='先保存，之後再選（共 '+Math.max(1,G.pendLv)+' 次）'}
 function levelUp(given){
- paused=true;if(!given){sfx('lvup');G.lvK=G.lvCont?Math.max(Math.min(G.lvK,G.pendLv||1),Math.ceil((G.pendLv||1)/3)):Math.max(1,Math.ceil((G.pendLv||1)/3));G.lvCont=0} // 累積很多級時合併，最多選三次
+ paused=true;if(!given){sfx('lvup');G.lvK=G.lvMerge?Math.max(1,Math.min(lvAvail(),G.lvMerge)):1} // 預設一次選一個；按「合併」才一次用掉好幾級
  const K=G.lvK||1,opts=given||upgradeOptions();
- $('lvMerge').textContent=K>1?'累積太多級，這次選的效果 ×'+K+'（一次用掉 '+K+' 級）':'挑選技能（本職業主動技能）';
+ $('lvMerge').textContent=K>1?'合併選擇：這次選的效果 ×'+K+'（一次用掉 '+K+' 級）':'挑選技能（本職業主動技能）';
  $('lvAuto').checked=meta.auto.on;$('lvAuto').disabled=!autoUnlocked();$('lvAutoT').textContent=autoUnlocked()?'之後自動選（'+AUTO_LV[meta.auto.lv]+'）':'通關這個週目後，可以自動選技能和開寶箱';
  $('lvAuto').onchange=e=>{meta.auto.on=e.target.checked;saveMeta()};
  $('lvSavedCards').textContent='卡片 '+(G.lockedOpt?1:0);
@@ -4044,12 +4132,14 @@ function levelUp(given){
   toast('放逐 '+SK[o.sid].name+'，這局不會再出現');levelUp(out)});
  $('lvup').classList.add('on');
  lvPendUi();
- const done=all=>{calcStats();G.pendLv=all===true?0:Math.max(0,(G.pendLv||1)-K);if(G.pendLv>0&&!autoOn()){G.lvCont=1;levelUp();return}$('lvup').classList.remove('on');paused=false;last=performance.now();G.lvNext=G.t+12;tryLevel()};
+ const shut=()=>{$('lvup').classList.remove('on');paused=false;last=performance.now();G.lvNext=G.t+12;G.lvMerge=0;G.lvForce=false;autoUi()};
+ const done=()=>{calcStats();G.pendLv=Math.max(0,(G.pendLv||1)-K);G.lvSaved=Math.min(G.lvSaved,G.pendLv);if(G.pendLv>G.lvSaved&&(G.lvForce||!autoOn())){levelUp();return}shut();tryLevel();tryChest()};
+ $('lvSave').onclick=()=>{G.pendLv=Math.max(1,G.pendLv);G.lvSaved=G.pendLv;shut();toast('保存了 '+G.lvSaved+' 次升級，按 U 或上方「升級」按鈕隨時打開');tryChest()};
+ $('lvMergeBtn').onclick=()=>{G.lvMerge=Math.ceil(lvAvail()/3);levelUp()};
  $('lvOpts').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];sfx(o.k==='evo'||o.god?'god':'card');toast(applyOpt(o,K).replace(/<[^>]*>/g,'')+(K>1?' ×'+K:''));done()});
  $('lvReroll').textContent='重抽整組（剩 '+G.reroll+' 次）';$('lvReroll').disabled=G.reroll<=0;
  $('lvReroll').onclick=()=>{if(G.reroll<=0)return;G.reroll--;levelUp(upgradeOptions())};
  $('lvSkip').textContent='放棄（+'+300*K+' 點）';$('lvSkip').onclick=()=>{meta.zeny+=300*K;G.zeny+=300*K;saveMeta();toast('放棄強化，+'+300*K+' 點');done()};
- $('lvSkipAll').onclick=()=>{const z=300*Math.max(1,G.pendLv||1);meta.zeny+=z;G.zeny+=z;saveMeta();toast('全部跳過，+'+z.toLocaleString()+' 點');done(true)};
  
 }
 function gainXp(v){v*=(G.st.xp||1)*tu('xp');mercXp(v);petXp(v);charXp(v);G.xp+=v;let up=0;while(G.xp>=G.need){G.xp-=G.need;G.lv++;G.need=Math.round(5+G.lv*4+G.lv**1.5);up++}
@@ -4178,6 +4268,8 @@ function update(dt){
   const mv=(m.slowT>0?1-(m.slowP||0):1)*(m.stun>0?0:m.def.spd*(meta.challenge==='fast'?1.35:1)*diffOf().speed*(1+curseVal('swift'))*(m.rush>0?1.7:1)*60*dt);m.stun-=dt;if(m.rush>0)m.rush-=dt;if(m.bomb&&bombTick(m,d,dt))continue;
   // 有地圖時照找路的方向走（繞牆），沒有地圖就直直朝玩家走
   let sx=dx,sy=dy,sd=d;if(MAPW){steer(m,p.x,p.y);sx=m.tx-m.x;sy=m.ty-m.y;sd=Math.hypot(sx,sy)||1}
+  if(d>70&&d<260&&!m.boss){if(m.sa===undefined)m.sa=Math.random()*6.283;const R=Math.min(d*.6,120),ax=p.x+Math.cos(m.sa)*R,ay=p.y+Math.sin(m.sa)*R;
+   if(!MAPW||walkAt(ax,ay)&&walkAt((ax+m.x)/2,(ay+m.y)/2)){const ex=ax-m.x,ey=ay-m.y,ed=Math.hypot(ex,ey)||1;sx=sx/sd*.55+ex/ed;sy=sy/sd*.55+ey/ed;sd=Math.hypot(sx,sy)||1}}
   if(m.blindT>0){m.wa=(m.wa===undefined?Math.random()*7:m.wa)+(Math.random()-.5)*4*dt;sx=Math.cos(m.wa);sy=Math.sin(m.wa);sd=1} // 致盲：亂走、不攻擊
   m.at+=dt;m.dir=DIR(sx,sy);if(m.atk>0)m.atk-=dt;if(m.hurt>0)m.hurt-=dt;
   if(m.atk<=0&&m.hurt<=0&&d<m.def.r+18&&m.stun<=0){const A=ANIM[m.def.id];if(A){m.atkLen=Math.min(1.2,animDur(A,2,m.dir));m.atk=m.atkLen}}
@@ -4241,9 +4333,10 @@ function update(dt){
  G.gems=G.gems.filter(g=>!g.got);
  if(G.gems.length>600)G.gems.splice(0,G.gems.length-600);
  chestTick(dt);tryLevel();
+ if(!G.rem&&G.t>570&&!meta.endless&&!SIM&&(G.pendLv>0||G.kept.length)){G.rem=1;toast('⚠ 快結算了：還有'+[G.pendLv?'升級 '+G.pendLv+' 次（按 U）':'',G.kept.length?'寶箱 '+G.kept.length+' 個（按 H）':''].filter(Boolean).join('、')+'沒選')}
  for(const f of G.fx)f.t-=dt;G.fx=G.fx.filter(f=>f.t>0);
  fxTick(dt);
- for(const n of G.nums){n.t-=dt;n.y-=30*dt}G.nums=G.nums.filter(n=>n.t>0);
+ numTick(dt);if(G.mvpT>0)G.mvpT-=dt;
  if(G.nums.length>NUM_MAX)G.nums.splice(0,G.nums.length-NUM_MAX); // 文字描邊很貴，同時最多 NUM_MAX 個（留最新的）
  for(const c of G.corpses)c.t+=dt;G.corpses=G.corpses.filter(c=>c.t<c.len+.5);
  if(p.hp<=0){if(pAnim()){G.dead=1;G.deadT=0;p.hp=0}else gameOver(false)}
@@ -4349,7 +4442,7 @@ function drawStr(ctx,S,k,x,y,sc,al){
  ctx.setTransform(B);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
 }
 const SFX_MAX=24; // 同時最多幾個 RO 特效（超過就改用自己畫的粒子）
-function strFx(name,x,y,sc,o){const S=FXSTR[name];if(!S||G.sfx.length>=SFX_MAX)return false;G.sfx.push(Object.assign({S,x,y,sc,t:0,fade:-1},o));return true}
+function strFx(name,x,y,sc,o){const S=FXSTR[name];if(!S||!meta.fx||G.sfx.length>=(meta.fx===1?Math.min(10,SFX_MAX):SFX_MAX))return false;if(meta.fx===1)o={...o,al:((o&&o.al)||1)*.55};G.sfx.push(Object.assign({S,x,y,sc,t:0,fade:-1},o));return true}
 // 技能打到某個位置時的特效：有 RO 特效就放 RO 的，沒有就放自己畫的粒子。y 是地面，r 是範圍（0＝打單隻），h 是怪物大小
 // 個別 RO 特效的調整：k 大小倍率、a 不透明度（原圖加亮後會整片白的）
 const FXTUNE={brandish:{k:.6,a:.35},firepillarbomb:{k:.85,a:.7},venomdust:{a:.75},arrowstorm:{a:.8},firehit1:{k:.8,a:.85},icecrash:{k:.8,a:.85}};
@@ -4377,11 +4470,11 @@ const ELC={fire:['#fff3b0','#ffb347','#ff7a2a','#e0401e'],ice:['#ffffff','#e0f6f
  sound:['#ffffff','#ffe0f6','#ffb0e0','#d0a0ff'],heal:['#ffffff','#e0ffe0','#a8ffb0','#5ae07a'],gold:['#fffbe0','#fff0a0','#ffd23f','#e0a020'],plant:['#e0ffc0','#a0e070','#6ac040','#3a8a28']};
 const PART_MAX=900;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
-function part(o){if(G.parts.length<PART_MAX){o.L=o.t;o.z=o.z||0;o.vx=o.vx||0;o.vy=o.vy||0;o.vz=o.vz||0;o.rot=o.rot||0;if(o.s1===undefined)o.s1=o.s;G.parts.push(o)}}
+function part(o){if(!meta.fx||meta.fx===1&&Math.random()>.35)return;if(G.parts.length<PART_MAX){o.L=o.t;o.z=o.z||0;o.vx=o.vx||0;o.vy=o.vy||0;o.vz=o.vz||0;o.rot=o.rot||0;if(o.s1===undefined)o.s1=o.s;G.parts.push(o)}}
 // 閃電的折線（從天上到地面）
 function boltPts(h,jit){const p=[0,-h];for(let k=1;k<=6;k++)p.push(rnd(-jit,jit)*(k<6?1:0),-h+h*k/6);return p}
 // 一次爆發：kind＝nova（自己身邊）、hit（打到單隻）、strike（從天而降）、boom（爆炸）、heal
-function burst(el,x,y,r,kind,h=14,small){if(SIM)return;
+function burst(el,x,y,r,kind,h=14,small){if(SIM||!meta.fx)return;
  const C=ELC[el]||ELC.phys,z0=kind==='nova'||kind==='boom'?6:h*.8,N=Math.round(Math.min(small?8:36,(small?3:8)+r*(small?.08:.22)));
  const big=r>60;part({x,y,z:z0,t:.22,s:big?r*.22:r*.35,s1:big?r*.55:r*.8,c:C[big?2:1],sh:0,add:1,a:big?.55:.8}); // 中心閃光（大範圍的淡一點，不然整片白）
  if(!small||kind==='boom')part({x,y,t:.35,s:r*.3,s1:r,c:C[2],sh:7,w:3,add:1});
@@ -4538,7 +4631,7 @@ function draw(){
  for(const pk of G.pickups||[]){if(!inView(pk.x,pk.y))continue;
   const bob=Math.sin(performance.now()/300+pk.x)*4;
   cx.font='26px sans-serif';cx.textAlign='center';
-  cx.shadowColor='#ff5a5a';cx.shadowBlur=12;cx.fillText('🧲',pk.x,pk.y+bob);cx.shadowBlur=0}
+  const mg=uiEl('magnet');cx.shadowColor='#ff5a5a';cx.shadowBlur=12;if(mg)cx.drawImage(mg,pk.x-16,pk.y+bob-26,32,32);else cx.fillText('🧲',pk.x,pk.y+bob);cx.shadowBlur=0}
  for(const g of G.gems){if(!inView(g.x,g.y))continue;
   const tier=g.v>=50?3:g.v>=20?2:g.v>=8?1:0,r=[5,7,9,12][tier],bob=Math.sin(G.t*4+g.x*.05)*2;
   const col=['#3fa9ff','#3fe08a','#ffc93f','#ff5fd2'][tier];
@@ -4553,6 +4646,8 @@ function draw(){
   gl.addColorStop(0,'rgba(255,210,80,.55)');gl.addColorStop(1,'rgba(255,210,80,0)');
   cx.fillStyle=gl;cx.beginPath();cx.ellipse(x,y+10,34,14,0,0,7);cx.fill();
   cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(x,y+13,20,6,0,0,7);cx.fill();
+  const CI=CHESTS[c.g|0],im=uiEl('ch'+(c.g|0));
+  if(im){cx.imageSmoothingEnabled=false;cx.drawImage(im,x-im.width,y+13-im.height*2,im.width*2,im.height*2);cx.imageSmoothingEnabled=true}else{
   // 箱身（木紋漸層）
   const CC=[['#a06a35','#6e441e','#c08347','#8a5a2b'],['#c4ced8','#7e8b99','#e6edf4','#a3b0be'],['#f2c84a','#a8740f','#ffe88a','#cf9620']][c.g|0];
   const wood=cx.createLinearGradient(x,y-8,x,y+14);
@@ -4574,13 +4669,14 @@ function draw(){
   cx.beginPath();cx.arc(x,y-3,5.5,0,7);cx.fillStyle='#f5c542';cx.fill();
   cx.strokeStyle='#8a6a10';cx.lineWidth=1.5;cx.stroke();
   cx.beginPath();cx.arc(x,y-3,2,0,7);cx.fillStyle='#6e5208';cx.fill();
+  }
   // 閃爍星星
   for(let i=0;i<3;i++){const a=c.t*2+i*2.1,sx=x+Math.cos(a)*24,sy=y-14+Math.sin(a*1.3)*8;
    cx.fillStyle='rgba(255,240,170,'+(0.5+0.5*Math.sin(c.t*6+i))+')';
    cx.beginPath();cx.moveTo(sx,sy-5);cx.lineTo(sx+1.6,sy-1.6);cx.lineTo(sx+5,sy);cx.lineTo(sx+1.6,sy+1.6);
    cx.lineTo(sx,sy+5);cx.lineTo(sx-1.6,sy+1.6);cx.lineTo(sx-5,sy);cx.lineTo(sx-1.6,sy-1.6);cx.closePath();cx.fill()}
-  cx.font='bold 13px sans-serif';cx.textAlign='center';cx.fillStyle='#ffe28a';cx.strokeStyle='#000';cx.lineWidth=3;
-  cx.strokeText('寶箱',x,y-30);cx.fillText('寶箱',x,y-30)}
+  cx.font='bold 13px sans-serif';cx.textAlign='center';cx.fillStyle=['#e8b878','#dfe8f4','#ffd84a'][c.g|0];cx.strokeStyle='#000';cx.lineWidth=3;
+  cx.strokeText(CI.n,x,y-40);cx.fillText(CI.n,x,y-40)}
  const vis=[];for(const m of G.mobs)if(inView(m.x,m.y))vis.push(m);
  // 影子一次 fill
  cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();for(const m of vis){const r=m.def.r,sy=m.y+r*.8;cx.moveTo(m.x+r*.9,sy);cx.ellipse(m.x,sy,r*.9,r*.35,0,0,7)}cx.fill();
@@ -4607,7 +4703,7 @@ function draw(){
   if(s.el&&!s.arrow){const C=ELC[s.el]||ELC.phys,g=s.r*3;cx.globalCompositeOperation='lighter';cx.drawImage(dotImg(C[2]),s.x-g,s.y-g,g*2,g*2);cx.globalCompositeOperation='source-over';cx.fillStyle=C[0];cx.beginPath();cx.arc(s.x,s.y,s.r*.55,0,7);cx.fill();continue}
   if(s.arrow){cx.save();cx.translate(s.x,s.y);cx.rotate(Math.atan2(s.vy,s.vx));if(s.el){cx.globalCompositeOperation='lighter';cx.drawImage(dotImg((ELC[s.el]||ELC.phys)[2]),-22,-6,30,12);cx.globalCompositeOperation='source-over'}cx.fillRect(-10,-1.5,20,3);cx.restore()}else{cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()}}
  for(const f of G.fx){
-  if(f.k==='line'){const k=f.L?f.t/f.L:Math.min(1,f.t*4),C=f.el&&ELC[f.el];cx.save();cx.translate(f.x,f.y);cx.rotate(f.a);
+  if(f.k==='line'){const k=f.L?f.t/f.L:Math.min(1,f.t*4),C=meta.fx&&f.el&&ELC[f.el];cx.save();cx.translate(f.x,f.y);cx.rotate(f.a);
    if(C){const w=f.w*(.6+.4*k),gr=cx.createLinearGradient(0,-w/2,0,w/2);gr.addColorStop(0,C[3]+'00');gr.addColorStop(.35,C[2]);gr.addColorStop(.5,C[0]);gr.addColorStop(.65,C[2]);gr.addColorStop(1,C[3]+'00');
     cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(1,k*1.4);cx.fillStyle=gr;cx.fillRect(0,-w/2,f.r*(1.15-k*.15),w);cx.globalCompositeOperation='source-over'}
    else{cx.globalAlpha=Math.min(.7,f.t*4);cx.fillStyle=f.c;cx.fillRect(0,-f.w/2,f.r,f.w)}
@@ -4630,7 +4726,7 @@ function draw(){
  // 兵蟻（色塊）
  for(const a of G.ants){cx.save();cx.translate(a.x,a.y);cx.rotate(a.a);cx.globalAlpha=Math.min(1,a.t/2);cx.fillStyle='#5a2e1a';cx.beginPath();cx.ellipse(-6,0,6,4,0,0,7);cx.ellipse(3,0,4,3,0,0,7);cx.ellipse(9,0,3.5,3,0,0,7);cx.fill();cx.strokeStyle='#5a2e1a';cx.lineWidth=1.5;cx.beginPath();for(const lx of[-3,2,6]){cx.moveTo(lx,-7);cx.lineTo(lx,7)}cx.stroke();cx.restore()}cx.globalAlpha=1;
  cx.textAlign='center';
- let font='';for(const n of G.nums){if(!inView(n.x,n.y))continue;cx.globalAlpha=Math.min(1,n.t*3);const f=(n.c?'bold 18px':'bold 13px')+' sans-serif';if(f!==font)cx.font=font=f;cx.fillStyle=n.heal?'#6dff7a':n.me?'#ff4d4d':n.c?'#ffd23f':'#fff';cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText(n.v,n.x,n.y);cx.fillText(n.v,n.x,n.y)}
+ drawNums(inView);
  cx.globalAlpha=1;cx.restore();
  if(MAPW&&meta.mini)drawMini();
 }
@@ -4657,7 +4753,7 @@ function hud(){
  const onMenu=$('login').classList.contains('on')||$('start').classList.contains('on');
  $('hud').style.display=onMenu?'none':'';
  if(G&&running){const show=!G.hub;
-  $('dpsPanel').style.display=show?'':'none';$('skillBar').style.display=show?'flex':'none';
+  $('dpsPanel').style.display=show&&meta.dps?'':'none';$('skillBar').style.display=show?'flex':'none';
   const boss=G.mobs.find(m=>m.boss&&!m.dead);
   $('bossBar').style.display=boss?'':'none';
   if(boss){$('bossName').textContent='頭目 '+boss.def.name;$('bossHp').style.width=Math.max(0,boss.hp/boss.max*100)+'%'}
@@ -4675,7 +4771,7 @@ function hud(){
    $('skillBar').innerHTML=ids.map(id=>`<span style="position:relative;background:#101828cc;border:2px solid ${G.god&&G.god.id===id?'#ffd23f':'#3b4a6b'};border-radius:10px;padding:3px">${skIcon(SK[id])}<b style="position:absolute;right:2px;bottom:0;color:#fff;text-shadow:0 1px 2px #000;font-size:11px">${Math.max(G.ch.sk[id]||0,1)}</b></span>`).join('');
   }}
  {const c=$('coord');if(c&&G)c.textContent=(G.hub?townDef().name:G.map.name)+' ('+Math.round(G.p.x/CELL)+', '+Math.round(G.p.y/CELL)+')';
-  const sb=$('spdBtn');if(sb)sb.textContent='速度 '+(meta.speed||1)+'x';const mb=$('magnetBtn');if(mb)mb.textContent='🧲 ×'+((G&&G.magnetN)??3);chestBtnUi();autoUi();
+  const sb=$('spdBtn');if(sb)sb.textContent='速度 '+(meta.speed||1)+'x';const mb=$('magnetBtn');if(mb)setHtml(mb,uiIcon('magnet',22,'🧲')+' ×'+((G&&G.magnetN)??3));chestBtnUi();autoUi();
   const pb=$('pauseBtn');if(pb){const t='🎒 背包 '+meta.bag.length+'/'+BAG_MAX;if(pb.textContent!==t)pb.textContent=t;pb.style.opacity=G&&!G.hub?.5:1}}
  if(!onMenu&&(hudTick%20===0||G&&G.hub&&Math.random()<.05)){const h=$('hud').getBoundingClientRect().bottom;if(h>0)hudBottom=Math.max(96,Math.round(h));$('dpsPanel').style.top=hudBottom+'px'}
  if(!G)return; // 登入畫面還沒開局：每 1.5 秒的 hud() 不要報錯
@@ -4705,7 +4801,7 @@ requestAnimationFrame(loop);
 // 蒼蠅翅膀：隨機傳送到目前地圖另一個可走的位置；蝴蝶翅膀：結束這局回普隆德拉（這局拿到的點數、卡片、裝備都保留）。
 // 數量存在 meta.items，跨局保留；在「裝備・卡片」選單用卡普拉點數買。價格自訂。
 const WINGS={fly:{name:'蒼蠅翅膀',price:200,desc:'隨機傳送到地圖上另一個位置（F）'},bfly:{name:'蝴蝶翅膀',price:1000,desc:'結束這局，回到紀錄的主城（B）'}};
-function wingUi(){const f=meta.items.fly,b=meta.items.bfly;$('flyBtn').textContent='🪰 ×'+f;$('bflyBtn').textContent='🦋 ×'+b;$('flyBtn').style.opacity=f?1:.55;$('bflyBtn').style.opacity=b?1:.55}
+function wingUi(){const f=meta.items.fly,b=meta.items.bfly;setHtml($('flyBtn'),uiIcon('fly',22,'🪰')+' ×'+f);setHtml($('bflyBtn'),uiIcon('bfly',22,'🦋')+' ×'+b);setHtml($('pauseBtn'),uiIcon('bag',22,'🎒')+' 背包');$('flyBtn').style.opacity=f?1:.55;$('bflyBtn').style.opacity=b?1:.55}
 function wingFx(x,y,el){if(typeof burst==='function')burst(el,x,y+14,60,'nova',14);G.fx.push({k:'ring',x,y:y+10,r:70,t:.35,c:el==='holy'?'#ffe880':'#bfe3ff'})}
 // 隨機可走位置：有地圖時在可走格子裡挑，離目前位置至少 12 格；沒地圖（無限空地）就隨機跳 900～1600px
 function randomWalkPos(){
@@ -4737,7 +4833,7 @@ function useButterflyWing(){
  if(!G||!running||paused||G.dead)return;
  if(G.hub&&(meta.town||'prontera')===(meta.homeTown||'prontera')){toast('已經在紀錄的主城了');return}
  if(meta.items.bfly<=0){toast('沒有蝴蝶翅膀了，回主城找裝備商人或在 🎒 背包 → 道具購買（'+WINGS.bfly.price.toLocaleString()+' 點）');return}
- meta.items.bfly--;cashChests();saveMeta();wingUi();sfx('wing');
+ meta.items.bfly--;cashChests();if(!G.hub&&G.pendLv>0){meta.zeny+=300*G.pendLv;G.zeny+=300*G.pendLv;G.pendLv=0}saveMeta();wingUi();sfx('wing');
  const cls=G.cls;saveMeta(); // 這局的點數、卡片、裝備在拿到時就已入帳，這裡只是存檔
  meta.town=meta.homeTown||'prontera';saveMeta();
  toast('蝴蝶翅膀：回到'+townDef().name);
@@ -4745,7 +4841,7 @@ function useButterflyWing(){
 }
 $('flyBtn').onclick=useFlyWing;$('bflyBtn').onclick=useButterflyWing;
 function renderItems(){
- $('itemBox').innerHTML=Object.entries(WINGS).map(([id,w])=>`<div class="card"><span><span class="nm">${w.name} ×${meta.items[id]}</span><br><span class="ef">${w.desc}｜${w.price.toLocaleString()} 點</span></span><span class="row" style="margin:0"><button class="btn alt" data-buy="${id}|1" ${meta.zeny>=w.price?'':'disabled'}>買 1 個</button><button class="btn alt" data-buy="${id}|10" ${meta.zeny>=w.price*10?'':'disabled'}>買 10 個</button></span></div>`).join('');
+ $('itemBox').innerHTML=Object.entries(WINGS).map(([id,w])=>`<div class="card"><span>${uiIcon(id,22,'')} <span class="nm">${w.name} ×${meta.items[id]}</span><br><span class="ef">${w.desc}｜${w.price.toLocaleString()} 點</span></span><span class="row" style="margin:0"><button class="btn alt" data-buy="${id}|1" ${meta.zeny>=w.price?'':'disabled'}>買 1 個</button><button class="btn alt" data-buy="${id}|10" ${meta.zeny>=w.price*10?'':'disabled'}>買 10 個</button></span></div>`).join('');
  $('itemBox').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const[id,n]=b.dataset.buy.split('|'),cost=WINGS[id].price*+n;if(meta.zeny<cost){toast('卡普拉點數不夠');return}meta.zeny-=cost;meta.items[id]+=+n;saveMeta();wingUi();toast(WINGS[id].name+' +'+n+'（共 '+meta.items[id]+' 個）');renderMenu()});
 }
 
@@ -4785,50 +4881,73 @@ function draw3(pool){const out=[];pool=pool.slice();while(out.length<3&&pool.len
 const CH_ORDER=['god','enh','buff','gear','card','ore','medal','zeny','egg','wing','heal'];
 function autoChestPick(list){const p=meta.auto.chest,v=o=>o.rep?-1:o.ty==='heal'&&G.p.hp<G.st.maxHp*.35?300:o.ty===p?200:o.up?150:50-CH_ORDER.indexOf(o.ty);return list.slice().sort((a,b)=>v(b)-v(a))[0]} // 自動時不會換掉現有的神格
 function takeChest(o,g){const t=o.f();G.chOpen[g]++;dailyProg('chest');checkAch();return t}
-function autoChest(g){g=g|0;const o=autoChestPick(draw3(chestPool(g))),t=takeChest(o,g);saveMeta();sfx('card');toast('🎁 '+CHESTS[g].n+'：'+t)}
-function openChest(g=0){
+function openChest(g=0,end,next){ // end＝結算時逐個選，選完呼叫 next
  g=Math.max(0,Math.min(2,g|0));const C=CHESTS[g];paused=true;sfx(g===2?'god':'card');
- const pick=draw3(chestPool(g));let sure=-1;
- $('chestTitle').innerHTML='🎁 <span style="color:'+C.c+'">'+C.n+'</span>';
+ const pick=draw3(chestPool(g,end));let sure=-1;$('chestKeep').style.display=end?'none':'';$('chLeft').textContent=G.kept.length?'還有 '+G.kept.length+' 個寶箱待開':'';
+ $('chestTitle').innerHTML=uiIcon('ch'+g,44,'🎁')+' <span style="color:'+C.c+'">'+C.n+'</span>';
  $('chestGod').innerHTML='目前神格：<b>'+(G.god?godName(G.god)+'</b><br><span class="note">'+godDesc(G.god.id,G.god.t)+'</span>':'無</b>');
  $('chLock').checked=!!meta.godLock;$('chLock').onchange=e=>{meta.godLock=e.target.checked;saveMeta();toast(meta.godLock?'之後的寶箱不會再出現其他神格':'寶箱會出現各種神格')};
  $('chestOpts').innerHTML=pick.map((o,i)=>`<button class="opt" data-i="${i}" style="${o.ty==='god'?'border-color:#e8b93f;box-shadow:0 0 0 2px #e8b93f55':''}"><b>${o.n}</b><small>${o.d}</small></button>`).join('');
  $('chest').classList.add('on');
- const close=()=>{$('chest').classList.remove('on');paused=false;last=performance.now();chestBtnUi()};
+ const close=()=>{$('chest').classList.remove('on');if(end)return;paused=false;last=performance.now();chestBtnUi()};
  $('chestOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,o=pick[i];
   if(o.rep&&sure!==i){sure=i;b.querySelector('b').textContent='再按一次確認取代';return}
-  const t=takeChest(o,g);saveMeta();close();toast(C.n+'：'+t);tryLevel()});
- $('chestKeep').onclick=()=>{G.kept.push(g);close();toast(C.n+'保留了（共 '+G.kept.length+' 個），按 H 或上方 🎁 開啟');tryLevel()};
+  const t=takeChest(o,g);saveMeta();close();if(end){G.boxes.push(C.n+'：'+t);next();return}toast(C.n+'：'+t);tryLevel();tryChest()});
+ $('chestKeep').textContent='先保存，之後再開（共 '+(G.kept.length+1)+' 個）';$('chestKeep').onclick=()=>{G.kept.push(g);G.chSaved=G.kept.length;close();toast('保存了 '+G.kept.length+' 個寶箱，按 H 或上方「寶箱」按鈕隨時打開');tryLevel()};
 }
-function openKept(){if(!G||G.hub||paused||G.dead||!G.kept.length||anyOv())return;G.kept.sort((a,b)=>a-b);const g=G.kept.pop();if(autoOn())autoChest(g);else openChest(g)} // 先開最好的
-function chestBtnUi(){const b=$('chestBtn'),n=G&&!G.hub?G.kept.length:0;b.style.display=n?'':'none';b.textContent='🎁 ×'+n}
+const openKept=()=>tryChest(true);
+function chestBtnUi(){const b=$('chestBtn'),n=G&&!G.hub?G.kept.length:0;b.style.display=n?'':'none';if(n)setHtml(b,uiIcon('ch'+Math.max(...G.kept),22,'🎁')+' 寶箱 ×'+n)}
 $('chestBtn').onclick=openKept;
+// 結束前還有沒開的寶箱：先問要逐個選還是全部自動選
+function settle(win){
+ G.kept=[...G.kept,...(win?G.chests.map(c=>c.g|0):[])].sort((a,b)=>a-b);G.chests=[];paused=true;running=false;chestBtnUi();
+ const fin=()=>{$('settle').classList.remove('on');G.settled=1;gameOver(win)};
+ const next=()=>{if(!G.kept.length){fin();return}openChest(G.kept.pop(),true,next)};
+ $('settleText').innerHTML='還有 <b>'+G.kept.length+'</b> 個寶箱沒開：'+[2,1,0].map(g=>[g,G.kept.filter(x=>x===g).length]).filter(x=>x[1]).map(([g,n])=>uiIcon('ch'+g,28,'')+CHESTS[g].n+' ×'+n).join('、')+(G.pendLv?'<br>沒選的升級 '+G.pendLv+' 次會換成 '+(300*G.pendLv).toLocaleString()+' 點。':'');
+ $('settleOne').onclick=()=>{$('settle').classList.remove('on');next()};$('settleAll').onclick=fin;$('settle').classList.add('on')}
 function gameOver(win){
+ if(!SIM&&!G.settled&&!autoOn()&&(G.kept.length||win&&G.chests.length)){settle(win);return}
  if(win&&G.dun){const r=G.dun.diff.reward,md=Math.round(20*r),zn=Math.round(5000*r);
   meta.medal+=md;meta.zeny+=zn;const it=monGear(G.map.bosses[G.map.bosses.length-1][0],Math.min(5,G.lap+1),'mvp',curLuck(),Math.random()<.2*r);
   const w=giveGear(it);
   setTimeout(()=>toast('遠征副本通關！勳章 +'+md+'、點數 +'+zn.toLocaleString()+'、裝備 '+(it.name||QUALITY[it.q])+w),600)}
  if(SIM){SIM.end=win;running=false;return}
- const boxes=cashChests(win);running=false;sfx(win?'lvup':'dead');
+ const boxes=[...G.boxes,...cashChests(win)];running=false;if(G.pendLv>0){const z=300*G.pendLv;meta.zeny+=z;G.zeny+=z;boxes.push('沒選的升級 '+G.pendLv+' 次，換成 '+z.toLocaleString()+' 點');G.pendLv=0}sfx(win?'lvup':'dead');
  if(G&&G.map){const k=G.map.id+'|'+G.lap,r=meta.records[k]||{kills:0,time:0,win:0};
   if(win)dailyProg('win');r.kills=Math.max(r.kills,G.kills);r.time=Math.max(r.time,Math.floor(G.t));if(win)r.win=1;meta.records[k]=r;saveMeta();checkAch()}
  if(win){const md=clearMedal(G.lap);meta.medal+=md;G.medal+=md}
  saveMeta(); // 存這局拿到的點數、勳章
  let unlock='';const MP=meta.maps[G.map.id];
  if(win&&G.lap===MP.open&&G.lap<LAPS.length-1){MP.open++;MP.lap=MP.open;saveMeta();unlock=' 這個週目可以自動選技能和開寶箱了；'+G.map.name+' 解鎖 '+LAPS[MP.open].name+'（掉 '+GRADES[MP.open]+' 卡），下次這張圖預設打新週目。'}
- $('ovTitle').textContent=win?G.map.name+'・'+LAPS[G.lap].name+' 通關！':'倒下了';
+ $('ovTitle').textContent=win?G.map.name+'・'+LAPS[G.lap].name+' 通關！':'倒下了';if(!win&&UI_IMG.over0)$('ovTitle').innerHTML='<span style="display:block">'+[0,1,2,3,4,5,6,7].map(i=>uiIcon('over'+i,46,'')).join('')+'</span>倒下了';
  const t=Math.floor(G.t);
  $('ovText').textContent=`難易度分數 ${diffScore()}／100，秘寶掉率 ×${dropMul().toFixed(2)}。${G.cls.name} Lv ${G.lv}（Base Lv ${G.ch.blv}／Job Lv ${G.ch.jlv}），存活 ${Math.floor(t/60)} 分 ${t%60} 秒，擊殺 ${G.kills}。獲得卡普拉點數 ${G.zeny.toLocaleString()}（共 ${meta.zeny.toLocaleString()}）、遠征勳章 ${G.medal}（共 ${meta.medal}）${Object.keys(G.mats).length?'、'+Object.entries(G.mats).map(([k,n])=>k+' ×'+n).join('、'):''}。${G.gear.length?'裝備 '+G.gear.length+' 件：'+QUALITY.map((n,q)=>[n,G.gear.filter(g=>g.q===q).length]).filter(x=>x[1]).reverse().map(([n,k])=>n+' '+k).join('、')+'。':''}${(n=>n?'怪物素材 '+n+' 個（主城圖鑑可以打造專屬裝備）。':'')(Object.values(G.loot).reduce((a,b)=>a+b,0))}${G.mercXp?MERCS[meta.merc.type||meta.merc.last].name+'經驗 +'+Math.round(G.mercXp)+'（Lv '+meta.merc.kinds[meta.merc.type||meta.merc.last].lv+'）。':''}這局拿到 ${G.drops.length} 張卡片：`;
  if(unlock)$('ovText').textContent=unlock.trim()+' '+$('ovText').textContent;
  {const grp={};for(const c of G.drops){const k=c.id+'|'+c.g;(grp[k]=grp[k]||[c,0])[1]++}
   const T={mvp:0,mini:1,normal:2},rare=G.gear.filter(g=>g.q>=3||g.name).sort((a,b)=>(G.treasure.includes(b)-G.treasure.includes(a))||b.q-a.q);
   $('ovCards').innerHTML=(rare.length?`<div class="card" style="grid-column:1/-1;display:block;border-color:#e8b93f"><b>稀有裝備</b><br>${rare.map(g=>(G.treasure.includes(g)?'✨ 專屬秘寶 ':'')+gearName(g)).join('<br>')}</div>`:'')
-   +(boxes.length?`<div class="card" style="grid-column:1/-1;display:block"><b>結算開寶箱 ${boxes.length} 個</b><br><span class="note">${boxes.join('<br>')}</span></div>`:'')
+   +(boxes.length?`<div class="card" style="grid-column:1/-1;display:block"><b>結算獎勵 ${boxes.length} 項</b><br><span class="note">${boxes.join('<br>')}</span></div>`:'')
    +(G.drops.length?Object.values(grp).sort((a,b)=>T[CARDS[a[0].id].tier]-T[CARDS[b[0].id].tier]||b[1]-a[1]).map(([c,n])=>`<div class="card">${cardLine(c,n>1?'<b>×'+n+'</b>':'')}</div>`).join(''):'<p class="note">這局沒掉卡，再接再厲。</p>')}
  $('over').classList.add('on');
 }
 
 // ---------- 裝備・卡片選單 ----------
+// ESC 選單：主城和地圖裡都能開，開著時遊戲暫停
+let escPrev=false;
+function openEsc(){if(!G||!running||G.pvp||anyOv())return;escPrev=paused;paused=true;renderEsc();$('esc').classList.add('on')}
+function closeEsc(){$('esc').classList.remove('on');paused=escPrev;last=performance.now();autoUi();hud();if(!paused&&!G.hub){tryLevel();tryChest()}}
+function renderEsc(){
+ const run=!G.hub,seg=(k,t,opts,cur,note)=>`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px"><span style="flex:1 1 170px"><b>${t}</b>${note?`<br><span class="note">${note}</span>`:''}</span><span class="row" style="margin:0;gap:6px">${opts.map(([v,n])=>`<button class="btn${v===cur?'':' alt'}" style="padding:5px 12px;min-height:36px" data-set="${k}|${v}" aria-pressed="${v===cur}">${n}</button>`).join('')}</span></div>`,oo=[[1,'開'],[0,'關']];
+ $('escBody').innerHTML=(run?`<div class="slot" style="margin-bottom:10px"><div class="row" style="margin:0"><button class="btn alt" id="escLv" ${G.pendLv?'':'disabled'}>待選升級 ×${G.pendLv}</button><button class="btn alt" id="escCh" ${G.kept.length?'':'disabled'}>${uiIcon('ch2',22,'')} 待開寶箱 ×${G.kept.length}</button></div></div>`:'')
+ +`<div class="slot" style="margin-bottom:10px">${seg('slv','升級自動保存',oo,meta.save.lv?1:0,'開：不跳視窗，存起來按 U 再選')}${seg('sch','寶箱自動保存',oo,meta.save.ch?1:0,'開：不跳視窗，存起來按 H 再開')}${seg('aut','自動選擇',oo,meta.auto.on?1:0,'通關過的週目才有效；上面兩個開著時以保存為準')}</div>`
+ +`<div class="slot" style="margin-bottom:10px">${seg('fx','技能特效',[[2,'完整'],[1,'精簡'],[0,'關閉']],meta.fx,'')}${seg('num','傷害數字',Object.entries(NUM_MODE),meta.num,'')}${seg('dps','輸出統計',oo,meta.dps?1:0,'')}${seg('snd','聲音',oo,meta.sound?1:0,'')}${seg('spd','遊戲速度',[[1,'1 倍'],[2,'2 倍']],meta.speed||1,'')}</div>`
+ +`<div class="row" style="justify-content:center"><button class="btn" id="escBack">繼續遊戲（Esc）</button>${run?`<button class="btn alt" id="escWing" ${meta.items.bfly>0?'':'disabled'}>${uiIcon('bfly',22,'')} 用蝴蝶翅膀回城</button>`:`<button class="btn alt" id="escBag">${uiIcon('bag',22,'')} 背包</button>`}</div>`;
+ $('escBody').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.set.split('|'),n=+v;
+  if(k==='slv')meta.save.lv=!!n;else if(k==='sch')meta.save.ch=!!n;else if(k==='aut')meta.auto.on=!!n;else if(k==='fx'){meta.fx=n;if(!n){G.parts=[];G.sfx=[];for(const z of G.zones)z.str=0}}else if(k==='num')meta.num=v;else if(k==='dps')meta.dps=!!n;else if(k==='spd')meta.speed=n;else if(k==='snd'&&!!meta.sound!==!!n)$('soundBtn').click();
+  saveMeta();renderEsc()});
+ const go=(id,f)=>{const b=$(id);if(b)b.onclick=()=>{closeEscQuiet();f()}},closeEscQuiet=()=>{$('esc').classList.remove('on');paused=escPrev;last=performance.now()};
+ $('escBack').onclick=closeEsc;go('escLv',()=>tryLevel(true));go('escCh',()=>tryChest(true));go('escWing',()=>useButterflyWing());go('escBag',()=>toggleMenu())}
+$('escBtn').onclick=openEsc;
 function toggleMenu(){
  if(!G||!running){toast('先選角色進入主城');return}
  if(!G.hub){toast('副本內不能開啟裝備選單');return}
@@ -4840,7 +4959,7 @@ function toggleMenu(){
  try{renderMenu()}catch(e){console.warn(e);toast('⚠ 選單出錯：'+e.message+'（請截圖回報）')}
 }
 function closeMenu(){$('menu').classList.remove('on');calcStats();paused=false;last=performance.now()}
-function cardLine(c,extra){const d=CARDS[c.id];return `<span><span class="nm${d.tier==='mvp'?' mvp':''}">${d.name}・${GRADES[c.g]}</span><br><span class="ef">${d.slot}・${TIER_NAME[d.tier]}・裝分 ${cardGs(c)}｜${fmtFx(cardFxAt(c.id,c.g))}</span></span>${extra||''}`}
+function cardLine(c,extra){const d=CARDS[c.id];return `<span>${uiIcon('card',22,'')} <span class="nm${d.tier==='mvp'?' mvp':''}">${d.name}・${GRADES[c.g]}</span><br><span class="ef">${d.slot}・${TIER_NAME[d.tier]}・裝分 ${cardGs(c)}｜${fmtFx(cardFxAt(c.id,c.g))}</span></span>${extra||''}`}
 // 精煉／升星區塊：目前等級、裝備能力、下一級的成功率與花費
 function refineBox(sl){
  if(!SLOT_BASE[sl])return '';
@@ -5252,10 +5371,11 @@ function chestTick(dt){const p=G.p;
    c.x+=ax/al*st;c.y+=ay/al*st;c.tr-=dt;
    if(c.tr<=0&&G.parts.length<PART_MAX*.8){c.tr=.025;part({x:c.x+rnd(-8,8),y:c.y+rnd(-6,6),z:8,vz:rnd(5,30),t:rnd(.3,.6),s:rnd(5,10),s1:1,c:pick(ELC.gold),sh:0,add:1})}
    dx=p.x-c.x;dy=p.y-c.y;d=Math.hypot(dx,dy)}
-  if(d<42&&!paused&&p.hp>0){c.got=1;burst('gold',p.x,p.y+6,46,'nova',14);if(autoOn())autoChest(c.g);else if(meta.auto.hold){G.kept.push(c.g|0);sfx('card');chestBtnUi();toast(CHESTS[c.g|0].n+'收起來了（共 '+G.kept.length+' 個）')}else openChest(c.g)}}
- G.chests=G.chests.filter(c=>!c.got)}
+  if(d<42&&!paused&&p.hp>0){c.got=1;G.kept.push(c.g|0);burst('gold',p.x,p.y+6,46,'nova',14);sfx('card');if(meta.save.ch&&!SIM)toast('保存了'+CHESTS[c.g|0].n+'（待開寶箱 ×'+G.kept.length+'）')}}
+ if(G.chests.some(c=>c.got)){G.chests=G.chests.filter(c=>!c.got);chestBtnUi()}
+ tryChest()}
 // 這局結束還留著沒開的寶箱一次打開（照自動寶箱的偏好選）。通關時地上的寶箱（MVP 剛掉的）也算
-function cashChests(win){if(!G||!G.kept)return[];const L=[...G.kept,...(win?G.chests.map(c=>c.g|0):[])].sort((a,b)=>b-a);G.kept=[];G.chests=[];
+function cashChests(win){if(!G||!G.kept)return[];const L=[...G.kept,...(win?G.chests.map(c=>c.g|0):[])].sort((a,b)=>b-a);G.kept=[];G.chests=[];G.chSaved=0;
  const out=L.map(g=>CHESTS[g].n+'：'+takeChest(autoChestPick(draw3(chestPool(g,true))),g));if(out.length&&!win)setTimeout(()=>toast('結算寶箱 '+out.length+' 個：'+out.slice(0,3).join('、')+(out.length>3?'…':'')),900);return out}
 function useMagnet(){if(!G||G.hub||paused)return;if(G.magnetN<=0){toast('磁鐵用完了');return}
  G.magnetN--;const n=magnetAll();sfx('card');toast('🧲 磁鐵！經驗球'+(n?'和 '+n+' 個寶箱':'')+'全部吸過來（剩 '+G.magnetN+' 次）')}
@@ -5476,7 +5596,7 @@ function pvpUpdate(dt){
  V.sendT-=dt;
  if(V.sendT<=0&&dc&&dc.readyState==='open'){V.sendT=.07;
   dc.send(JSON.stringify({k:'state',x:p.x,y:p.y,dir:p.dir,moving:p.moving,hp:p.hp,max:s.maxHp,job:G.ch.job,town:meta.town||'prontera',name:meta.charName||'玩家'}))}
- for(const f of G.fx)f.t-=dt;G.fx=G.fx.filter(f=>f.t>0);fxTick(dt);for(const n of G.nums){n.t-=dt;n.y-=30*dt}G.nums=G.nums.filter(n=>n.t>0);
+ for(const f of G.fx)f.t-=dt;G.fx=G.fx.filter(f=>f.t>0);fxTick(dt);numTick(dt);if(G.mvpT>0)G.mvpT-=dt;
 }
 function drawPvpRemote(){
  if(!G||!G.pvp||!pvpRemote)return;const r=pvpRemote,A=ANIM['player_'+r.job];
@@ -5491,7 +5611,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-shenge',BUILD_TIME='2026-12-28 17:44'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-28-surround',BUILD_TIME='2026-12-28 18:19'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -5603,7 +5723,7 @@ renderClassList();
 
 // ---------- 提示 ----------
 let toastT=0;
-function toast(t){if(SIM)return;const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2200)}
+function toast(t){if(SIM)return;const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2200+500*Math.max(0,String(t).split('\n').length-1))}
 
 // ---------- sprite 掛勾（之後用 data.grf 填入） ----------
 const SPRITES={};
@@ -5970,6 +6090,7 @@ async function loadGrfs(fileList,onlyMissing){
    icons[id]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);
     fr.readAsDataURL(new Blob([b],{type:'image/bmp'}))});if(icons[id]){icons[id]=await iconKey(icons[id]);icN++}}
   if(icN){await MAPDB.put('skicons',icons);SKICON_IMG=icons}
+ try{msg('讀取介面圖和傷害數字…');const ui=await loadUi(grfs,onlyMissing?await MAPDB.get('ui').catch(()=>null):null);if(Object.keys(ui).length){await MAPDB.put('ui',ui);setUi(ui)}}catch(e){console.warn(e)}
  // 原版音效 wav（登入/按鈕聲）
  try{const names=['_cursor','cursor','click','button','_button','login','select','_select','ok','_ok'];
   for(const nm of names){const hit=findFile(grfs,n=>n.endsWith('\\'+nm+'.wav'));
@@ -6000,8 +6121,9 @@ $('grfClear').onclick=async()=>{for(const k in SPRITES)delete SPRITES[k];for(con
 // 上次讀過的素材：新版在 IndexedDB（有動畫）；舊版靜態圖在 localStorage，重選一次 GRF 就會換成動畫
 (async()=>{
  let n=0;
- try{for(const k of await MAPDB.keys())if(k!=='fx'&&k!=='skicons'&&k!=='sfxwav'&&k!=='cursor'&&k!=='bgm'&&k!=='handles')MAP_HAVE.add(k)}catch(e){}
+ try{for(const k of await MAPDB.keys())if(k!=='fx'&&k!=='ui'&&k!=='skicons'&&k!=='sfxwav'&&k!=='cursor'&&k!=='bgm'&&k!=='handles')MAP_HAVE.add(k)}catch(e){}
  try{const r=await MAPDB.get('fx');if(r)await loadFx(r)}catch(e){console.warn(e)}
+ try{const u=await MAPDB.get('ui');if(u)setUi(u)}catch(e){}
  try{const ic=await MAPDB.get('skicons');if(ic){SKICON_IMG=ic;
   // 舊快取是原始 BMP（洋紅底）：轉一次透明 PNG 再存回去
   const old=Object.keys(ic).filter(k=>String(ic[k]).startsWith('data:image/bmp'));
@@ -6046,11 +6168,12 @@ async function packCollect(withBgm){
    for(const L of S.layers)for(const t of L.tex)if(fx.tex[t])tex[t]=fx.tex[t]}
   map.fx=await ser({strs,tex})}
  const ic=await MAPDB.get('skicons');if(ic){map.skicons={};for(const k in ic)if(SKICON[k]){map.skicons[k]=ic[k];bump('icon')}}
+ {const u=await MAPDB.get('ui');if(u){map.ui={};for(const k in u)if(UI_SRC[k]){map.ui[k]=u[k];bump('ui')}}}
  for(const k of ['cursor','sfxwav']){const v=await MAPDB.get(k);if(v){map[k]=await ser(v);bump(k)}}
  if(withBgm){const r=await MAPDB.get('bgm');if(r){map.bgm={};for(const k in r)if(BGM_WANT.includes(k)){map.bgm[k]=await ser(r[k]);bump('bgm')}}}
  return{files,cnt,man:{app:PACK_APP,fmt:PACK_FMT,build:BUILD,created:new Date().toISOString(),look:meta.loadedLook||'',counts:cnt,spr,map}};
 }
-const PACK_LABEL={mob:'怪物',job:'職業',npc:'NPC',merc:'傭兵',map:'地圖',mini:'小地圖',fx:'技能特效',icon:'技能圖示',cursor:'游標',sfxwav:'音效',bgm:'音樂'};
+const PACK_LABEL={mob:'怪物',job:'職業',npc:'NPC',merc:'傭兵',map:'地圖',mini:'小地圖',fx:'技能特效',icon:'技能圖示',ui:'介面圖',cursor:'游標',sfxwav:'音效',bgm:'音樂'};
 const packCounts=c=>Object.keys(PACK_LABEL).filter(k=>c&&c[k]).map(k=>PACK_LABEL[k]+' '+(+c[k])).join('、');
 // 預估大小：每 10 個檔抽 1 個實際壓縮，推算整包；音樂本來就壓過，直接算原大小
 async function packEstimate(P){
@@ -6103,16 +6226,17 @@ async function packImport(file){
   if('$f' in v)return new Blob([await read('b/'+v.$f)],{type:v.t});
   const o={},ks=Object.keys(v);for(const k of ks)o[k]=null; // 先排好順序，再分批平行解壓
   for(let i=0;i<ks.length;i+=12)await Promise.all(ks.slice(i,i+12).map(async k=>{o[k]=await de(v[k])}));return o};
- const sk=Object.keys(man.spr),mk=Object.keys(man.map).filter(k=>['fx','skicons','cursor','sfxwav','bgm'].includes(k)||TOWNS.some(t=>t.id===k)||MAPS.some(m=>m.id===k)),tot=sk.length+mk.length;let n=0;
+ const sk=Object.keys(man.spr),mk=Object.keys(man.map).filter(k=>['fx','ui','skicons','cursor','sfxwav','bgm'].includes(k)||TOWNS.some(t=>t.id===k)||MAPS.some(m=>m.id===k)),tot=sk.length+mk.length;let n=0;
  const step=()=>{n++;if(n%5===0||n===tot)packMsg('匯入素材包… '+Math.round(n/tot*100)+'%（請不要關閉或切換畫面）')};
  const lookOf=()=>meta.look.sex+'/'+meta.look.hair+'/'+(meta.look.hairColor||0);
  try{
   for(const k of sk){const r=await de(man.spr[k]),A=buildAnim(r);if(A){await IDB.put(k,r);ANIM[k]=A;delete SPRITES[k]}step()}
   for(const k of mk){const r=await de(man.map[k]);
-   if((k==='cursor'||k==='skicons')&&![r].flatMap(x=>typeof x==='string'?x:Object.values(x)).every(x=>/^data:image\/[a-z-]+;base64,[\w+/=]*$/.test(x)))throw new Error('素材包內容不正確，請重新匯出。');
+   if((k==='cursor'||k==='skicons'||k==='ui')&&![r].flatMap(x=>typeof x==='string'?x:Object.values(x)).every(x=>/^data:image\/[a-z-]+;base64,[\w+/=]*$/.test(x)))throw new Error('素材包內容不正確，請重新匯出。');
    await MAPDB.put(k,r);
    if(k==='fx'){for(const x in FXSTR)delete FXSTR[x];await loadFx(r)}
    else if(k==='skicons')SKICON_IMG=r;
+   else if(k==='ui')setUi(r);
    else if(k==='sfxwav')window.__roClickWav=r;
    else if(k==='cursor'){const st=document.createElement('style');st.textContent='*{cursor:url('+r+') 0 0,auto!important}';document.head.appendChild(st)}
    else if(k==='bgm'){await loadRoBgm();roCur='';clearTimeout(bgmTimer);bgmTimer=null}
