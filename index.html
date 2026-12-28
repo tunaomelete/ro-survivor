@@ -2509,7 +2509,7 @@ const SKICON={sw_break:'kn_chargeatk',mg_shift:'wl_whiteimprison',al_step:'al_te
  double_strafe:'ac_double',arrow_shower:'ac_shower',owls_eye:'ac_owl',vultures_eye:'ac_vulture',concentration:'ac_concentration',
  blitz_beat:'ht_blitzbeat',land_mine:'ht_landmine',freezing_trap:'ht_freezingtrap',
  arrow_storm:'ra_arrowstorm',aimed_bolt:'ra_aimedbolt',warg_strike:'ra_wugstrike',fear_breeze:'ra_fearbreeze',
- double_attack:'tf_double',improve_dodge:'tf_miss',steal:'tf_steal',envenom:'tf_poison',sand_attack:'tf_sprinklesand',throw_stone:'tf_throwstone',fan_of_knives:'as_sonicblow',poison_bomb:'as_venomdust',caltrops:'tf_backsliding',
+ double_attack:'tf_double',improve_dodge:'tf_miss',steal:'tf_steal',envenom:'tf_poison',sand_attack:'tf_sprinklesand',throw_stone:'tf_throwstone',fan_of_knives:'shc_dancing_knife',poison_bomb:'as_venomdust',caltrops:'tf_backsliding',
  sonic_blow:'as_sonicblow',grimtooth:'as_grimtooth',katar_mastery:'as_katar',
  back_stab:'rg_backstap',raid:'rg_raid',snatcher:'rg_snatcher',
  rolling_cutter:'gc_rollingcutter',cross_impact:'gc_crossimpact',
@@ -3936,7 +3936,7 @@ function pickTarget(tg,R){const p=G.p;
  if(tg==='rand'){const v=G.mobs.filter(m=>!m.dead&&inScr(m,0)&&(m.x-p.x)**2+(m.y-p.y)**2<R*R);return v.length?v[Math.random()*v.length|0]:null}
  return nearest(p.x,p.y,R)}
 // 延遲執行（跟著遊戲時間走，暫停時不會跑）
-function later(t,f){(G.later||(G.later=[])).push({t,f})}
+function later(t,f){(G.later||(G.later=[])).push({t,f,src:G.curSrc})}
 // 暫時增益：fx 可以有 flee、spd（倍率）、crit、dmg、dr、regen
 function addBuff(fx,t){(G.tb||(G.tb=[])).push({fx,t});calcStats()}
 // 瞬移到 (x,y)，被牆擋就縮短距離
@@ -4059,8 +4059,11 @@ function castSkill(S,lv){G.curSrc=S.name;
     G.shots.push({x:p.x,y:p.y,vx:Math.cos(ang)*sv,vy:Math.sin(ang)*sv,dmg,life,L:life,ret:a.ret?1:0,kbS:a.kbS||1,mfx,vsStun:a.vsStun,bossX:a.bossX,r:a.arrow?5:7,home:a.home?1:0,boom,c,pierce:a.pierce||1,hitSet:new Set(),arrow:a.arrow||a.pat==='fan'?1:0,stun,el,sid:S.id,hit:F.hit})}})}
  else if(a.pat==='knives'){ // 刀扇：以自己為中心連續兩輪，打中範圍內所有怪
   if(!nearest(p.x,p.y,r+30))return false;const wv=a.waves||2;
-  const ring=()=>{area(p.x,p.y,r,2);G.fx.push({k:'knives',x:p.x,y:p.y,r,t:.28,L:.28,c,rot:Math.random()*7})};
-  ring();skFx(S,p.x,p.y+14,0,'hit',14,true);for(let i=1;i<wv;i++)later(.26*i,ring)}
+  // 飛刀從身上往外飛，飛到哪隻怪、哪隻怪才受傷；第二輪的刀插在第一輪的空隙
+  const T=.34,N=Math.max(12,Math.min(20,Math.round(r/13))),rot=Math.random()*7;
+  const ring=i=>{const x=p.x,y=p.y;G.fx.push({k:'knives',x,y,r,t:T,L:T,c,rot:rot+i*Math.PI/N,n:N});
+   for(const m of G.mobs){if(m.dead)continue;const dx=m.x-x,dy=m.y-y,d=Math.hypot(dx,dy)||1;if(d<r+m.def.r)later(T*Math.max(0,Math.min(1,(d-m.def.r)/r)),()=>{if(!G.dead)hit(m,dx/d*2,dy/d*2)})}};
+  ring(0);for(let i=1;i<wv;i++)later(.26*i,()=>{if(!G.dead)ring(i)})}
  else if(a.pat==='blink'){
   if(a.to==='safe'){ // 保命：怪貼身才觸發；12 個方向挑怪最少的落點
    if(!nearest(p.x,p.y,a.trig||95))return false;const ox=p.x,oy=p.y,ds=a.dist||190;let best=null,bs=1e9;
@@ -4144,7 +4147,7 @@ function skillDesc(S,lv){
  const how=a.d||{nova:'以自己為中心爆發',smite:'重擊'+tgN+(n>1?' '+n+' 隻':'')+(a.r?'（周圍也受傷）':''),line:'朝'+tgN+'直線攻擊（長 '+v(a.r)+'）',drop:'從'+tgN+'上方落下打 '+n+' 下',
   bolt:'朝'+tgN+'射出 '+n+' 發'+(a.home?'追蹤':'')+(a.boom?'會爆炸的':'')+'彈'+(a.pierce>1&&a.pierce<99?'（穿透 '+a.pierce+'）':a.pierce>=99?'（貫穿全部）':'')+(a.ret?'，會飛回來':''),
   fan:'朝四周丟出 '+n+' 發'+(a.waves>1?'，連丟 '+a.waves+' 輪':'')+(a.ret?'，會飛回來':''),strike:(a.tg&&a.tg!=='rand'?'落在'+tgN+' ':'隨機落在畫面上的怪 ')+n+' 次',
-  knives:'以自己為中心連續丟出 '+(a.waves||2)+' 輪刀扇，打中範圍內所有怪',blink:a.to==='safe'?'怪貼身時移到比較空的地方':a.to==='back'?'後跳離開最近的怪，落地射出貫穿直線的箭':'瞬移到'+tgN+'背後攻擊',
+  knives:'從身邊往四周連續擲出 '+(a.waves||2)+' 輪飛刀，範圍內的怪都會被打中',blink:a.to==='safe'?'怪貼身時移到比較空的地方':a.to==='back'?'後跳離開最近的怪，落地射出貫穿直線的箭':'瞬移到'+tgN+'背後攻擊',
   dash:'衝向'+tgN+'，撞到路上所有怪',zone:'在'+tgN+'放 '+dur+' 秒的持續範圍',aura:'在自己身邊 '+dur+' 秒的持續範圍'+(a.heal?'，每次回復最大 HP '+num(skv(a.heal,lv)*100)+'%':''),
   heal:'HP 低於 '+Math.round((a.thr||.9)*100)+'% 時回復最大 HP '+(a.heal?num(skv(a.heal,lv)*100):'')+'%（INT 越高越多）',trap:'放陷阱，怪踩到就爆炸',turret:'召喚 '+dur+' 秒，每 '+a.rate+' 秒攻擊最近的怪（最多 3 隻）',
   orbit:n+' 顆球環繞自己 '+dur+' 秒，碰到怪就炸開',trail:dur+' 秒內走過的地方留下火焰',lure:'吸引附近的怪 '+dur+' 秒後爆炸',tail:'引爆被標記的怪',abra:'隨機施放一種法術',buff:'強化自己'}[a.pat];
@@ -4485,7 +4488,7 @@ function update(dt){
   }
  }
  G.shots=G.shots.filter(s=>s.life>0);
- if(G.later&&G.later.length)for(let i=G.later.length-1;i>=0;i--){const l=G.later[i];l.t-=dt;if(l.t<=0){G.later.splice(i,1);try{l.f()}catch(e){console.warn(e)}}}
+ if(G.later&&G.later.length)for(let i=G.later.length-1;i>=0;i--){const l=G.later[i];l.t-=dt;if(l.t<=0){G.later.splice(i,1);const cs=G.curSrc;G.curSrc=l.src||cs;try{l.f()}catch(e){console.warn(e)}G.curSrc=cs}}
  for(let i=G.delayFx.length-1;i>=0;i--){const d=G.delayFx[i];d.t-=dt;if(d.t>0)continue;G.delayFx.splice(i,1);
   if(!d.m.dead){if(d.fn){const cs=G.curSrc;G.curSrc=d.S.name;d.fn(d.m);G.curSrc=cs}else{hurt(d.m,d.dmg);if(d.stun&&!d.m.boss&&Math.random()<d.stun)d.m.stun=Math.max(d.m.stun,1)}
    skFx(d.S,d.m.x,d.m.y-d.m.def.r-46,0,'strike',d.m.def.r)}} // 錨點在怪頭頂上方，特效從上方落下
@@ -4890,6 +4893,7 @@ function draw(){
  }
  // 投射物：技能的有元素光暈（加亮），普攻維持原樣
  for(const s of G.shots){if(!inView(s.x,s.y))continue;cx.fillStyle=s.c;
+  if(s.sid==='venom_knife'){const im=uiEl('w_dagger');if(im){cx.save();cx.translate(s.x,s.y);cx.rotate(Math.atan2(s.vy,s.vx));cx.globalCompositeOperation='lighter';cx.globalAlpha=.7;cx.drawImage(dotImg(ELC.poison[2]),-26,-11,44,22);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.rotate(Math.PI*.75);cx.imageSmoothingEnabled=false;cx.drawImage(im,-17,-17,34,34);cx.restore();continue}}
   if(s.el&&!s.arrow){const C=ELC[s.el]||ELC.phys,g=s.r*3;cx.globalCompositeOperation='lighter';cx.drawImage(dotImg(C[2]),s.x-g,s.y-g,g*2,g*2);cx.globalCompositeOperation='source-over';cx.fillStyle=C[0];cx.beginPath();cx.arc(s.x,s.y,s.r*.55,0,7);cx.fill();continue}
   if(s.arrow){cx.save();cx.translate(s.x,s.y);cx.rotate(Math.atan2(s.vy,s.vx));if(s.el){cx.globalCompositeOperation='lighter';cx.drawImage(dotImg((ELC[s.el]||ELC.phys)[2]),-22,-6,30,12);cx.globalCompositeOperation='source-over'}cx.fillRect(-10,-1.5,20,3);cx.restore()}else{cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()}}
  for(const f of G.fx){
@@ -4898,9 +4902,13 @@ function draw(){
     cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(1,k*1.4);cx.fillStyle=gr;cx.fillRect(0,-w/2,f.r*(1.15-k*.15),w);cx.globalCompositeOperation='source-over'}
    else{cx.globalAlpha=Math.min(.7,f.t*4);cx.fillStyle=f.c;cx.fillRect(0,-f.w/2,f.r,f.w)}
    cx.restore();cx.globalAlpha=1;continue}
-  if(f.k==='knives'){const k=1-f.t/f.L,rr=f.r*(.25+.75*k),N=14;cx.save();cx.globalAlpha=Math.min(1,f.t*5);cx.strokeStyle=f.c;cx.lineWidth=3;
-   for(let i=0;i<N;i++){const an=f.rot+i/N*Math.PI*2,x=f.x+Math.cos(an)*rr,y=f.y+Math.sin(an)*rr;cx.beginPath();cx.moveTo(x-Math.cos(an)*14,y-Math.sin(an)*14);cx.lineTo(x,y);cx.stroke()}
-   cx.globalAlpha=Math.min(.35,f.t);cx.beginPath();cx.arc(f.x,f.y,rr,0,7);cx.stroke();cx.restore();cx.globalAlpha=1;continue}
+  if(f.k==='knives'){const k=1-f.t/f.L,rr=14+(f.r-14)*k,im=uiEl('w_dagger');cx.save();cx.globalAlpha=Math.min(1,(1-k)*5);
+   for(let i=0;i<f.n;i++){cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot+i/f.n*Math.PI*2);
+    const tl=Math.min(46,rr-10);if(tl>4){const g=cx.createLinearGradient(rr-tl,0,rr,0);g.addColorStop(0,'#ffffff00');g.addColorStop(1,'#eaf4ffcc');cx.fillStyle=g;cx.beginPath();cx.moveTo(rr-tl,0);cx.lineTo(rr,-3);cx.lineTo(rr,3);cx.fill()}
+    cx.translate(rr,0);if(im){cx.rotate(Math.PI*.75);cx.imageSmoothingEnabled=false;cx.drawImage(im,-17,-17,34,34)} // 小刀圖的刀尖朝左上
+    else{cx.fillStyle='#e8eef6';cx.strokeStyle='#39404e';cx.lineWidth=1;cx.beginPath();cx.moveTo(14,0);cx.lineTo(0,-4);cx.lineTo(-3,-4);cx.lineTo(-3,4);cx.lineTo(0,4);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#8a5a30';cx.fillRect(-11,-2,8,4)}
+    cx.restore()}
+   cx.restore();cx.globalAlpha=1;continue}
   cx.strokeStyle=f.c;cx.globalAlpha=Math.min(1,f.t*6);cx.lineWidth=5;cx.beginPath();
   if(f.k==='arc')cx.arc(f.x,f.y,f.r,f.a-1.2,f.a+1.2);else if(f.k==='bolt'){cx.moveTo(f.x,f.y-300);cx.lineTo(f.x+12,f.y-150);cx.lineTo(f.x-8,f.y-60);cx.lineTo(f.x,f.y);cx.stroke();cx.beginPath();cx.arc(f.x,f.y,f.r,0,7)}else cx.arc(f.x,f.y,f.r,0,7);
   cx.stroke();cx.globalAlpha=1}
@@ -5802,7 +5810,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-chapter5',BUILD_TIME='2026-12-28 20:27'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-29-knives',BUILD_TIME='2026-12-29 03:00'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -6275,7 +6283,7 @@ async function loadGrfs(fileList,onlyMissing){
  // 技能圖示（原版 bmp，只從使用者自己的 GRF 讀，快取在 MAPDB 'skicons'）
  let icN=0;
  try{msg('讀取技能圖示…');const cache=onlyMissing?await MAPDB.get('skicons').catch(()=>null):null;
-  const icons=cache?{...cache}:{};
+  const icons=cache?{...cache}:{};if(!icons['#v2']){delete icons.fan_of_knives;icons['#v2']='1'} // 刀扇換了圖示，舊快取要重讀
   for(const[id,name]of Object.entries(SKICON)){if(icons[id]){icN++;continue}
    const hit=findFile(grfs,n=>n.includes('\\skill\\'+name+'.bmp')||n.endsWith('\\'+name+'.bmp'));
    if(!hit)continue;const b=await grfGet(hit[0],hit[1]);if(!b)continue;
