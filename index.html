@@ -144,6 +144,8 @@ body.inrun #chatBox{display:none}
 body:has(#lvup.on,#chest.on) #toast{top:6px!important;bottom:auto!important}
 @media (max-width:700px){#lvOpts .opt{min-height:96px!important}#lvOpts .opt b{margin:4px 0!important}}
 @media (max-height:520px){#lvOpts .opt{min-height:96px!important}#lvup h2{font-size:22px!important;margin:2px 0!important}#lvOpts{grid-template-columns:repeat(3,1fr)!important}}
+.pn{max-height:calc(100dvh - 32px)}
+#shopTitle{position:sticky;top:-18px;z-index:2;background:var(--pa);margin:-18px 0 6px;padding:14px 0 6px}
 </style>
 <canvas id="cv"></canvas>
 <div id="dpsPanel" style="position:fixed;left:10px;top:96px;z-index:4;background:#101828cc;color:#dbe7ff;border-radius:10px;padding:8px 10px;font-size:12px;min-width:150px;pointer-events:none;display:none"></div>
@@ -159,9 +161,10 @@ body:has(#lvup.on,#chest.on) #toast{top:6px!important;bottom:auto!important}
   <span class="tag" id="kc">擊殺 0</span>
   <span class="tag" id="zn">點數 0</span>
   <span class="tag" id="coord"></span>
-  <button id="spdBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">1x</button>
+  <button id="spdBtn" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px" title="目前的遊戲速度，點一下切換 1x／2x">速度 1x</button>
   <button id="miniMinus" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">地圖－</button>
   <button id="miniPlus" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">地圖＋</button>
+  <button id="chestBtn" title="打開保留的寶箱（快捷鍵 H）" style="display:none">🎁 ×0</button>
   <button id="magnetBtn" title="磁鐵：把全地圖的經驗球和寶箱都吸過來，寶箱飛到身上自動打開（快捷鍵 G，每局 3 次）">🧲 ×3</button>
   <button id="flyBtn" title="使用蒼蠅翅膀（消耗 1 個）：隨機傳送到地圖上另一個位置（快捷鍵 F）" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">🪰 ×0</button>
   <button id="bflyBtn" title="使用蝴蝶翅膀（消耗 1 個）：結束這局、回到紀錄的主城（快捷鍵 B）" style="pointer-events:auto;background:#fff8e6;color:#3b2611;border:2px solid var(--br);border-radius:10px;padding:6px 10px;font-weight:800;min-height:40px">🦋 ×0</button>
@@ -183,7 +186,7 @@ body:has(#lvup.on,#chest.on) #toast{top:6px!important;bottom:auto!important}
    <div class="news"><b>更新公告</b>
     <ul>
      <li>四轉職業開放：禁咒魔導士、盧恩龍爵等 15 職</li>
-     <li>每條職業線都有自己的位移／保命技能，升級時可以解鎖</li>
+     <li>每種怪都有專屬裝備、素材和卡片，圖鑑可以查去哪刷</li><li>每條職業線都有自己的位移／保命技能，升級時可以解鎖</li>
      <li>磁鐵會把寶箱一起吸過來，飛到身上自動打開</li>
      <li>PvP 對戰：跟朋友用代碼連線對打</li>
      <li>寵物、傭兵、蒼蠅翅膀／蝴蝶翅膀都可以用</li>
@@ -244,7 +247,7 @@ body:has(#lvup.on,#chest.on) #toast{top:6px!important;bottom:auto!important}
 </div></div>
 
 <div class="ov" id="chest"><div class="pn">
-  <h2>🎁 寶箱！</h2><p>選一個獎勵</p>
+  <h2 id="chestTitle">🎁 寶箱！</h2><p>選一個獎勵</p>
   <div class="grid" id="chestOpts"></div>
   <div class="row"><button class="btn alt" id="chestKeep">先保留，之後再開</button></div>
 </div></div>
@@ -342,16 +345,16 @@ body:has(#lvup.on,#chest.on) #toast{top:6px!important;bottom:auto!important}
 const CLASSES=[
  {id:'thief',name:'盜賊',color:'#7b3fbf',desc:'雙刀近戰，出手快、暴擊高',hp:120,hpLv:4,spd:3.3,crit:.25,armor:0,
   atk:{type:'slash',dmg:13,cd:.42,range:78,stat:'str'}},
- {id:'mage',name:'魔法師',color:'#2f6fd6',desc:'火直接落在最近的怪頭上，範圍傷害',hp:90,hpLv:2.5,spd:2.7,crit:.08,armor:0,
-  atk:{type:'bolt',dmg:32,cd:.85,range:460,stat:'int'}},
+ {id:'mage',name:'魔法師',color:'#2f6fd6',desc:'火直接落在最近的怪頭上，範圍傷害',hp:115,hpLv:3,spd:2.7,crit:.08,armor:0,
+  atk:{type:'bolt',dmg:38,cd:.8,range:460,stat:'int'}},
  {id:'archer',name:'弓箭手',color:'#3c9a3c',desc:'遠距箭矢，可穿透與多重箭',hp:100,hpLv:3,spd:3.0,crit:.12,armor:0,
   atk:{type:'arrow',dmg:12,cd:.55,range:520,stat:'dex'}},
  {id:'swordsman',name:'劍士',color:'#c0392b',desc:'旋風斬掃周圍一圈，皮厚',hp:170,hpLv:6,spd:2.7,crit:.08,armor:3,
   atk:{type:'whirl',dmg:16,cd:.9,range:82,stat:'str'}},
  {id:'acolyte',name:'服事',color:'#d0a830',desc:'神聖之光打最近的怪，能自己補血',hp:110,hpLv:3.5,spd:2.8,crit:.08,armor:1,
-  atk:{type:'holy',dmg:18,cd:.8,range:360,stat:'int'}},
- {id:'merchant',name:'商人',color:'#b0703a',desc:'揮斧頭砸前方一大片並擊退',hp:150,hpLv:5,spd:2.8,crit:.1,armor:2,
-  atk:{type:'axe',dmg:20,cd:1.0,range:95,stat:'str'}},
+  atk:{type:'holy',dmg:27,cd:.7,range:360,stat:'int'}},
+ {id:'merchant',name:'商人',color:'#b0703a',desc:'揮斧頭砸前方一大片並擊退',hp:180,hpLv:6,spd:2.9,crit:.1,armor:3,
+  atk:{type:'axe',dmg:24,cd:.9,range:105,stat:'str'}},
  // 擴充職業（任一角色 Base Lv 30 解鎖）：只有一、二轉，Job 上限照 tier 表
  {id:'taekwon',name:'跆拳少年',color:'#e05a8a',desc:'擴充職業：連環踢擊，出手極快、移速高',hp:130,hpLv:4.5,spd:3.5,crit:.15,armor:1,extra:1,
   atk:{type:'slash',dmg:11,cd:.34,range:74,stat:'str'}},
@@ -573,11 +576,11 @@ sk('royal_guard',[
  ['prestige','威嚴',5,'p',{dr:.02,armor:1}],
 ]);
 sk('acolyte',[
- ['heal','治癒術',10,'a',{pat:'heal',cd:5.5,heal:[.04,.012],thr:.9,r:[110,8.8],dmg:[14,4],d:'釋放光波傷害周圍的怪，同時治癒自己（HP 低於 90% 時）',c:'#9effa0'}],
+ ['heal','治癒術',10,'a',{pat:'heal',cd:5.5,heal:[.04,.012],thr:.9,r:[110,8.8],dmg:[30,6],d:'釋放光波傷害周圍的怪，同時治癒自己（HP 低於 90% 時）',c:'#9effa0'}],
  ['blessing','天使之賜福',10,'p',{str:1,int:1,dex:1}],
  ['increase_agi','加速術',10,'p',{agi:1,spd:.01},[['heal',3]]],
  ['angelus','天使之護',10,'p',{armor:.6,dr:.004}],
- ['ruwach','聖光照耀',5,'a',{pat:'orbit',cd:10,dur:10,n:[1,.4],R:70,r:[60,0],respawn:1.5,d:'光球環繞在你身邊，碰到怪就炸開，不久後再出現',dmg:[12.75,4.25],c:'#fff6a0'}],
+ ['ruwach','聖光照耀',5,'a',{pat:'orbit',cd:10,dur:10,n:[1,.4],R:70,r:[60,0],respawn:1.5,d:'光球環繞在你身邊，碰到怪就炸開，不久後再出現',dmg:[28,6],c:'#fff6a0'}],
 ]);
 sk('priest',[
  ['magnus','十字驅魔',10,'a',{pat:'zone',cd:[6,-.15],dmg:[12,4],r:[110,5],dur:3,c:'#fff0a0'}],
@@ -733,7 +736,7 @@ sk('rune_knight',[['rune_knight_x1','音速衝擊波',10,'a',{pat:'line',cd:[2.8
 sk('rune_knight',[['rune_knight_x2','死亡反彈',10,'p',{dr:.015,armor:1},[['rune_knight_x1',3]]]]);
 sk('royal_guard',[['royal_guard_x1','盾咒',10,'p',{dr:.015,armor:1},[['banishing_point',3]]]]);
 sk('royal_guard',[['royal_guard_x2','創世之光',10,'a',{pat:'strike',tg:'cluster',fix:1,spread:40,n:[4,1],gap:.15,cd:12,r:[80,0],crowd:.015,d:'聖光朝最大的一群怪落下；身邊每有一隻怪傷害 +1.5%（最多 +15%）',dmg:[132.53,23.39],c:'#ffe880'},[['royal_guard_x1',3]]]]);
-sk('acolyte',[['acolyte_x1','光獵',10,'a',{pat:'orbit',cd:10,dur:10,n:[1,.4],R:80,r:[50,0],respawn:1.2,d:'光球環繞在你身邊，碰到怪就炸開，不久後再出現',dmg:[13.04,4.35],c:'#ffe880'},[['heal',3]]]]);
+sk('acolyte',[['acolyte_x1','光獵',10,'a',{pat:'orbit',cd:10,dur:10,n:[1,.4],R:80,r:[50,0],respawn:1.2,d:'光球環繞在你身邊，碰到怪就炸開，不久後再出現',dmg:[30,6.5],c:'#ffe880'},[['heal',3]]]]);
 sk('acolyte',[['acolyte_x2','淨化',10,'p',{hpPct:.03,regen:.5},[['acolyte_x1',3]]]]);
 sk('priest',[['priest_x1','天使之擊',10,'a',{pat:'strike',cd:[3.2,-.08],dmg:[49,12],n:[2,.3],r:90,c:'#ffe880'},[['magnus',3]]]]);
 sk('priest',[['priest_x2','沉默之術',10,'a',{pat:'nova',cd:[4,-.1],dmg:[45,11],r:[140,6],c:'#b07aff'},[['priest_x1',3]]]]);
@@ -1237,7 +1240,8 @@ sk('taekwon',[['tk_skip','踏空閃身',10,'a',{pat:'blink',to:'safe',trig:85,di
 sk('ninja',[['nj_decoy','煙幕替身',10,'a',{pat:'blink',to:'safe',trig:90,dist:220,cd:[7,-.2],r:[100,4],blind:1.6,inv:.8,d:'怪貼身時留下煙幕替身脫離，煙裡的怪看不到你',dmg:[26,6.5],c:'#c0b0e0'}]]);
 sk('gunslinger',[['gs_roll','翻滾裝填',10,'a',{pat:'blink',to:'safe',trig:95,dist:190,cd:[6.5,-.2],r:[80,3],stun:.3,inv:.7,buff:{crit:.15},bdur:3,d:'怪貼身時翻滾拉開距離並丟下震撼彈，接著暴擊提高',dmg:[28,7],c:'#ffc070'}]]);
 Object.assign(SKFX,{sw_break:{el:'phys',str:'bowling'},mg_shift:{el:'ice',str:'icy'},al_step:{el:'holy',str:'holyhit'},tk_skip:{el:'phys',str:'hit'},nj_decoy:{el:'dark',str:'sandman'},gs_roll:{el:'fire',str:'landmine'}});
-const SKILL_SLOT_MAX=10; // 局內技能槽上限
+const SKILL_SLOTS=[4,5,6,7]; // 局內技能格：一轉 4、二轉 5、三轉 6、四轉 7
+const slotCapOf=ch=>SKILL_SLOTS[Math.min(4,JOB[ch.job].tier)-1];
 const MAP_FILE={morroc:'morocc'}; // 遊戲裡的地圖 id → RO 客戶端的檔名（不一樣的才列）
 const TOWNS=[
  {id:'prontera',name:'普隆德拉',spawn:[156,150]},
@@ -1258,6 +1262,16 @@ const TOWNS=[
  {id:'einbroch',name:'艾音布羅克',spawn:[70,200]},
  {id:'lighthalzen',name:'里希塔樂鎮',spawn:[160,140]},
 ];
+// 各城鎮的居民造型（.spr 檔名）：一般 NPC 換成當地人，卡普拉、鐵匠、轉蛋機等招牌 NPC 不變
+const TOWN_FOLK={east:['4_m_poorscholar','4_m_buddhist','4_f_shaman','4_m_bongun','4_f_jpnoba','4_m_jpnoji'],magic:['4_m_sage_a','4_m_sage_c','4_m_job_wizard','4_m_professorworm','4_m_philofontes','4_f_science'],
+ desert:['4_m_job_assassin','4_f_job_assassin','4_m_believer01','4_m_believer02','4_m_blackman','4_m_sitdown'],sea:['4_m_baryo_man','4_m_baryo_boy','4_m_baryo_old','4_m_bard','4_f_starfishgirl','4_f_sitdown'],
+ steel:['4_m_science','4_f_job_blacksmith','4_m_lieman','4_f_shabby','4_m_04','4_f_sloppy_woman'],jungle:['4_m_brz_indian','4_m_brz_jaci','4_m_brz_man1','4_m_brz_man2','4_f_thaishaman','4_f_job_hunter'],
+ dead:['4_m_soulreaper','4_f_skull06girl','4_m_pierrot','4_m_shadowchaser','4_f_shadowchaser','4_m_patient'],snow:['4_m_snowman','4_m_snowman_b','4_m_snowman_g','4_m_snowman_r','4_m_babycat','4_f_soccer'],
+ field:['4_m_popfesta','4_m_blueman','4_m_soccer7','4_m_pepperroti','4_m_job_hunter','4_f_twgirl']};
+const TOWN_STYLE={payon:'east',alberta:'sea',geffen:'magic',morroc:'desert',aldebaran:'steel',comodo:'sea',umbala:'jungle',niflheim:'dead',xmas:'snow',yuno:'magic',rachel:'desert',veins:'desert',hugel:'field',einbroch:'steel',lighthalzen:'steel'};
+const FOLK_ACTS=['recycle','shop','pet','tower','merc','fuse','arena','wiki','rank','lucky','daily','idle','look'];
+// 四區：出發、買賣、養成、資訊。每個城鎮的方位和順序不同
+const NPC_ZONES=[['maps','dungeon','tower','arena','merc'],['shop','smith','ore','warehouse','gacha','lucky'],['recycle','fuse','pet','look','rebirth'],['wiki','rank','daily','fest','idle']];
 const townDef=()=>TOWNS.find(t=>t.id===meta.town)||TOWNS[0];
 const HUB_NPCS=[
  {name:'卡普拉職員',dx:0,dy:-160,c:'#e05a8a',act:'kafra',hint:'傳送／出發探險'},
@@ -1301,7 +1315,7 @@ const MAPDEF=Object.fromEntries(MAPS.map(m=>[m.id,m]));
 // 週目：第 n 週目掉的卡是第 n-1 級（二周目掉「改」…六周目掉「改⁵」），通關才解鎖下一週目。
 // 名稱與卡片對應照 HANS；怪物倍率 HANS 沒公開，這裡是自己抓的（參考維基各週目建議戰力約每級 ×1.4）。
 const LAPS=[
- {name:'一周目',hp:.7,dmg:.6,xp:1.15,cnt:.6,grow:320},
+ {name:'一周目',hp:.5,dmg:.42,xp:1.6,cnt:.6,grow:360},
  {name:'二周目',hp:2,dmg:1.4,xp:1.2},
  {name:'三周目',hp:3,dmg:1.8,xp:1.4},
  {name:'四周目',hp:4.5,dmg:2.3,xp:1.6},
@@ -1387,7 +1401,7 @@ const wtTag=g=>g&&g.sl==='武器'&&WT[g.wt]?`<span class="note" style="font-weig
 // 舊存檔的武器沒有類型：名裝看名字，隨機裝照舊名稱的字尾猜
 const OLD_WNOUN={'長劍':'sword','戰斧':'axe','法杖':'staff','長弓':'bow','拳刃':'katar','戰錘':'mace'};
 function inferWt(g){
- if(g.name){const r=RO_GEAR.find(x=>x.name===g.name);if(r&&r.wt)return r.wt}
+ if(g.name){const r=MON_BY_NAME[g.name]||RO_GEAR.find(x=>x.name===g.name);if(r&&r.wt)return r.wt}
  const nm=gearDisplayName({...g,wt:null});for(const[k,v]of Object.entries(OLD_WNOUN))if(nm.endsWith(k))return v;
  return Object.keys(WT)[Math.floor(Math.random()*Object.keys(WT).length)];
 }
@@ -1453,9 +1467,9 @@ function normGear(it,sl){
   if(ok&&a.k==='skill')aff.push({k:'skill',v:Math.max(.1,Math.min(.2,+a.v||.1))});else aff.push(ok?{k:a.k}:rollAff(lay[i],aff.map(b=>b.k)))}
  const out={sl,q,lap,aff};if(it.gz)out.gz=1;
  // 名稱和固定屬性以遊戲自己的表為準（交易、擺攤來的資料不能直接相信）
- if(it.name){const rg=RO_GEAR.find(x=>x.sl===sl&&x.name===it.name);if(rg){out.name=rg.name;out.fixed={...rg.fx}}
+ if(it.name){const mg=MON_BY_NAME[it.name],rg=RO_GEAR.find(x=>x.sl===sl&&x.name===it.name);if(mg&&mg.sl===sl){out.name=mg.name;out.fixed=fixedOf(mg,q);if(mg.wt)out.wt=mg.wt}else if(rg){out.name=rg.name;out.fixed={...rg.fx}}
   else{out.name=String(it.name).replace(/[<>&"'`]/g,'').slice(0,30);if(it.fixed&&typeof it.fixed==='object'){out.fixed={};for(const[k,v]of Object.entries(it.fixed))if(/^\w+$/.test(k)&&Number.isFinite(v))out.fixed[k]=Math.max(-5,Math.min(5,v))}}}
- if(sl==='武器'&&(q>0||out.name))out.wt=WT[it.wt]?it.wt:inferWt(out);
+ if(sl==='武器'&&!out.wt&&(q>0||out.name))out.wt=WT[it.wt]?it.wt:inferWt(out);
  return out;
 }
 const gearFx=sl=>{const g=meta.gear[sl],fx={};if(g&&wtOk(g)){for(const a of g.aff)for(const[k,v]of Object.entries(affFx(a,g.lap)))fx[k]=(fx[k]||0)+v;if(g.fixed)for(const[k,v]of Object.entries(g.fixed))fx[k]=(fx[k]||0)+v}return fx};
@@ -1784,6 +1798,146 @@ const num=v=>String(+v.toFixed(1));
 const fmtFx=fx=>Object.entries(fx).map(([k,v])=>{const f=FXNAME[k]||[k,0];return f[0]+' +'+(f[1]?num(v*100)+'%':num(v))}).join('、');
 const cardFxAt=(id,g)=>{const m=gradeMul(id,g),fx={};for(const[k,v]of Object.entries(CARDS[id].fx))fx[k]=v*m;return fx};
 
+// ---------- 怪物專屬掉落（原創設定） ----------
+// 每種怪固定一件專屬裝備、一種素材和自己的卡片。fx 是「稀有」品質的固定屬性，其他品質乘 FIX_Q。
+const MONGEAR={
+ poring:{sl:'飾品',name:'果凍指環',fx:{hp:20,regen:.3},loot:'彈彈果凍'},
+ lunatic:{sl:'鞋子',name:'月兔軟靴',fx:{spd:.05,flee:.02},loot:'月光兔毛'},
+ fabre:{sl:'鎧甲',name:'嫩葉背心',fx:{hp:25,armor:1},loot:'捲曲嫩葉'},
+ pupa:{sl:'盾牌',name:'硬蛹圓盾',fx:{dr:.03,hp:15},loot:'乾裂蛹殼'},
+ drops:{sl:'飾品',name:'琥珀水滴墜',fx:{dmg:.04,crit:.02},loot:'琥珀黏珠'},
+ chonchon:{sl:'披肩',name:'嗡嗡薄翼',fx:{spd:.03,flee:.04},loot:'透明翅片'},
+ rocker:{sl:'武器',wt:'instrument',name:'草地小提琴',fx:{as:.06,dmg:.04},loot:'蝗蟲後腿'},
+ thief:{sl:'武器',wt:'dagger',name:'順手牽羊刀',fx:{crit:.05,zeny:.06},loot:'光滑蟲鬚'},
+ condor:{sl:'武器',wt:'bow',name:'荒原羽弓',fx:{dmg:.06,area:.05},loot:'禿鷹尾羽'},
+ ant_egg:{sl:'頭部',name:'卵殼安全帽',fx:{hpPct:.05,armor:1},loot:'碎蟻卵殼'},
+ vitata:{sl:'飾品',name:'蜜露瓶墜',fx:{regen:.8,hp:20},loot:'濃縮蜜露'},
+ andre:{sl:'武器',wt:'mace',name:'工蟻搬運槌',fx:{dmg:.08,stun:.02},loot:'白色顎片'},
+ deniro:{sl:'武器',wt:'sword',name:'赤顎短劍',fx:{dmg:.09},loot:'赤色顎片'},
+ giearth:{sl:'武器',wt:'axe',name:'掘地雙斧',fx:{dmg:.08,armor:1},loot:'帶土的爪'},
+ skel:{sl:'武器',wt:'twohand',name:'墓碑大劍',fx:{dmg:.1,armor:1},loot:'磨損的脛骨'},
+ zombie:{sl:'鎧甲',name:'腐土長袍',fx:{hpPct:.07,regen:.4},loot:'黏稠腐土'},
+ skel_archer:{sl:'武器',wt:'bow',name:'枯骨長弓',fx:{dmg:.07,crit:.04},loot:'骨製箭簇'},
+ horong:{sl:'武器',wt:'staff',name:'幽火燭台杖',fx:{skDmg:.1},loot:'不滅火種'},
+ skel_soldier:{sl:'武器',wt:'spear',name:'骨節長槍',fx:{dmg:.08,crit:.03},loot:'生鏽槍頭'},
+ munak:{sl:'頭部',name:'紅繩符帽',fx:{flee:.04,hpPct:.04},loot:'褪色紅繩'},
+ bon_gun:{sl:'武器',wt:'knuckle',name:'鎮魂鐵拳',fx:{dmg:.07,as:.05},loot:'破損符紙'},
+ sohee:{sl:'鞋子',name:'無聲繡鞋',fx:{spd:.06,as:.03},loot:'白綾碎片'},
+ orc_baby:{sl:'飾品',name:'乳牙項鍊',fx:{dmg:.05,hp:20},loot:'獸人乳牙'},
+ goblin:{sl:'武器',wt:'dagger',name:'裂口匕首',fx:{dmg:.08,crit:.03},loot:'哥布林面具片'},
+ wolf:{sl:'披肩',name:'灰狼披肩',fx:{spd:.04,crit:.04},loot:'灰狼毛皮'},
+ kobold:{sl:'武器',wt:'axe',name:'礦坑手斧',fx:{dmg:.1,crit:.02},loot:'鈍掉的礦鎬'},
+ orc_archer:{sl:'武器',wt:'gun',name:'部落火繩槍',fx:{dmg:.08,crit:.04},loot:'粗製火藥'},
+ orc_lady:{sl:'頭部',name:'戰妝頭巾',fx:{dmg:.05,as:.03},loot:'赤色戰妝'},
+ orc:{sl:'武器',wt:'axe',name:'部落劈山斧',fx:{dmg:.13},loot:'獸人獠牙'},
+ orc_zombie:{sl:'盾牌',name:'爛木門盾',fx:{dr:.05,hpPct:.03},loot:'發霉木片'},
+ hunter_fly:{sl:'武器',wt:'gun',name:'蜂刺速射槍',fx:{as:.08,crit:.03},loot:'鋼化口針'},
+ side_winder:{sl:'武器',wt:'kick',name:'蛇行腿甲',fx:{as:.07,flee:.03},loot:'黑蛇蛻皮'},
+ baphomet_jr:{sl:'武器',wt:'staff',name:'小惡魔羊角杖',fx:{skDmg:.12,cdr:.02},loot:'幼角'},
+ argiope:{sl:'鎧甲',name:'百節甲',fx:{armor:4,dr:.03},loot:'蜈蚣環節'},
+ killer_mantis:{sl:'武器',wt:'katar',name:'螳臂拳刃',fx:{crit:.08,dmg:.06},loot:'翠綠鐮刃'},
+ hode:{sl:'鞋子',name:'挖沙釘鞋',fx:{spd:.07,hp:20},loot:'沙地鬍鬚'},
+ desert_wolf:{sl:'武器',wt:'knuckle',name:'沙狼利爪',fx:{dmg:.09,as:.05},loot:'沙色犬齒'},
+ scorpion:{sl:'武器',wt:'katar',name:'毒尾雙刺',fx:{crit:.07,dmg:.07},loot:'蠍尾毒囊'},
+ sandman:{sl:'盾牌',name:'流沙之壁',fx:{dr:.06},loot:'凝固細沙'},
+ frilldora:{sl:'頭部',name:'褶傘頭冠',fx:{area:.05,flee:.03},loot:'彩色褶膜'},
+ drainliar:{sl:'披肩',name:'夜飲翼膜',fx:{regen:1,flee:.04},loot:'暗紅翼膜'},
+ muka:{sl:'飾品',name:'仙人掌花墜',fx:{armor:2,hpPct:.05},loot:'仙人掌花'},
+ mummy:{sl:'披肩',name:'千層繃帶',fx:{dr:.04,hpPct:.05},loot:'古老繃帶'},
+ isis:{sl:'武器',wt:'instrument',name:'聖蛇豎琴',fx:{skDmg:.09,as:.04},loot:'蛇鱗金飾'},
+ ghoul:{sl:'武器',wt:'mace',name:'掘墓鐵鎚',fx:{dmg:.12,stun:.03},loot:'斷裂指骨'},
+ matyr:{sl:'鞋子',name:'冥犬足環',fx:{spd:.09,crit:.03},loot:'冥犬項圈'},
+ minorous:{sl:'武器',wt:'twohand',name:'迷宮巨劍',fx:{dmg:.14,stun:.03},loot:'巨牛蹄鐵'},
+ marduk:{sl:'武器',wt:'staff',name:'審判火杖',fx:{skDmg:.14},loot:'燃燒咒文'},
+ evil_druid:{sl:'武器',wt:'staff',name:'褻瀆聖典杖',fx:{skDmg:.14,area:.05},loot:'染黑書頁'},
+ wraith:{sl:'披肩',name:'亡靈薄紗',fx:{flee:.07,spd:.05},loot:'冰冷薄紗'},
+ raydric:{sl:'武器',wt:'sword',name:'空鎧騎士劍',fx:{dmg:.14,armor:2},loot:'無主鎧片'},
+ raydric_archer:{sl:'武器',wt:'bow',name:'空鎧戰弓',fx:{dmg:.12,crit:.05},loot:'無主護腕'},
+ khalitzburg:{sl:'盾牌',name:'沉默騎士盾',fx:{dr:.07,armor:3},loot:'騎士徽記'},
+ injustice:{sl:'武器',wt:'katar',name:'不義鎖鏈刃',fx:{crit:.1,dmg:.08},loot:'斷裂鎖鏈'},
+ thief_bug_egg:{sl:'盾牌',name:'蟲卵小盾',fx:{dr:.03,armor:1},loot:'濕黏卵膜'},
+ familiar:{sl:'披肩',name:'洞窟翼斗篷',fx:{flee:.05},loot:'蝙蝠尖牙'},
+ plankton:{sl:'飾品',name:'水道螢光瓶',fx:{skDmg:.04,hp:15},loot:'螢光藻'},
+ tarou:{sl:'鞋子',name:'下水道溜鞋',fx:{spd:.06},loot:'細長鼠尾'},
+ thief_bug_female:{sl:'武器',wt:'huuma',name:'甲殼手裏劍',fx:{dmg:.07,area:.05},loot:'厚實蟲甲'},
+ spore_mob:{sl:'頭部',name:'蘑菇帽',fx:{regen:.6,hpPct:.04},loot:'孢子粉'},
+ wormtail:{sl:'武器',wt:'spear',name:'荊棘尾槍',fx:{dmg:.07,crit:.03},loot:'帶刺尾針'},
+ poporing:{sl:'飾品',name:'青苔指環',fx:{flee:.04,regen:.5},loot:'青綠黏液'},
+ yoyo:{sl:'武器',wt:'kick',name:'猿躍護脛',fx:{as:.05,spd:.04},loot:'香蕉乾'},
+ smokie:{sl:'武器',wt:'huuma',name:'狸葉飛輪',fx:{area:.07,crit:.03},loot:'變身葉'},
+ bigfoot:{sl:'武器',wt:'knuckle',name:'熊掌手套',fx:{dmg:.1,stun:.02},loot:'厚熊掌墊'},
+ elder_willow:{sl:'武器',wt:'instrument',name:'老樹木笛',fx:{skDmg:.08,regen:.4},loot:'百年樹芯'},
+ pirate_skel:{sl:'武器',wt:'gun',name:'船長短銃',fx:{dmg:.1,crit:.05},loot:'生鏽金幣'},
+ whisper:{sl:'披肩',name:'耳語斗篷',fx:{flee:.06,crit:.03},loot:'冰涼殘影'},
+ penomena:{sl:'武器',wt:'staff',name:'觸手珊瑚杖',fx:{skDmg:.12,area:.04},loot:'吸盤觸手'},
+ kukre:{sl:'盾牌',name:'蟹殼盾',fx:{armor:3,dr:.03},loot:'青蟹殼'},
+ vadon:{sl:'鎧甲',name:'紅蟹重甲',fx:{armor:4,hpPct:.04},loot:'紅蟹殼'},
+ marina:{sl:'飾品',name:'水母燈飾',fx:{skDmg:.07,cdr:.02},loot:'水母觸絲'},
+ hydra:{sl:'武器',wt:'spear',name:'海葵三叉槍',fx:{dmg:.11,area:.05},loot:'藍色刺絲'},
+ obeanue:{sl:'武器',wt:'instrument',name:'潮汐七弦琴',fx:{skDmg:.11,as:.04},loot:'人魚淚珠'},
+ marc:{sl:'武器',wt:'kick',name:'浪花腿甲',fx:{as:.08,spd:.05},loot:'海馬背鰭'},
+ swordfish:{sl:'武器',wt:'sword',name:'劍魚細劍',fx:{dmg:.11,crit:.06},loot:'銳利劍吻'},
+ strouf:{sl:'武器',wt:'huuma',name:'深海旋刃',fx:{area:.1,dmg:.08},loot:'章魚墨囊'},
+ eclipse:{sl:'頭部',name:'月蝕兔耳',fx:{crit:.06,spd:.05},loot:'月蝕碎片'},
+ dragon_fly:{sl:'披肩',name:'龍蠅幻翼',fx:{flee:.08,as:.05},loot:'虹色翅脈'},
+ mastering:{sl:'飾品',name:'果凍王冠戒',fx:{hpPct:.08,dmg:.07,zeny:.1},loot:'王者果凍'},
+ maya_purple:{sl:'武器',wt:'spear',name:'狂暴蟻后刺槍',fx:{dmg:.13,crit:.05},loot:'紫晶顎片'},
+ maya:{sl:'盾牌',name:'蟻后金殼盾',fx:{dr:.08,hpPct:.08,armor:3},loot:'蟻后金殼'},
+ skeleton_general:{sl:'武器',wt:'twohand',name:'百骨將軍劍',fx:{dmg:.16,boss:.08},loot:'將軍頭骨'},
+ moonlight:{sl:'飾品',name:'月夜鈴鐺',fx:{as:.08,crit:.06,flee:.05},loot:'月夜鈴心'},
+ high_orc:{sl:'武器',wt:'mace',name:'戰士長鐵槌',fx:{dmg:.15,stun:.04},loot:'戰士長腰帶'},
+ orchero:{sl:'頭部',name:'英雄獸骨盔',fx:{dmg:.1,hpPct:.1,armor:3},loot:'英雄獠牙'},
+ leib_olmai:{sl:'武器',wt:'knuckle',name:'狂熊裂掌',fx:{dmg:.15,as:.07},loot:'狂熊之心'},
+ baphomet:{sl:'武器',wt:'axe',name:'魔王新月斧',fx:{dmg:.22,area:.12},loot:'魔王之角'},
+ golden_bug:{sl:'飾品',name:'黃金蟲徽章',fx:{zeny:.2,dr:.04},loot:'純金甲片'},
+ phreeoni:{sl:'武器',wt:'dagger',name:'菲力歐尼之舌',fx:{crit:.12,dmg:.1},loot:'巨大牙齒'},
+ anubis:{sl:'武器',wt:'staff',name:'阿努比斯冥杖',fx:{skDmg:.18,cdr:.03},loot:'冥界天秤片'},
+ osiris:{sl:'鎧甲',name:'不朽法老衣',fx:{hpPct:.15,regen:2,dr:.04},loot:'法老之心'},
+ bloody_knight:{sl:'武器',wt:'sword',name:'血誓騎士劍',fx:{dmg:.18,boss:.1},loot:'血色徽章'},
+ dark_lord:{sl:'武器',wt:'staff',name:'黑暗君王杖',fx:{skDmg:.25,area:.1,cdr:.04},loot:'暗夜核心'},
+ thief_bug_male:{sl:'武器',wt:'katar',name:'雄蟲鋸齒刃',fx:{crit:.08,dmg:.07},loot:'鋸齒蟲角'},
+ golden_thief_bug:{sl:'盾牌',name:'黃金甲蟲盾',fx:{dr:.08,zeny:.15,flee:.04},loot:'黃金蟲甲'},
+ greatest_general:{sl:'武器',wt:'bow',name:'石碑強弓',fx:{dmg:.13,boss:.06},loot:'刻字石片'},
+ eddga:{sl:'武器',wt:'kick',name:'虎王烈焰腿甲',fx:{dmg:.12,as:.1,crit:.05},loot:'虎王焰毛'},
+ drake:{sl:'武器',wt:'gun',name:'海盜王連發槍',fx:{dmg:.15,as:.08,crit:.05},loot:'海盜王懷錶'},
+ kraken:{sl:'武器',wt:'huuma',name:'巨海怪漩渦輪',fx:{area:.15,dmg:.15},loot:'海怪之眼'},
+};
+const FIX_Q=[.6,.8,1,1.3,1.7];
+const MON_BY_NAME={};for(const[id,g]of Object.entries(MONGEAR)){g.mob=id;MON_BY_NAME[g.name]=g}
+const fixedOf=(g,q)=>Object.fromEntries(Object.entries(g.fx).map(([k,v])=>[k,+(v*FIX_Q[q]).toFixed(3)]));
+// 稀有度權重：普通／優良／稀有／史詩／傳說。越高的品質越吃「運氣」（週目、地圖、副本難度）
+const DROP_Q={
+ mob:[48,31,16,4.4,.6],elite:[0,18,50,27,5],boss:[0,0,42,46,12],mvp:[0,0,12,60,28],
+ chest0:[10,44,35,10,1],chest1:[0,14,50,31,5],chest2:[0,0,22,58,20],craft:[0,0,70,27,3],craftB:[0,0,0,85,15]};
+const DROP_KIND={mob:'一般怪',elite:'精英怪',boss:'頭目',mvp:'MVP'};
+const GEAR_RATE={mob:.006,elite:.6,boss:1,mvp:1},LOOT_RATE=.05,CARD_RATE=.015;
+const CRAFT={mob:{n:30,z:5000},boss:{n:9,z:20000}};
+const isBossId=id=>BOSSES.some(b=>b.id===id);
+const luckAt=(map,lap,dun)=>lap*.6+Math.min(2,((map&&map.mul.hp||1)-1)*.6)+(dun?dun.reward*.3:0);
+const curLuck=()=>luckAt(G.map,G.lap,G.dun&&G.dun.diff);
+function qOdds(kind,luck){const w=DROP_Q[kind].map((v,i)=>v*(1+.14*luck)**i),t=w.reduce((a,b)=>a+b,0);return w.map(v=>v/t)}
+function pickQ(kind,luck){let r=Math.random();const o=qOdds(kind,luck);for(let i=0;i<5;i++){r-=o[i];if(r<0)return i}return o[4]>0?4:3}
+const SECOND_SL={}; // 專屬裝備以外，這種怪還會掉哪個部位的隨機裝
+[...MOBS,...BOSSES].forEach((m,i)=>{const s=['武器','頭部','鎧甲','披肩','盾牌','鞋子','飾品'].filter(x=>x!==MONGEAR[m.id].sl);SECOND_SL[m.id]=s[i%s.length]});
+function monGear(id,lap,kind,luck,sig){
+ const g=MONGEAR[id],q=pickQ(kind,luck);
+ if(!sig&&Math.random()<.4){const it=rollGear(lap,SECOND_SL[id],q);delete it.name;delete it.fixed;return it}
+ const it=rollGear(lap,g.sl,q);it.q=q;it.name=g.name;it.fixed=fixedOf(g,q);if(g.wt)it.wt=g.wt;
+ if(it.aff.length!==AFF_LAYOUT[q].length){it.aff=[];for(const c of AFF_LAYOUT[q])it.aff.push(rollAff(c,it.aff.map(a=>a.k)))}
+ return it}
+// 附加卡：128 張泛用卡分給各種怪，一般卡給小怪、小王卡／王卡給頭目
+const SIDE_CARDS={};
+{const ex=Object.keys(CARDS).filter(k=>/^extra\d+$/.test(k)),lo=ex.filter(k=>CARDS[k].tier==='normal'),hi=ex.filter(k=>CARDS[k].tier!=='normal');
+ lo.forEach((c,i)=>(SIDE_CARDS[MOBS[i*7%MOBS.length].id]=SIDE_CARDS[MOBS[i*7%MOBS.length].id]||[]).push(c));
+ hi.forEach((c,i)=>(SIDE_CARDS[BOSSES[(i*5+2)%BOSSES.length].id]=SIDE_CARDS[BOSSES[(i*5+2)%BOSSES.length].id]||[]).push(c))}
+function giveLoot(id,n){meta.loot[id]=Math.min(9999,(meta.loot[id]|0)+n);G.loot[id]=(G.loot[id]||0)+n}
+const mobMaps=id=>MAPS.filter(m=>m.mobs.includes(id)||m.bosses.some(b=>b[0]===id));
+function craftMon(id){
+ const b=isBossId(id),c=CRAFT[b?'boss':'mob'];
+ if((meta.loot[id]|0)<c.n){toast(MONGEAR[id].loot+'不夠');return null}if(meta.zeny<c.z){toast('點數不夠');return null}
+ meta.loot[id]-=c.n;meta.zeny-=c.z;const lap=Math.max(0,...mobMaps(id).map(m=>meta.maps[m.id].open|0));
+ const it=monGear(id,lap,b?'craftB':'craft',0,true);it.gz=1;const w=giveGear(it);saveMeta();sfx('card');toast('打造完成：'+it.name+'・'+QUALITY[it.q]+w);return it}
+
 // ---------- 存檔（卡片收藏、裝備孔） ----------
 const ACCT=sessionStorage.getItem('rolike-acct')||localStorage.getItem('rolike-last-acct')||'';
 const KEY='rolike-meta-v1'+(ACCT?':'+ACCT:''); // 每個帳號一份存檔；訪客用預設那份
@@ -1811,6 +1965,7 @@ function fixMeta(){
  {const it=meta.items&&typeof meta.items==='object'?meta.items:null;meta.items=it?{fly:Math.max(0,it.fly|0),bfly:Math.max(0,it.bfly|0)}:{fly:5,bfly:1}} // 翅膀：舊存檔第一次給 5／1 個
  meta.refine=meta.refine||{};meta.star=meta.star||{};meta.mats=meta.mats||{};
  for(const sl of SLOTS){meta.refine[sl]=REFINABLE(sl)?Math.max(0,Math.min(10,meta.refine[sl]|0)):0;meta.star[sl]=SLOT_BASE[sl]?Math.max(0,Math.min(10,meta.star[sl]|0)):0}
+ {const l=meta.loot&&typeof meta.loot==='object'?meta.loot:{};meta.loot={};for(const k in MONGEAR)if(l[k]>0)meta.loot[k]=Math.min(9999,l[k]|0)}
  for(const k of ['濃縮礦石','高濃縮礦石',REFORGE_ORE])meta.mats[k]=Math.max(0,meta.mats[k]|0);
  // 傭兵：type＝出戰中的種類（null 是休息）、last＝上次出戰的種類、kinds＝各種類的等級
  {const m=meta.merc||{},M={hired:!!m.hired,type:MERCS[m.type]?m.type:null,last:MERCS[m.last]?m.last:null,mode:m.mode==='hunt'?'hunt':'guard',kinds:{},cards:{}};
@@ -1875,7 +2030,7 @@ addEventListener('keydown',e=>{const tg=e.target;
  if((e.key==='c'||e.key==='C')&&$('char').classList.contains('on')){closeChar();return}
  if(e.key==='c'||e.key==='C'){openChar();return}
  if(e.key==='g'||e.key==='G'){useMagnet();return}
- if((e.key==='h'||e.key==='H')&&G&&!G.hub&&!paused&&G.keptChests>0){G.keptChests--;openChest();return}
+ if((e.key==='h'||e.key==='H')&&G&&!G.hub&&!paused){openKept();return}
  if((e.key==='n'||e.key==='N')&&G&&G.hub&&!paused){paused=true;
    $('shopTitle').textContent='NPC 導航';$('shopInfo').textContent='點名字自動走過去';
    $('shopList').innerHTML=(G.npcs||[]).map((n,i)=>`<div class="card"><span><span class="nm">${n.name}</span><br><span class="ef">${n.hint}</span></span><button class="btn alt" data-nav="${i}">前往</button></div>`).join('');
@@ -2173,7 +2328,7 @@ function makeG(cls,map,lap,hub){
   p:{x:0,y:0,hp:cls.hp,face:0,inv:0,dir:0,at:0,atk:0,atkLen:0,moving:false,hurt:0},
   up:{hp:0,spd:0,dmg:0,as:0,area:0,crit:0,regen:0,armor:0,proj:0,pierce:0,steal:0,magnet:0,skill:0},
   mobs:[],shots:[],gems:[],fx:[],parts:[],sfx:[],nums:[],zones:[],corpses:[],ants:[],antT:3,dead:0,deadT:0,
-  atkT:0,skT:{},spawnT:0,bossIdx:0,drops:[],st:null,stat:null,zeny:0,mats:{},medal:0,gear:[],merc:null,mst:null,mercXp:0,flow:null,npc:null,bxp0:0,pet:null,delayFx:[],chests:[],pickups:[],evo:{},enh:{},runSk:{},reroll:3,dmgBy:{},dmgLog:[],dmgTotal:0,curSrc:'普攻',magnetN:3};
+  atkT:0,skT:{},spawnT:0,bossIdx:0,drops:[],st:null,stat:null,zeny:0,mats:{},medal:0,gear:[],merc:null,mst:null,mercXp:0,flow:null,npc:null,bxp0:0,pet:null,delayFx:[],chests:[],kept:[],loot:{},eliteT:60,pickups:[],evo:{},enh:{},runSk:{},reroll:3,dmgBy:{},dmgLog:[],dmgTotal:0,curSrc:'普攻',magnetN:3};
 }
 // 出發探險：mapId 不給就用上次選的地圖
 function newRun(cls,mapId){
@@ -2206,7 +2361,7 @@ function newHub(cls){
    const nA=Math.max(8,Math.round(rad*6.283/1.5));
    for(let a=0;a<nA;a++){
     const px=snap(cx+Math.cos(a/nA*6.283)*rad*CELL),py=snap(cy+Math.sin(a/nA*6.283)*rad*CELL);
-    if(!walkAt(px,py))continue;
+    if(!walkAt(px,py)||!canReach(px,py))continue;
     if(Math.hypot(px-G.p.x,py-G.p.y)<2.5*CELL)continue; // 不要疊在出生點上
     const open=openAt(px,py,2);if(open<need)continue;   // 5×5 至少 need 格可走＝街道
     if(hidden(px,py))continue;
@@ -2216,12 +2371,19 @@ function newHub(cls){
     if(score>bestScore){bestScore=score;best={x:px,y:py}}}
    if(best&&rad>14)break}
   return best}
+ // 只放在從出生點走得到的地方
+ const reach=new Set();if(MAPW){const w=MAPW,c0=Math.floor(G.p.x/CELL),r0=Math.floor(G.p.y/CELL),q=[r0*w.w+c0];reach.add(q[0]);for(let h=0;h<q.length&&h<30000;h++){const i=q[h],c=i%w.w,r=i/w.w|0;for(const[a,b]of OFF4){const nc=c+a,nr=r+b,j=nr*w.w+nc;if(nc<0||nr<0||nc>=w.w||nr>=w.h||reach.has(j)||w.walk[j]!==1)continue;reach.add(j);q.push(j)}}}
+ const canReach=(x,y)=>!MAPW||reach.has(Math.floor(y/CELL)*MAPW.w+Math.floor(x/CELL));
  const place=(cx,cy)=>{const p=pick(cx,cy,200,23)||pick(cx,cy,170,20)||pick(cx,cy,140,16)||pick(cx,cy,100,9)||{x:G.p.x+placed.length*40,y:G.p.y+120};placed.push(p);return p};
  const n0=(MAPW&&MAPW.npcRc)?nearWalk(MAPW.npcRc):nearWalk([T.spawn[0],T.spawn[1]+4]);
  G.npc=place(n0.x,n0.y);
- const first=['maps','shop','smith','warehouse','gacha','recycle','fuse','ore','look','pet','merc','dungeon'],rank=d=>{const i=first.indexOf(d.act);return i<0?99:i};
- G.npcs=HUB_NPCS.map((d,i)=>i?{...d}:{...d,x:G.npc.x,y:G.npc.y});
- for(const n of G.npcs.slice(1).sort((a,b)=>rank(a)-rank(b))){const p=place(G.p.x,G.p.y);n.x=p.x;n.y=p.y}
+ const ti=TOWNS.indexOf(T);let sd=(ti+1)*7919;const rnd01=()=>(sd=(sd*48271)%2147483647)/2147483647; // 固定種子：同一個城鎮每次都一樣
+ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd01()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ G.npcs=HUB_NPCS.map((d,i)=>i?{...d,i}:{...d,i,x:G.npc.x,y:G.npc.y});
+ const by=Object.fromEntries(G.npcs.map(n=>[n.act,n])),a0=ti*2.4,zones=NPC_ZONES.map(shuf);
+ for(let k=0;k<6;k++)zones.forEach((z,zi)=>{const n=by[z[k]];if(!n||n.x!==undefined)return;const a=a0+zi*Math.PI/2,R0=(5+k*1.3)*CELL;const p=place(G.p.x+Math.cos(a)*R0,G.p.y+Math.sin(a)*R0);n.x=p.x;n.y=p.y});
+ for(const n of G.npcs)if(n.x===undefined){const p=place(G.p.x,G.p.y);n.x=p.x;n.y=p.y}
+ {const folk=shuf(TOWN_FOLK[TOWN_STYLE[T.id]]||[]).filter(f=>ANIM['npca_'+f]);shuf(FOLK_ACTS).slice(0,folk.length).forEach((act,i)=>{by[act].look='npca_'+folk[i]})}
  calcStats();G.p.hp=G.st.maxHp;spawnMerc();spawnPet();
  running=true;paused=false;last=performance.now();
  ['start','over','menu','lvup','maps'].forEach(i=>$(i).classList.remove('on'));
@@ -2236,7 +2398,7 @@ function spawnMob(def,boss,forceElite){
  const L=LAPS[G.lap],sc=(1+G.t/(L.grow||150))*L.hp*G.map.mul.hp*(G.dun?G.dun.diff.hp:1);
  let x,y;const c=spawnCell();
  if(c){x=c.x;y=c.y}else{const a=Math.random()*Math.PI*2,d=Math.max(W,H)*.6+60;x=G.p.x+Math.cos(a)*d;y=G.p.y+Math.sin(a)*d}
- const elite=forceElite||(!boss&&G.t>60&&Math.random()<.02*diffOf().event+curseVal('elite')); // 精英怪：2%，血量 8 倍、必掉卡＋寶箱
+ const er=diffOf().event+curseVal('elite')*50,elite=forceElite||(!boss&&G.t>G.eliteT&&Math.random()<.02*er);if(elite&&!boss)G.eliteT=G.t+Math.max(6,(20+Math.random()*14)/er); // 精英怪：2%，血量 8 倍、必掉卡＋寶箱
  const hp=def.hp*sc*(elite?8:1)*diffOf().hp*(boss?1+curseVal('boss'):1+curseVal('skin'));
  G.mobs.push({def,boss:!!boss,elite,x,y,hp,max:hp,hit:0,stun:0,kb:{x:0,y:0},dir:0,at:Math.random()*2,atk:0,atkLen:0,hurt:0,hurtLen:0});
  if(elite&&!forceElite)toast('⭐ 精英'+def.name+' 出現了！');
@@ -2690,7 +2852,7 @@ function drawOthers(){
 function drawNpc(){
  (G.npcs||[]).slice(1).forEach((npc,idx)=>{
   cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(npc.x,npc.y+14,14,5,0,0,7);cx.fill();
-  const A=ANIM['npc_'+(idx+1)];
+  const A=ANIM[npc.look]||ANIM['npc_'+(idx+1)];
   if(A)drawAnim(cx,A,0,0,performance.now()/1000,npc.x,npc.y+14,false);
   else{cx.fillStyle=npc.c;cx.beginPath();cx.arc(npc.x,npc.y,15,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();
    cx.fillStyle='#fff';cx.beginPath();cx.arc(npc.x,npc.y-4,6,0,7);cx.fill()}
@@ -2712,7 +2874,9 @@ const WIKI=[
  ['難度與掉落','出發清單有修煉場滑桿：敵人數量／傷害／HP／速度／事件數量各 Lv1～10，刷關等級 Lv1～20。難度越高，點數與掉寶倍率越高；打不贏就先拉低。'],
  ['周目','通關一張地圖解鎖下一周目，怪更強、掉改卡（改、改²…改⁵），卡片效果倍增。共六周目。'],
  ['章節','第一章普隆德拉周邊、第二章斐揚吉芬海底、第三章迷宮沙漠金字塔教堂。裝備分數夠才能進後面的圖。'],
- ['裝備強化','怪物會掉裝備（含原版名裝備，帶固定屬性），用不到的在背包賣出換點數。武器分類型（劍、短劍、杖、弓、鈍器、斧、槍械…），每個職業只能裝自己系的武器，每個角色各自記住身上那把。精煉、升星、打孔、洗鍊都在裝備選單，礦石找礦石商人兌換。'],
+ ['怪物掉落','每種怪都有自己的專屬裝備、素材和卡片，在背包的「圖鑑」分頁可以按地圖查，也可以搜尋職業或部位，知道要去哪刷。精英怪掉得比較好，必掉自己的卡片；頭目和 MVP 必掉自己的裝備和卡片。素材集滿可以在圖鑑直接打造那隻怪的專屬裝備，最低也是稀有。'],
+ ['寶箱','精英怪掉木、銀、金寶箱，頭目掉銀或金寶箱，MVP 一定是金寶箱。三個獎勵選一個：裝備、卡片、點數、技能強化、礦石等。先保留的寶箱按 H 或上方 🎁 打開；這局結束還沒開的會換成點數。'],
+ ['裝備強化','怪物掉的專屬裝備帶固定屬性，品質越高屬性越強，用不到的在背包賣出換點數。武器分類型（劍、短劍、杖、弓、鈍器、斧、槍械…），每個職業只能裝自己系的武器，每個角色各自記住身上那把。精煉、升星、打孔、洗鍊都在裝備選單，礦石找礦石商人兌換。'],
  ['轉生','Base Lv 70 找轉生師轉生，Base 回到 1、素質重置，每次轉生多 25 點素質點，每個角色最多 15 次。'],
  ['交易與市場','點數是全帳號共用。賣裝備、回收重複卡（卡片回收員，100 點抽一張）、每日任務都是點數來源。'],
  ['轉蛋機','主城轉蛋機 1000 點抽一次：卡片、裝備、翅膀或點數，第 50 抽必出傳說。在主城按 N 可以選 NPC 自動走過去。'],
@@ -2728,9 +2892,9 @@ const WIKI=[
  ['傷害公式','傷害 = 技能基本傷害 × 傷害加成 × 暴擊倍率 × 90～110% 浮動。近戰看 STR、遠程看 DEX、魔法看 INT；左邊輸出統計可以看每個技能佔比。'],
  ['遞減收益','許多加成越堆效益越低（急速、範圍、速度、DEF、尋寶率、EXP），平均分配通常更划算，不要只堆單一數值。'],
  ['防禦和狀態異常','受到傷害先判閃避，再扣護甲與減傷百分比。狀態異常（暈眩、冰凍、石化）可以靠卡片和裝備抵抗。'],
- ['技能列表','每局升級選技能：本職業主動技能可以解鎖，之後選到就是專屬強化（傷害、冷卻、目標數、投射物、範圍、持續時間、雙倍施放，依技能類型不同）。兩個 Lv5 技能可以進化合成。技能冷卻好又在範圍內會自動施放。'],
+ ['技能列表','副本裡的技能格：一轉 4 格、二轉 5 格、三轉 6 格、四轉 7 格。升級時可以解鎖本職業主動技能，之後選到就是專屬強化（傷害、冷卻、目標數、投射物、範圍、持續時間、雙倍施放，依技能類型不同）。兩個 Lv5 技能可以進化合成。技能冷卻好又在範圍內會自動施放。'],
  ['品質一覽','普通、優良、稀有、史詩、傳說五種品質，影響裝備詞綴數量和強度；升級選項有 20% 出現神祇版（效果 ×3）。'],
- ['一局','精英怪定時出現必掉卡片和寶箱；怪潮一波波包圍；頭目固定時間登場，MVP 在最後；磁鐵每局 3 次，把全地圖的經驗球和寶箱吸過來，寶箱飛到身上自動打開；怪的 HP 隨時間成長，配置要跟上。'],
+ ['一局','精英怪大約每半分鐘出現一隻，必掉卡片和寶箱；怪潮一波波包圍；頭目固定時間登場，MVP 在最後；磁鐵每局 3 次，把全地圖的經驗球和寶箱吸過來，寶箱飛到身上自動打開；怪的 HP 隨時間成長，配置要跟上。'],
  ['神格','升級有機會出現神祇版選項，效果三倍。不同職業的神格偏向不同：戰神加傷害、冥思加魔法、風之神加速度閃避、睿智加經驗尋寶。'],
  ['職業介紹','九條職業線：劍士、魔法師、弓箭手、服事、盜賊、商人，加上擴充的跆拳少年、忍者、神槍手。每線一轉到四轉，技能樹參照原版特化。'],
  ['天賦與等級','Base Lv 給素質點，Job Lv 給技能點，局內等級給升級選卡。轉生後 Base 回到 1、素質點 +25。'],
@@ -3206,7 +3370,7 @@ function renderMaps(){
  $('mapList').innerHTML=modeBar+chBar+diffBar+curseBar+'<p class="note" style="margin:0 0 8px">你的裝備分數：<b>'+gs+'</b>（精煉、升星、品質、孔、卡片、傭兵、寵物都算；週目越高門檻越高）</p>'+MAPS.filter(m=>CHAPTERS[chIdx].maps.includes(m.id)).map(m=>{const P=meta.maps[m.id],L=LAPS[P.lap],mvp=MOBDEF[m.bosses[m.bosses.length-1][0]],sel=m.id===meta.mapSel,req=mapReq(m,P.lap),ok=gs>=req;
   return `<div class="slot" style="${sel?'outline:3px solid var(--gold)':''}"><h4>${m.name} <span class="note">（${m.lv}・${m.id}${MAP_HAVE.has(m.id)?'':'・沒有地圖檔，空地'}）</span></h4>
   <div class="note">怪物：${m.mobs.map(i=>MOBDEF[i].name).join('、')}<br>頭目：${m.bosses.map(([i,t])=>MOBDEF[i].name+'（'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'）').join('、')}，MVP 是 <b>${mvp.name}</b><br>地圖倍率：HP ×${m.mul.hp}、傷害 ×${m.mul.dmg}、經驗 ×${m.mul.xp}；${L.name} 再乘 HP ×${L.hp}、傷害 ×${L.dmg}，掉 ${GRADES[P.lap]} 卡<br>裝備分數門檻：<b style="color:${ok?'#3f8f3a':'#c0392b'}">${req}</b>${ok?'':'（還差 '+(req-gs)+'，先精煉／升星／插卡）'}${meta.records[m.id+'|'+P.lap]?'｜紀錄：擊殺 '+meta.records[m.id+'|'+P.lap].kills+(meta.records[m.id+'|'+P.lap].win?'・已通關':''):''}</div>
-  <div class="row" style="margin:6px 0 0">${LAPS.map((l,i)=>`<button class="btn${i===P.lap?'':' alt'}" style="padding:6px 10px;min-height:36px" data-ml="${m.id}|${i}" ${i>P.open?'disabled':''} aria-pressed="${i===P.lap}">${l.name}${i>P.open?' 🔒':''}</button>`).join('')}<button class="btn" style="margin-left:auto" data-go="${m.id}" ${ok?'':'disabled'}>出發</button></div></div>`}).join('');
+  <div class="row" style="margin:6px 0 0">${LAPS.map((l,i)=>`<button class="btn${i===P.lap?'':' alt'}" style="padding:6px 10px;min-height:36px" data-ml="${m.id}|${i}" ${i>P.open?'disabled':''} aria-pressed="${i===P.lap}">${l.name}${i>P.open?' 🔒':''}</button>`).join('')}<button class="btn alt" style="margin-left:auto" data-drops="${m.id}">看掉落</button><button class="btn" data-go="${m.id}" ${ok?'':'disabled'}>出發</button></div></div>`}).join('');
  $('mapList').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{meta.chapter=+b.dataset.ch;saveMeta();renderMaps()});
  $('mapList').querySelectorAll('[data-diff]').forEach(r=>{r.oninput=()=>{r.nextElementSibling.textContent='Lv '+r.value};r.onchange=()=>{meta.diffLv=diffLvOf();meta.diffLv[r.dataset.diff]=+r.value;saveMeta();renderMaps()}});
  $('mapList').querySelectorAll('[data-curse]').forEach(b=>b.onclick=()=>{const[id,l]=b.dataset.curse.split(':');meta.curses=meta.curses||{};meta.curses[id]=+l;saveMeta();renderMaps()});
@@ -3220,6 +3384,7 @@ function renderMaps(){
   const d=DUNGEONS.find(x=>x.id===id);meta.dungeonSel={id,diff:+i};meta.mapSel=d.map;saveMeta();
   $('maps').classList.remove('on');goMap(G.cls,d.map)});
  $('mapList').querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const[id,i]=b.dataset.ml.split('|');meta.maps[id].lap=+i;meta.mapSel=id;saveMeta();renderMaps()});
+ $('mapList').querySelectorAll('[data-drops]').forEach(b=>b.onclick=()=>openDrops(b.dataset.drops));
  $('mapList').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{meta.mapSel=b.dataset.go;saveMeta();$('maps').classList.remove('on');goMap(G.cls,b.dataset.go)});
 }
 
@@ -3238,7 +3403,7 @@ if(s.stun&&!m.boss&&Math.random()<s.stun)m.stun=1;if(kbx!==undefined&&!m.boss){m
  if(m.hp<=0&&!m.dead)kill(m);
 }
 function kill(m){
- m.dead=1;G.kills++;meta.totalKills++;dailyProg('kill');if(m.boss)dailyProg('boss');if(m.elite)dailyProg('elite');if(m.elite){meta.eliteKills=(meta.eliteKills||0)+1;G.chests.push({x:m.x,y:m.y,t:0})}if(m.boss)G.chests.push({x:m.x,y:m.y,t:0});checkAch();
+ m.dead=1;G.kills++;meta.totalKills++;dailyProg('kill');if(m.boss)dailyProg('boss');if(m.elite)dailyProg('elite');const kind=m.boss?(m.def.id===G.map.bosses[G.map.bosses.length-1][0]?'mvp':'boss'):m.elite?'elite':'mob',luck=curLuck();if(m.elite)meta.eliteKills=(meta.eliteKills||0)+1;if(kind!=='mob')G.chests.push({x:m.x,y:m.y,t:0,g:chestGrade(kind,luck)});checkAch();
  if(G.st.killHeal&&G.kills%50===0){const h=Math.round(G.st.maxHp*G.st.killHeal);G.p.hp=Math.min(G.st.maxHp,G.p.hp+h);G.nums.push({x:G.p.x,y:G.p.y-30,v:'+'+h,c:0,t:.8,heal:1})}
  // 死亡動畫（動作組 4）：留一個屍體播完再淡出；同時最多 150 個
  {const A=ANIM[m.def.id];if(A){const len=Math.min(2.5,animDur(A,4,m.dir));G.corpses.push({A,dir:m.dir,x:m.x,y:m.y+m.def.r*.8,t:0,len,boss:m.boss});if(G.corpses.length>150)G.corpses.splice(0,G.corpses.length-150)}}
@@ -3246,11 +3411,13 @@ function kill(m){
  G.gems.push({x:m.x,y:m.y,v:m.def.xp*xm});
  if(m.boss||m.elite||Math.random()<.015)G.pickups.push({x:m.x,y:m.y,kind:'magnet',t:0});
  {const z=Math.round(m.def.xp*ZENY_PER_XP*xm*(G.st.zenyMul||1)*CHALLENGES[meta.challenge].zeny*(m.elite?5:1)*diffReward()*curseScore()*partyMul());meta.zeny+=z;G.zeny+=z}
- if(m.boss){meta.fest=(meta.fest||0)+1;const got=mvpMats(G.lap),txt=[],md=mvpMedal(G.lap);meta.medal+=md;G.medal+=md;txt.push('遠征勳章 ×'+md);for(const[k,n]of Object.entries(got))if(n>0){meta.mats[k]=(meta.mats[k]||0)+n;G.mats[k]=(G.mats[k]||0)+n;txt.push(k+' ×'+n)}{const it=rollGear(G.lap);G.gear.push(it);txt.push(QUALITY[it.q]+'・'+it.sl+giveGear(it))}if(Math.random()<.25){const ids=Object.keys(PETS),id=ids[Math.random()*ids.length|0];meta.pet.eggs[id]++;txt.push(PETS[id].egg+'（在選單孵化）')}saveMeta();setTimeout(()=>toast('獲得 '+txt.join('、')),2300)}
- if(!m.boss&&Math.random()<(m.elite?.3:.008)*(G.st.drop||1)){const it=rollGear(G.lap);
+ if(m.boss){meta.fest=(meta.fest||0)+1;const got=mvpMats(G.lap),txt=[],md=mvpMedal(G.lap);meta.medal+=md;G.medal+=md;txt.push('遠征勳章 ×'+md);for(const[k,n]of Object.entries(got))if(n>0){meta.mats[k]=(meta.mats[k]||0)+n;G.mats[k]=(G.mats[k]||0)+n;txt.push(k+' ×'+n)}{const it=monGear(m.def.id,G.lap,kind,luck,true);G.gear.push(it);txt.push(it.name+'・'+QUALITY[it.q]+giveGear(it))}txt.push(MONGEAR[m.def.id].loot+' ×3');if(Math.random()<.25){const ids=Object.keys(PETS),id=ids[Math.random()*ids.length|0];meta.pet.eggs[id]++;txt.push(PETS[id].egg+'（在選單孵化）')}saveMeta();setTimeout(()=>toast('獲得 '+txt.join('、')),2300)}
+ if(m.boss)giveLoot(m.def.id,3);else if(m.elite)giveLoot(m.def.id,2);else if(Math.random()<LOOT_RATE*(G.st.drop||1))giveLoot(m.def.id,1);
+ if(!m.boss&&Math.random()<GEAR_RATE[kind]*(G.st.drop||1)){const it=monGear(m.def.id,G.lap,kind,luck);
   const w=giveGear(it);G.gear.push(it);saveMeta();toast('掉落裝備：'+gearDisplayName(it)+'・'+QUALITY[it.q]+(w||'（回主城可換上或賣出）'))}
- const chance=m.boss||m.elite?1:.012*(G.st.drop||1)*diffReward(); // LUK 提高掉卡率
- if(Math.random()<chance){const g=G.lap;const c={id:(!m.boss&&!m.elite&&Math.random()<.35)?'extra'+Math.floor(Math.random()*128):m.def.card,g};meta.cards.push(c);G.drops.push(c);meta.seen[c.id]=1;dailyProg('card');saveMeta();sfx('card');toast('獲得 '+CARDS[c.id].name+(g?'・'+GRADES[g]:''))}
+ const chance=m.boss||m.elite?1:CARD_RATE*(G.st.drop||1)*diffReward(); // LUK 提高掉卡率
+ if(Math.random()<chance){const g=G.lap,side=SIDE_CARDS[m.def.id]||[];const c={id:kind==='mob'&&side.length&&Math.random()<.25?side[Math.random()*side.length|0]:m.def.card,g};meta.cards.push(c);G.drops.push(c);
+  if(m.boss&&side.length&&Math.random()<.25){const x={id:side[Math.random()*side.length|0],g};meta.cards.push(x);G.drops.push(x);meta.seen[x.id]=1}meta.seen[c.id]=1;dailyProg('card');saveMeta();sfx('card');toast('獲得 '+CARDS[c.id].name+(g?'・'+GRADES[g]:''))}
 }
 function attack(){G.curSrc='普攻';
  const p=G.p,s=G.st,a=G.cls.atk;
@@ -3359,7 +3526,7 @@ function mobFx(m,a,lv,d,S){
 }
 function castSkill(S,lv){G.curSrc=S.name;
  const a=S.a,p=G.p,s=G.st,evo=G.evo[S.id]?1:0,enh=(G.enh||{})[S.id]||{};
- let k=(1+s.skDmg)*(evo?2.5:1)*(1+.2*(enh.dmg||0));
+ let k=(1+s.skDmg)*(evo?2.5:1)*(1+.3*(enh.dmg||0));
  if(a.fullHp&&p.hp>=s.maxHp*.99)k*=1+a.fullHp;                  // 滿血加傷
  if(a.lowHp)k*=1+a.lowHp*Math.max(0,1-p.hp/s.maxHp);           // 損失越多 HP 越痛
  if(a.crowd){let c=0;for(const m of G.mobs)if(!m.dead&&(m.x-p.x)**2+(m.y-p.y)**2<150*150)c++;k*=1+Math.min(.15,c*a.crowd)}
@@ -3525,6 +3692,13 @@ function skillDesc(S,lv){
 
 // ---------- 升級 ----------
 const isEscape=S=>!!(S.a&&(S.a.pat==='blink'||S.a.pat==='dash'));
+// 技能可以強化的項目（升級選項和寶箱共用）
+function skAttrs(a){const attrs=[['dmg','傷害 +30%'],['cd','冷卻 -12%'],['double','雙倍施放 +15%']];
+  if(a.n!==undefined||a.hits||['bolt','fan','drop','strike'].includes(a.pat))attrs.push(['n','目標／次數 +1']);
+  if(a.r!==undefined)attrs.push(['area','範圍 +20%']);
+  if(['zone','aura','turret','orbit','trail','lure'].includes(a.pat))attrs.push(['dur','持續時間 +30%']);
+  if(a.pat==='bolt'||a.pat==='fan')attrs.push(['n','投射物 +1']);
+  return attrs}
 function upgradeOptions(){
  const c=G.cls,u=G.up;
  const all=[
@@ -3548,26 +3722,23 @@ function upgradeOptions(){
  const pick=[];const ev=evoCandidate();
  // 本職業主動技能：解鎖或專屬強化（依技能型態給不同項目）
  const jobIds=[];{let cur=G.ch.job;while(cur){jobIds.push(cur);cur=JOB[cur].from}}
- // 局內技能槽：一開始 6 格，每 8 級 +1，最多 10 格（技能樹學過的主動技能也佔槽）
- const slotCap=Math.min(SKILL_SLOT_MAX,6+Math.floor((G.lv||1)/8));
+ // 局內技能格看轉職階級（技能樹學過的主動技能也佔格，但超過也照樣施放）
+ const slotCap=slotCapOf(G.ch);
  const runCount=Object.keys(G.runSk||{}).length+Object.keys(G.ch.sk).filter(id=>SK[id]&&SK[id].t==='a'&&G.ch.sk[id]>0&&!G.runSk[id]).length;
  const actives=Object.values(SK).filter(x=>x.t==='a'&&jobIds.includes(x.job)&&!(G.banished&&G.banished[x.id])&&((G.ch.sk[x.id]>0)||G.runSk[x.id]||runCount<slotCap));
  const skOpt=()=>{if(!actives.length)return null;const S=actives[Math.random()*actives.length|0],a=S.a;
   const has=(G.ch.sk[S.id]>0)||G.runSk[S.id];
-  if(!has)return{k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）｜技能槽 '+runCount+'／'+slotCap};
-  const attrs=[['dmg','傷害 +20%'],['cd','冷卻 -12%'],['double','雙倍施放 +15%']];
-  if(a.n!==undefined||a.hits||['bolt','fan','drop','strike'].includes(a.pat))attrs.push(['n','目標／次數 +1']);
-  if(a.r!==undefined)attrs.push(['area','範圍 +20%']);
-  if(['zone','aura','turret','orbit','trail','lure'].includes(a.pat))attrs.push(['dur','持續時間 +30%']);
-  if(a.pat==='bolt'||a.pat==='fan')attrs.push(['n','投射物 +1']);
+  if(!has)return{k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）｜技能格 '+runCount+'／'+slotCap};
+  const attrs=skAttrs(a);
   const[attr,label]=attrs[Math.random()*attrs.length|0],cur=(G.enh[S.id]||{})[attr]||0;
   return{k:'sk',sid:S.id,attr,n:skIcon(S)+' '+S.name+'：'+label,d:'專屬強化'+(cur?'（已強化 '+cur+' 次）':'')+'，這局有效'}};
  if(G.lockedOpt)pick.push(G.lockedOpt);
  if(ev&&pick.length<3)pick.push({k:'evo',evo:ev,n:'⚡ 技能進化：'+ev.name,d:SK[ev.a].name+' ＋ '+SK[ev.b].name+' 合成，傷害 ×2.5、冷卻加快、次數 +2（這局有效）'});
  let guard=0;
  // 還有空槽時，保證至少一個「解鎖新技能」選項，讓每次升級都有新東西可以選
- if(runCount<slotCap&&pick.length<3){const fresh=actives.filter(x=>!(G.ch.sk[x.id]>0)&&!G.runSk[x.id]&&!pick.some(o=>o.sid===x.id));
-  if(fresh.length){const mv=actives.some(x=>isEscape(x)&&(G.ch.sk[x.id]>0||G.runSk[x.id]))?null:fresh.find(isEscape),S=mv&&Math.random()<.5?mv:fresh[Math.random()*fresh.length|0];pick.push({k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）｜技能槽 '+runCount+'／'+slotCap})}}
+ if(runCount<slotCap&&pick.length<3){let fresh=actives.filter(x=>!(G.ch.sk[x.id]>0)&&!G.runSk[x.id]&&!pick.some(o=>o.sid===x.id));
+  {const atk=x=>x.a.dmg!==undefined&&!isEscape(x),n=actives.filter(x=>atk(x)&&(G.ch.sk[x.id]>0||G.runSk[x.id])).length,f=fresh.filter(atk);if(n<2&&f.length&&(n<1||runCount>=slotCap-1))fresh=f}
+  if(fresh.length){const mv=actives.some(x=>isEscape(x)&&(G.ch.sk[x.id]>0||G.runSk[x.id]))?null:fresh.find(isEscape),S=mv&&Math.random()<.5?mv:fresh[Math.random()*fresh.length|0];pick.push({k:'sk',sid:S.id,attr:'unlock',n:skIcon(S)+' 解鎖技能：'+S.name,d:'這局可以施放（Lv1 自動施放）｜技能格 '+runCount+'／'+slotCap})}}
  while(pick.length<3&&guard++<30){const o=skOpt();
   if(o&&!pick.some(x=>x.sid===o.sid&&x.attr===o.attr))pick.push(o)}
  while(pick.length<3&&pool.length){pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
@@ -3588,7 +3759,7 @@ function levelUp(given){
  paused=true;if(!given)sfx('lvup');
  const opts=given||upgradeOptions();
  $('lvSavedCards').textContent='卡片 '+(G.lockedOpt?1:0);
- $('lvSavedChests').textContent='寶箱 '+(G.keptChests||0);
+ $('lvSavedChests').textContent='寶箱 '+G.kept.length;
  $('lvOpts').innerHTML=opts.map((o,i)=>`<div style="display:flex;flex-direction:column;gap:6px">
   <button class="opt" data-i="${i}" style="flex:1;min-height:190px;border-radius:16px;background:linear-gradient(180deg,#f4f8ff,#dbe8ff);border:3px solid ${o.k==='evo'?'#e8b93f':'#7aa5e8'};box-shadow:0 8px 24px #0008">
    <span class="tag" style="background:${o.k==='evo'?'#e8b93f':'#4a7ad0'};color:#fff">${o.k==='evo'?'進化':o.attr==='unlock'?'新技能':'強化'}</span>
@@ -4128,15 +4299,16 @@ function draw(){
   cx.fillStyle=gl;cx.beginPath();cx.ellipse(x,y+10,34,14,0,0,7);cx.fill();
   cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(x,y+13,20,6,0,0,7);cx.fill();
   // 箱身（木紋漸層）
+  const CC=[['#a06a35','#6e441e','#c08347','#8a5a2b'],['#c4ced8','#7e8b99','#e6edf4','#a3b0be'],['#f2c84a','#a8740f','#ffe88a','#cf9620']][c.g|0];
   const wood=cx.createLinearGradient(x,y-8,x,y+14);
-  wood.addColorStop(0,'#a06a35');wood.addColorStop(1,'#6e441e');
+  wood.addColorStop(0,CC[0]);wood.addColorStop(1,CC[1]);
   cx.fillStyle=wood;cx.beginPath();cx.roundRect(x-19,y-6,38,20,3);cx.fill();
   cx.strokeStyle='#4a2c10';cx.lineWidth=2;cx.stroke();
   cx.strokeStyle='rgba(74,44,16,.6)';cx.lineWidth=1;
   cx.beginPath();cx.moveTo(x-19,y+1);cx.lineTo(x+19,y+1);cx.moveTo(x-19,y+8);cx.lineTo(x+19,y+8);cx.stroke();
   // 箱蓋（弧形）
   const lid=cx.createLinearGradient(x,y-20,x,y-4);
-  lid.addColorStop(0,'#c08347');lid.addColorStop(1,'#8a5a2b');
+  lid.addColorStop(0,CC[2]);lid.addColorStop(1,CC[3]);
   cx.fillStyle=lid;cx.beginPath();
   cx.moveTo(x-19,y-5);cx.quadraticCurveTo(x,y-24,x+19,y-5);cx.closePath();cx.fill();
   cx.strokeStyle='#4a2c10';cx.lineWidth=2;cx.stroke();
@@ -4244,11 +4416,11 @@ function hud(){
     <div>總傷害 ${Math.round(G.dmgTotal).toLocaleString()}</div>
     <div style="margin-top:4px;color:#9fb6dd">技能佔比</div>${rows||'<div>—</div>'}`;
    const ids=[...new Set([...Object.keys(G.ch.sk),...Object.keys(G.runSk||{})])]
-    .filter(id=>SK[id]&&SK[id].t==='a'&&Math.max(G.ch.sk[id]||0,G.runSk[id]?1:0)>0).slice(0,SKILL_SLOT_MAX);
+    .filter(id=>SK[id]&&SK[id].t==='a'&&Math.max(G.ch.sk[id]||0,G.runSk[id]?1:0)>0);
    $('skillBar').innerHTML=ids.map(id=>`<span style="position:relative;background:#101828cc;border:2px solid #3b4a6b;border-radius:10px;padding:3px">${skIcon(SK[id])}<b style="position:absolute;right:2px;bottom:0;color:#fff;text-shadow:0 1px 2px #000;font-size:11px">${Math.max(G.ch.sk[id]||0,1)}</b></span>`).join('');
   }}
  {const c=$('coord');if(c&&G)c.textContent=(G.hub?townDef().name:G.map.name)+' ('+Math.round(G.p.x/CELL)+', '+Math.round(G.p.y/CELL)+')';
-  const sb=$('spdBtn');if(sb)sb.textContent=(meta.speed||1)+'x';const mb=$('magnetBtn');if(mb)mb.textContent='🧲 ×'+((G&&G.magnetN)??3);
+  const sb=$('spdBtn');if(sb)sb.textContent='速度 '+(meta.speed||1)+'x';const mb=$('magnetBtn');if(mb)mb.textContent='🧲 ×'+((G&&G.magnetN)??3);chestBtnUi();
   const pb=$('pauseBtn');if(pb){const t='🎒 背包 '+meta.bag.length+'/'+BAG_MAX;if(pb.textContent!==t)pb.textContent=t;pb.style.opacity=G&&!G.hub?.5:1}}
  if(!onMenu&&(hudTick%20===0||G&&G.hub&&Math.random()<.05)){const h=$('hud').getBoundingClientRect().bottom;if(h>0)hudBottom=Math.max(96,Math.round(h));$('dpsPanel').style.top=hudBottom+'px'}
  if(!G)return; // 登入畫面還沒開局：每 1.5 秒的 hud() 不要報錯
@@ -4322,29 +4494,44 @@ function renderItems(){
 }
 
 // ---------- 結束 ----------
-function openChest(){
- paused=true;sfx('card');
+// 寶箱分三級：精英多半是木箱、頭目是銀或金、MVP 一定是金；週目和地圖越高越容易升級
+const CHESTS=[{n:'木寶箱',c:'#a06a35',z:1000,md:5,enh:1,ore:1,fly:2,bfly:0,cards:1},{n:'銀寶箱',c:'#8a96a4',z:3000,md:15,enh:2,ore:3,fly:4,bfly:1,cards:2},{n:'金寶箱',c:'#d09a20',z:8000,md:40,enh:3,ore:6,fly:6,bfly:2,cards:4}];
+const CHEST_W={elite:[74,22,4],boss:[0,65,35],mvp:[0,0,1]};
+function chestGrade(kind,luck){const w=CHEST_W[kind].map((v,i)=>v*(1+.2*luck)**i);let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<3;i++){r-=w[i];if(r<0)return i}return 2}
+const chestZ=g=>Math.round(CHESTS[g].z*(G.lap+1)*G.map.mul.xp);
+function openChest(g=0){
+ g=Math.max(0,Math.min(2,g|0));const C=CHESTS[g];paused=true;sfx(g===2?'god':'card');
+ const mobs=G.map.mobs,rm=()=>mobs[Math.random()*mobs.length|0],odds=qOdds('chest'+g,curLuck()),lo=odds.findIndex(v=>v>.005);
+ const addCard=id=>{const c={id,g:G.lap};meta.cards.push(c);G.drops.push(c);meta.seen[id]=1;return CARDS[id].name};
+ const own=[...new Set([...Object.keys(G.ch.sk).filter(id=>G.ch.sk[id]>0),...Object.keys(G.runSk)])].filter(id=>SK[id]&&SK[id].t==='a');
  const pool=[
-  {n:'卡普拉點數',d:'+'+(3000*(G.lap+1)).toLocaleString()+' 點',f:()=>{meta.zeny+=3000*(G.lap+1)}},
-  {n:'隨機卡片',d:'一張這張地圖週目等級的卡',f:()=>{const ids=G.map.mobs,id=ids[Math.random()*ids.length|0];meta.cards.push({id:MOBDEF[id].card,g:G.lap});meta.seen[MOBDEF[id].card]=1}},
-  {n:'翅膀補給',d:'蒼蠅翅膀 +3、蝴蝶翅膀 +1',f:()=>{meta.items.fly+=3;meta.items.bfly+=1;wingUi()}},
-  {n:'完全回復',d:'HP 回滿',f:()=>{G.p.hp=G.st.maxHp}},
-  {n:'遠征勳章',d:'+'+(5*(G.lap+1))+' 枚',f:()=>{meta.medal+=5*(G.lap+1)}},
-  {n:'寵物蛋',d:'隨機一顆',f:()=>{const ids=Object.keys(PETS),id=ids[Math.random()*ids.length|0];meta.pet.eggs[id]++;toast('獲得 '+PETS[id].egg)}},
+  {n:'卡普拉點數',d:'+'+chestZ(g).toLocaleString()+' 點',f:()=>{meta.zeny+=chestZ(g);G.zeny+=chestZ(g);return '點數 +'+chestZ(g).toLocaleString()}},
+  {n:'怪物裝備',d:'這張地圖'+(g===2?'頭目':'怪物')+'的裝備，'+QUALITY[lo]+'～傳說（傳說 '+(odds[4]*100).toFixed(1)+'%）',f:()=>{const id=g===2?G.map.bosses[Math.random()*G.map.bosses.length|0][0]:rm(),it=monGear(id,G.lap,'chest'+g,curLuck(),true);G.gear.push(it);return it.name+'・'+QUALITY[it.q]+giveGear(it)}},
+  {n:'怪物卡片 ×'+C.cards,d:'這張地圖怪物的卡'+(G.lap?'・'+GRADES[G.lap]:'')+(g===2?'，其中一張是頭目卡':''),f:()=>{const o=[];for(let i=0;i<C.cards;i++)o.push(addCard(MOBDEF[g===2&&!i?G.map.bosses[0][0]:rm()].card));return o.join('、')}},
+  {n:'強化礦石',d:'濃縮礦石 ×'+C.ore+(g?'、高濃縮礦石 ×'+(g+G.lap):''),f:()=>{meta.mats['濃縮礦石']=(meta.mats['濃縮礦石']||0)+C.ore;if(g)meta.mats['高濃縮礦石']=(meta.mats['高濃縮礦石']||0)+g+G.lap;return '濃縮礦石 ×'+C.ore+(g?'、高濃縮礦石 ×'+(g+G.lap):'')}},
+  {n:'翅膀補給',d:'蒼蠅翅膀 +'+C.fly+(C.bfly?'、蝴蝶翅膀 +'+C.bfly:''),f:()=>{meta.items.fly+=C.fly;meta.items.bfly+=C.bfly;wingUi();return '蒼蠅翅膀 +'+C.fly+(C.bfly?'、蝴蝶翅膀 +'+C.bfly:'')}},
+  {n:'遠征勳章',d:'+'+(C.md*(G.lap+1))+' 枚',f:()=>{const n=C.md*(G.lap+1);meta.medal+=n;G.medal+=n;return '遠征勳章 +'+n}},
  ];
+ if(own.length)pool.push({n:'技能強化 ×'+C.enh,d:'隨機強化你的技能 '+C.enh+' 次（這局有效，等於 '+C.enh+' 次升級選項）',f:()=>{const o=[];for(let i=0;i<C.enh;i++){const id=own[Math.random()*own.length|0],as=skAttrs(SK[id].a),[k,l]=as[Math.random()*as.length|0];G.enh[id]=G.enh[id]||{};G.enh[id][k]=(G.enh[id][k]||0)+1;o.push(SK[id].name+' '+l)}calcStats();return o.join('、')}});
+ if(G.p.hp<G.st.maxHp*.7&&meta.challenge!=='noheal')pool.push({n:'完全回復',d:'HP 回滿',f:()=>{G.p.hp=G.st.maxHp;return 'HP 回滿'}});
+ if(g)pool.push({n:'寵物蛋',d:'隨機一顆',f:()=>{const ids=Object.keys(PETS),id=ids[Math.random()*ids.length|0];meta.pet.eggs[id]++;return PETS[id].egg}});
  const pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.random()*pool.length|0,1)[0]);
+ $('chestTitle').innerHTML='🎁 <span style="color:'+C.c+'">'+C.n+'</span>';
  $('chestOpts').innerHTML=pick.map((o,i)=>`<button class="opt" data-i="${i}"><b>${o.n}</b><small>${o.d}</small></button>`).join('');
  $('chest').classList.add('on');
- $('chestOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick[+b.dataset.i].f();dailyProg('chest');saveMeta();checkAch();$('chest').classList.remove('on');paused=false;toast('獲得：'+pick[+b.dataset.i].n)});
- $('chestKeep').onclick=()=>{G.keptChests=(G.keptChests||0)+1;$('chest').classList.remove('on');paused=false;
-  toast('寶箱保留了（共 '+G.keptChests+' 個），按 H 開啟')};
+ const close=()=>{$('chest').classList.remove('on');paused=false;last=performance.now();chestBtnUi()};
+ $('chestOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=pick[+b.dataset.i].f();dailyProg('chest');saveMeta();checkAch();close();toast(C.n+'：'+t)});
+ $('chestKeep').onclick=()=>{G.kept.push(g);close();toast(C.n+'保留了（共 '+G.kept.length+' 個），按 H 或上方 🎁 開啟')};
 }
+function openKept(){if(!G||G.hub||paused||G.dead||!G.kept.length)return;G.kept.sort((a,b)=>a-b);openChest(G.kept.pop())} // 先開最好的
+function chestBtnUi(){const b=$('chestBtn'),n=G&&!G.hub?G.kept.length:0;b.style.display=n?'':'none';b.textContent='🎁 ×'+n}
+$('chestBtn').onclick=openKept;
 function gameOver(win){
  if(win&&G.dun){const r=G.dun.diff.reward,md=Math.round(20*r),zn=Math.round(5000*r);
-  meta.medal+=md;meta.zeny+=zn;const it=rollGear(Math.min(5,G.lap+1));
+  meta.medal+=md;meta.zeny+=zn;const it=monGear(G.map.bosses[G.map.bosses.length-1][0],Math.min(5,G.lap+1),'mvp',curLuck(),true);
   const w=giveGear(it);
   setTimeout(()=>toast('遠征副本通關！勳章 +'+md+'、點數 +'+zn.toLocaleString()+'、裝備 '+(it.name||QUALITY[it.q])+w),600)}
- cashChests();running=false;sfx(win?'lvup':'dead');
+ cashChests(win);running=false;sfx(win?'lvup':'dead');
  if(G&&G.map){const k=G.map.id+'|'+G.lap,r=meta.records[k]||{kills:0,time:0,win:0};
   if(win)dailyProg('win');r.kills=Math.max(r.kills,G.kills);r.time=Math.max(r.time,Math.floor(G.t));if(win)r.win=1;meta.records[k]=r;saveMeta();checkAch()}
  if(win){const md=clearMedal(G.lap);meta.medal+=md;G.medal+=md}
@@ -4353,7 +4540,7 @@ function gameOver(win){
  if(win&&G.lap===MP.open&&G.lap<LAPS.length-1){MP.open++;MP.lap=MP.open;saveMeta();unlock=' '+G.map.name+' 解鎖 '+LAPS[MP.open].name+'（掉 '+GRADES[MP.open]+' 卡），下次這張圖預設打新週目。'}
  $('ovTitle').textContent=win?G.map.name+'・'+LAPS[G.lap].name+' 通關！':'倒下了';
  const t=Math.floor(G.t);
- $('ovText').textContent=`${G.cls.name} Lv ${G.lv}（Base Lv ${G.ch.blv}／Job Lv ${G.ch.jlv}），存活 ${Math.floor(t/60)} 分 ${t%60} 秒，擊殺 ${G.kills}。獲得卡普拉點數 ${G.zeny.toLocaleString()}（共 ${meta.zeny.toLocaleString()}）、遠征勳章 ${G.medal}（共 ${meta.medal}）${Object.keys(G.mats).length?'、'+Object.entries(G.mats).map(([k,n])=>k+' ×'+n).join('、'):''}。${G.gear.length?'裝備：'+G.gear.map(g=>QUALITY[g.q]+'・'+g.sl).join('、')+'（在選單換上）。':''}${G.mercXp?MERCS[meta.merc.type||meta.merc.last].name+'經驗 +'+Math.round(G.mercXp)+'（Lv '+meta.merc.kinds[meta.merc.type||meta.merc.last].lv+'）。':''}這局拿到 ${G.drops.length} 張卡片：`;
+ $('ovText').textContent=`${G.cls.name} Lv ${G.lv}（Base Lv ${G.ch.blv}／Job Lv ${G.ch.jlv}），存活 ${Math.floor(t/60)} 分 ${t%60} 秒，擊殺 ${G.kills}。獲得卡普拉點數 ${G.zeny.toLocaleString()}（共 ${meta.zeny.toLocaleString()}）、遠征勳章 ${G.medal}（共 ${meta.medal}）${Object.keys(G.mats).length?'、'+Object.entries(G.mats).map(([k,n])=>k+' ×'+n).join('、'):''}。${G.gear.length?'裝備 '+G.gear.length+' 件：'+QUALITY.map((n,q)=>[n,G.gear.filter(g=>g.q===q).length]).filter(x=>x[1]).reverse().map(([n,k])=>n+' '+k).join('、')+'。':''}${(n=>n?'怪物素材 '+n+' 個（主城圖鑑可以打造專屬裝備）。':'')(Object.values(G.loot).reduce((a,b)=>a+b,0))}${G.mercXp?MERCS[meta.merc.type||meta.merc.last].name+'經驗 +'+Math.round(G.mercXp)+'（Lv '+meta.merc.kinds[meta.merc.type||meta.merc.last].lv+'）。':''}這局拿到 ${G.drops.length} 張卡片：`;
  if(unlock)$('ovText').textContent=unlock.trim()+' '+$('ovText').textContent;
  $('ovCards').innerHTML=G.drops.length?G.drops.map(c=>`<div class="card">${cardLine(c)}</div>`).join(''):'<p class="note">這局沒掉卡，再接再厲。</p>';
  $('over').classList.add('on');
@@ -4555,12 +4742,34 @@ function renderLookTab(){
  $('lookHair2').onchange=async e=>{e.target.blur();meta.look.hair=+e.target.value;saveMeta();renderMenu();await updateAssets(false);renderMenu()};
  $('lookHairColor2').onchange=async e=>{e.target.blur();meta.look.hairColor=+e.target.value;saveMeta();renderMenu();await updateAssets(false);renderMenu()};
 }
+let dexMap=null,dexQ='';
+const pct1=v=>v>=.0995?Math.round(v*100)+'%':(v*100).toFixed(1)+'%';
+const partName=g=>g.sl==='武器'?WT[g.wt].n+'（'+WT[g.wt].lines.map(LINE_NAME).join('、')+'系）':g.sl;
+function dexCard(id,map){
+ const d=MOBDEF[id],g=MONGEAR[id],b=isBossId(id),mvp=b&&map&&map.bosses[map.bosses.length-1][0]===id,c=CRAFT[b?'boss':'mob'],have=meta.loot[id]|0,side=SIDE_CARDS[id]||[],q=n=>`<span style="color:${Q_COLOR[n]}">${QUALITY[n]}：${fmtFx(fixedOf(g,n))}</span>`;
+ return `<div class="card" data-dexmob="${id}" style="align-items:flex-start"><span><b>${d.name}</b> <span class="tag"${b?' style="background:#c0392b;color:#fff"':''}>${mvp?'MVP':b?'頭目':'一般怪'}</span>${map?'':' <span class="note">'+mobMaps(id).map(m=>m.name).join('、')+'</span>'}<br>
+  <span class="note">裝備</span> <b>${g.name}</b> <span class="note">${partName(g)}</span><br><span class="note">${q(b?3:2)}<br>${q(4)}</span><br>
+  <span class="note">卡片</span> ${meta.seen[d.card]?'✔ ':''}${CARDS[d.card].name}${b?'（必掉）':''}${side.length?'<span class="note">・少見：'+side.map(x=>(meta.seen[x]?'✔ ':'')+CARDS[x].name).join('、')+'</span>':''}<br>
+  <span class="note">素材</span> ${g.loot} <b>${have}</b>／${c.n}</span>
+  <button class="btn alt" data-craft="${id}" ${have>=c.n&&meta.zeny>=c.z?'':'disabled'}>打造<br><small>${c.z.toLocaleString()} 點</small></button></div>`}
 function renderDexTab(){
- const seen=Object.keys(meta.seen||{}).length,total=Object.keys(CARDS).length;
- $('dexBox').innerHTML=`<div class="card"><span>卡片圖鑑 ${seen}／${total} 種</span></div>`
+ const seen=Object.keys(meta.seen||{}).filter(k=>CARDS[k]).length,total=Object.keys(CARDS).length;
+ const map=MAPDEF[dexMap]||MAPDEF[meta.mapSel]||MAPS[0],lap=meta.maps[map.id].lap|0,luck=luckAt(map,lap,null),f=dexQ.trim();
+ const rows=f?[...MOBS,...BOSSES].filter(m=>[m.name,MONGEAR[m.id].name,MONGEAR[m.id].loot,partName(MONGEAR[m.id]),CARDS[m.card].name,...(SIDE_CARDS[m.id]||[]).map(x=>CARDS[x].name)].some(t=>t.includes(f))).map(m=>dexCard(m.id,null)):[...map.bosses.map(b=>b[0]).reverse(),...map.mobs].map(id=>dexCard(id,map));
+ $('dexBox').innerHTML=`<div class="card" style="grid-column:1/-1;display:block"><b>怪物掉落</b> <span class="note">選地圖，或搜尋怪物、裝備、部位、職業、卡片、素材</span>
+   <div class="row" style="margin:6px 0">${MAPS.map(m=>`<button class="btn${!f&&m===map?'':' alt'}" style="padding:4px 8px;min-height:32px" data-dexmap="${m.id}">${m.name}</button>`).join('')}</div>
+   <input id="dexSearch" placeholder="搜尋，例如：劍士、頭部、波利" value="${esc(dexQ)}" style="width:100%;padding:8px;border-radius:8px;border:2px solid var(--br);background:#fffaf0;color:#3b2611">
+   ${f?'':`<div class="note" style="margin-top:8px"><b>${map.name}・${LAPS[lap].name}</b> 每隻掉裝備的機率與稀有度（週目和地圖越高，稀有度越好；幸運 LUK 和掉寶率另外加成）</div>
+   <table style="width:100%;font-size:13px;text-align:center;border-collapse:collapse"><tr><th></th><th>掉裝率</th>${QUALITY.map((n,i)=>`<th style="color:${Q_COLOR[i]}">${n}</th>`).join('')}<th>卡片</th></tr>${Object.keys(DROP_KIND).map(k=>`<tr><td>${DROP_KIND[k]}</td><td>${pct1(GEAR_RATE[k])}</td>${qOdds(k,luck).map(v=>`<td>${v?pct1(v):'－'}</td>`).join('')}<td>${k==='mob'?pct1(CARD_RATE*diffReward()):'必掉'}</td></tr>`).join('')}</table>`}</div>`
+  +(rows.join('')||'<p class="note">找不到符合的怪物。</p>')
+  +`<div class="card" style="grid-column:1/-1"><span>卡片圖鑑 ${seen}／${total} 種</span></div>`
   +Object.values(SETS).map(set=>`<div class="card"><span><b>${set.name}</b><br>
    <span class="note">${set.need.map(id=>CARDS[id]?CARDS[id].name:id).join('＋')+'<br>'+set.text.join('／')}</span></span></div>`).join('');
+ $('dexBox').querySelectorAll('[data-dexmap]').forEach(b=>b.onclick=()=>{dexMap=b.dataset.dexmap;dexQ='';renderDexTab()});
+ $('dexBox').querySelectorAll('[data-craft]').forEach(b=>b.onclick=()=>{if(craftMon(b.dataset.craft))renderMenu()});
+ const i=$('dexSearch');i.oninput=e=>{if(e.isComposing)return;dexQ=i.value;renderDexTab();const n=$('dexSearch');n.focus();n.setSelectionRange(n.value.length,n.value.length)};i.addEventListener('compositionend',()=>{dexQ=i.value;renderDexTab();$('dexSearch').focus()});
 }
+function openDrops(id){dexMap=id;dexQ='';for(const k of ['maps','shop','char'])$(k).classList.remove('on');paused=true;menuTab='dex';$('menu').classList.add('on');renderMenu()}
 function renderMenu(){
  renderMenuTabs();
  calcStats();const s=G.st,{sets}=cardFx();
@@ -4616,7 +4825,7 @@ function renderChar(){
   h+=`<p class="note">普攻吃 <b>${STAT_NAME[G.cls.atk.stat]}</b>（每點傷害 +2%）。綠色是技能、卡片、裝備詞條加的。</p>`;
   h+=G.hub?`<button class="btn alt" data-reset="stat">重置素質（免費，點數全部退回）</button>`:'<p class="note">在主城可以免費重置素質。</p>';
  }else if(chTab==='skill'){
-  h+=`<p style="margin:0 0 8px">剩餘技能點 <b>${ch.kp}</b>｜Job 每升 1 級給 1 點。主動技學了就會自動施放（冷卻到就放，沒有目標時等一下）；被動技一直有效。轉職後前面職業的技能還能繼續點。</p>`;
+  h+=`<p style="margin:0 0 8px">剩餘技能點 <b>${ch.kp}</b>｜Job 每升 1 級給 1 點。主動技學了就會自動施放（冷卻到就放，沒有目標時等一下）；被動技一直有效。轉職後前面職業的技能還能繼續點。</p><p class="note" style="margin:0 0 8px">副本裡的技能格：一轉 4、二轉 5、三轉 6、四轉 7。你現在是 <b>${slotCapOf(ch)} 格</b>，已學的主動技能 ${Object.keys(ch.sk).filter(id=>SK[id]&&SK[id].t==='a'&&ch.sk[id]>0).length} 招也佔格；有空格時，升級才會出現「解鎖新技能」。</p>`;
   for(const jid of jobPath(ch.job)){
    h+=`<h3 style="margin:10px 0 6px">${JOB[jid].name}</h3>`;
    for(const S of jobSkills(jid)){const lv=ch.sk[S.id]||0,rq=S.req.filter(([r,l])=>(ch.sk[r]||0)<l),ok=!rq.length&&lv<S.max&&ch.kp>0;
@@ -4756,14 +4965,17 @@ function chestTick(dt){const p=G.p;
    c.x+=ax/al*st;c.y+=ay/al*st;c.tr-=dt;
    if(c.tr<=0&&G.parts.length<PART_MAX*.8){c.tr=.025;part({x:c.x+rnd(-8,8),y:c.y+rnd(-6,6),z:8,vz:rnd(5,30),t:rnd(.3,.6),s:rnd(5,10),s1:1,c:pick(ELC.gold),sh:0,add:1})}
    dx=p.x-c.x;dy=p.y-c.y;d=Math.hypot(dx,dy)}
-  if(d<42&&!paused&&p.hp>0){c.got=1;burst('gold',p.x,p.y+6,46,'nova',14);openChest()}}
+  if(d<42&&!paused&&p.hp>0){c.got=1;burst('gold',p.x,p.y+6,46,'nova',14);openChest(c.g)}}
  G.chests=G.chests.filter(c=>!c.got)}
-// 這局結束還留著沒開的寶箱：換成點數，不會白白消失
-function cashChests(){const n=G&&G.keptChests||0;if(!n)return 0;const z=n*3000*(G.lap+1);G.keptChests=0;meta.zeny+=z;G.zeny+=z;setTimeout(()=>toast('保留的寶箱 '+n+' 個換成 '+z.toLocaleString()+' 點'),900);return z}
+// 這局結束還留著沒開的寶箱：依等級換成點數，不會白白消失。通關時地上的寶箱（MVP 剛掉的）也算
+function cashChests(win){if(!G||!G.kept)return 0;const L=[...G.kept,...(win?G.chests.map(c=>c.g|0):[])],n=L.length;if(!n)return 0;const z=L.reduce((a,g)=>a+chestZ(g),0);G.kept=[];G.chests=[];meta.zeny+=z;G.zeny+=z;setTimeout(()=>toast('沒開的寶箱 '+n+' 個換成 '+z.toLocaleString()+' 點'),900);return z}
 function useMagnet(){if(!G||G.hub||paused)return;if(G.magnetN<=0){toast('磁鐵用完了');return}
  G.magnetN--;const n=magnetAll();sfx('card');toast('🧲 磁鐵！經驗球'+(n?'和 '+n+' 個寶箱':'')+'全部吸過來（剩 '+G.magnetN+' 次）')}
 $('magnetBtn').onclick=useMagnet;
-$('spdBtn').onclick=()=>{meta.speed=meta.speed===2?1:2;saveMeta();toast('遊戲速度 '+meta.speed+'x')};
+// 每次打開視窗都從最上面開始看，標題不會被捲到外面
+{const was=new Map(),mo=new MutationObserver(L=>{for(const{target:o}of L){const on=o.classList.contains('on');if(on&&!was.get(o)){o.scrollTop=0;const p=o.querySelector('.pn');if(p)p.scrollTop=0}was.set(o,on)}});
+ document.querySelectorAll('.ov').forEach(o=>mo.observe(o,{attributes:true,attributeFilter:['class']}))}
+$('spdBtn').onclick=()=>{meta.speed=meta.speed===2?1:2;saveMeta();toast('現在是 '+meta.speed+' 倍速')};
 $('miniPlus').onclick=()=>{meta.miniZoom=Math.min(3,(meta.miniZoom||1)+.5);meta.mini=true;saveMeta()};
 $('miniMinus').onclick=()=>{meta.miniZoom=Math.max(.5,(meta.miniZoom||1)-.5);saveMeta()};
 $('pvpBtn').onclick=()=>$('pvp').classList.add('on');
@@ -4991,7 +5203,7 @@ function drawPvpRemote(){
 
 // ---------- 開始畫面 ----------
 // 每個職業系一個角色：顯示目前職業和等級
-const BUILD='2026-12-28-playtest'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
+const BUILD='2026-12-28-drops'; // 素材版本：更新遊戲後若素材舊了，登入時自動重讀記住的檔案
 async function saveHandles(kind,handles){try{const cur=await MAPDB.get('handles')||{};cur[kind]=handles;await MAPDB.put('handles',cur)}catch(e){}}
 async function pickFiles(kind){
  if(window.showOpenFilePicker){try{
@@ -5430,6 +5642,7 @@ async function loadGrfs(fileList,onlyMissing){
    for(const name of cands){try{const pp='data\\sprite\\npc\\'+name,
      spr=await getExact(pp+'.spr'),act=await getExact(pp+'.act');
     if(spr&&act){await save('npc_'+i,d.name,{spr,act,scale:1.2});used.add(name);break}}catch(e){}}}}
+ for(const f of new Set(Object.values(TOWN_FOLK).flat())){if(onlyMissing&&ANIM['npca_'+f])continue;try{const pp='data\\sprite\\npc\\'+f,spr=await getExact(pp+'.spr'),act=await getExact(pp+'.act');if(spr&&act)await save('npca_'+f,'城鎮居民',{spr,act,scale:1.2})}catch(e){}}
  // 地圖：.gnd、.gat 和地面貼圖
  const mapGot=[],mapMiss=[];
  for(const id of [...TOWNS.map(t=>t.id),...MAPS.map(m=>m.id)]){
@@ -5536,7 +5749,7 @@ async function packCollect(withBgm){
  const spr={},map={},all=await IDB.all();
  for(const k in all){
   const kind=MOBDEF[k]?'mob':k.startsWith('player_')&&JOB[k.slice(7)]?'job':k.startsWith('merc_')&&MERCS[k.slice(5)]?'merc':
-   k==='npc_kafra'||/^npc_\d+$/.test(k)&&HUB_NPCS[+k.slice(4)]?'npc':'';
+   k==='npc_kafra'||/^npc_\d+$/.test(k)&&HUB_NPCS[+k.slice(4)]||/^npca_4_[mf]_\w+$/.test(k)?'npc':'';
   if(kind){spr[k]=await ser(all[k]);bump(kind)}}
  for(const id of [...TOWNS,...MAPS].map(m=>m.id)){const r=await MAPDB.get(id);if(r){map[id]=await ser(r);bump('map');if(r.mini)bump('mini')}}
  const fx=await MAPDB.get('fx');
